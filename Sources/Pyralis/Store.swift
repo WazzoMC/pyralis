@@ -27,7 +27,9 @@ struct PyralisConfig: Codable {
     var applyBorders = true
     var applyGhostty = true
     /// How much the picker blurs what's behind it (0 = no blur).
-    var overlayBlur = 16
+    var overlayBlur = 3
+    /// Whether the picker darkens what's behind it. Off feels more built-in; on makes the cards pop more.
+    var overlayDim = false
     /// Wallpaper transition:
     ///   "shuffle"     → a random one of the three below, never the same twice in a row
     ///   "grow-left"   → circle from the left edge (0.8 s)
@@ -51,6 +53,7 @@ struct PyralisConfig: Codable {
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
+        overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
         transitionDuration = try c.decodeIfPresent(Double.self, forKey: .transitionDuration) ?? transitionDuration

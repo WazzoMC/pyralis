@@ -22,11 +22,14 @@ Source of truth for what's done and what's next. Tick things off as they land.
       (a curtain with a flowing sine-wave edge falling from the top, 1.1 s). Default `"transition":
       "shuffle"` picks a random one but never the same twice in a row. Also `"circle"` (custom, uses
       `transitionFrom` + `transitionDuration`) and `"none"`.
-- [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 16, 0 = off). Uses the
+- [x] **No dim by default** (`overlayDim`, default false): the picker feels built-in instead of an
+      overlay. Tab and hint pills got their own dark base so they stay readable on bright wallpapers.
+- [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 3, 0 = off). Uses the
       same private `CGSSetWindowBackgroundBlurRadius` as Ghostty/iTerm2, looked up at runtime so it
       quietly does nothing if macOS removes it.
 - [x] config.json gets new settings added automatically (defaults, never overwriting user values)
 - [x] README rewritten as user documentation: every setting, recipes, files touched, troubleshooting
+- [ ] opening animation hyprland style
 - [ ] App icon (`AppIcon.icns` in `Contents/Resources`, `CFBundleIconFile`) — Alex will design/choose it later
 
 ## v0.3 — a wallpaper library that comes with themes

@@ -172,7 +172,8 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyBar" : true,
   "applyBorders" : true,
   "applyGhostty" : true,
-  "overlayBlur" : 16,
+  "overlayBlur" : 3,
+  "overlayDim" : false,
   "themeFolders" : {
     "catppuccin" : [
       "catpuccin style"
@@ -200,7 +201,8 @@ default value. Your own values are never overwritten.
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
-| `overlayBlur` | `16` | How much the picker blurs what's behind it. `0` = no blur, around `8` = subtle, `30` = strong, maximum `100`. |
+| `overlayBlur` | `3` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, around `10` = noticeable, `30` = strong, maximum `100`. |
+| `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
 | `transitionFrom` | `"left"` | Only for `"circle"`: where the circle starts. `"left"`, `"right"`, `"top"`, `"bottom"`, `"center"` or `"cursor"` (wherever your mouse is). |
 | `transitionDuration` | `0.8` | Only for `"circle"`: how many seconds it takes. Anything from `0.2` to `3`. |
@@ -210,7 +212,7 @@ default value. Your own values are never overwritten.
 The file is JSON, which is strict about a few things:
 
 - Text goes in **double quotes**: `"wave"`, not `wave` or `'wave'`.
-- Numbers and `true`/`false` have **no quotes**: `16`, `0.8`, `true`.
+- Numbers and `true`/`false` have **no quotes**: `3`, `0.8`, `true`.
 - Every line except the last one inside `{ }` ends with a **comma**.
 - **No comments** allowed (`//` or `#` break the file).
 
@@ -255,10 +257,20 @@ Set `transition` to `"circle"`, then choose where it starts and how long it take
 ### More, less, or no blur behind the picker
 
 ```json
-"overlayBlur" : 8,
+"overlayBlur" : 10,
 ```
 
-`0` turns the blur off. Higher numbers blur more.
+`0` turns the blur off. Higher numbers blur more. The default is `3`, just enough to calm the
+background down.
+
+### Darken the screen behind the picker
+
+```json
+"overlayDim" : true,
+```
+
+Off by default, so the picker feels like part of macOS. Turn it on if you want the cards to stand
+out more, for example on very bright or busy wallpapers.
 
 ### Use a different wallpaper folder
 

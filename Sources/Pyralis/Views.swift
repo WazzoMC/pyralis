@@ -1,4 +1,4 @@
-// What the picker looks like: a light see-through dim over whatever is on screen,
+// What the picker looks like: a soft blur over whatever is on screen (optionally dimmed),
 // a 3D "cover flow" carousel of cards, folder tabs at the top and key hints at the bottom.
 
 import AppKit
@@ -13,10 +13,19 @@ struct OverlayRoot: View {
 
     var body: some View {
         ZStack {
-            // A light dim on top of a soft window blur (see BackdropBlur, `overlayBlur` in config.json).
-            // A bit darker at the bottom so the key hints stay readable.
-            LinearGradient(colors: [.black.opacity(0.22), .black.opacity(0.22), .black.opacity(0.45)],
-                           startPoint: .top, endPoint: .bottom)
+            // Behind the cards: a soft window blur (BackdropBlur, `overlayBlur`) and, only if
+            // `overlayDim` is on, a dark tint that gets a bit darker towards the bottom.
+            // With the dim off the layer is practically invisible (1% black), but it has to be there:
+            // macOS only blurs behind, and only sends clicks to, parts of the window that have pixels.
+            // Much fainter than 1% rounds down to "nothing", and both the blur and click-to-close vanish.
+            Group {
+                if model.store.config.overlayDim {
+                    LinearGradient(colors: [.black.opacity(0.22), .black.opacity(0.22), .black.opacity(0.45)],
+                                   startPoint: .top, endPoint: .bottom)
+                } else {
+                    Color.black.opacity(0.01)
+                }
+            }
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { model.onClose?() }
@@ -264,6 +273,8 @@ struct ScopeTabs: View {
                             .padding(.horizontal, 11)
                             .padding(.vertical, 5)
                             .background(Capsule().fill(active ? accent : Color.white.opacity(0.08)))
+                            // Its own dark base, so it stays readable on bright wallpapers without a dim.
+                            .background(Capsule().fill(Color.black.opacity(active ? 0 : 0.3)))
                             .foregroundStyle(active ? Color.black : Color.white.opacity(0.8))
                             .id(scope.id)
                             .onTapGesture { model.selectScope(index) }
@@ -301,6 +312,8 @@ struct HintBar: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
         .background(Capsule().fill(Color.white.opacity(0.07)))
+        // Its own dark base, so it stays readable on bright wallpapers without a dim.
+        .background(Capsule().fill(Color.black.opacity(0.35)))
         .overlay(Capsule().strokeBorder(Color.white.opacity(0.08)))
     }
 
