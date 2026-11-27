@@ -25,6 +25,8 @@ struct PyralisConfig: Codable {
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
+    /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
+    var applyAppearance = true
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
     var wallpaperAllSpaces = true
     /// How much the picker blurs what's behind it (0 = no blur).
@@ -54,6 +56,7 @@ struct PyralisConfig: Codable {
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
+        applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim

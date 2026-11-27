@@ -14,6 +14,7 @@ struct ThemeDef: Identifiable, Hashable {
     let accent: String      // window border start colour
     let accent2: String     // window border end colour
     let swatches: [String]
+    var light = false       // switches macOS to light mode when picked (otherwise dark mode)
 
     static func named(_ id: String) -> ThemeDef {
         all.first { $0.id == id } ?? all[0]
@@ -37,10 +38,10 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#BF616A", "#D08770", "#EBCB8B", "#A3BE8C", "#88C0D0", "#B48EAD"]),
         ThemeDef(id: "rose-pine", name: "Rosé Pine", ghostty: ["Rose Pine", "rose-pine", "Rosé Pine"],
                  background: "#191724", surface: "#26233A", text: "#E0DEF4", accent: "#C4A7E7", accent2: "#EBBCBA",
-                 swatches: ["#EB6F92", "#F6C177", "#EBBCBA", "#31748F", "#9CCFD8", "#C4A7E7"]),
+                 swatches: ["#EB6F92", "#F6C177", "#EBBCBA", "#31748F", "#9CCFD8", "#C4A7E7"], light: true),
         ThemeDef(id: "kanagawa", name: "Kanagawa", ghostty: ["Kanagawa Wave", "Kanagawa Dragon", "Kanagawa"],
                  background: "#1F1F28", surface: "#2A2A37", text: "#DCD7BA", accent: "#7E9CD8", accent2: "#957FB8",
-                 swatches: ["#C34043", "#FFA066", "#E6C384", "#98BB6C", "#7E9CD8", "#957FB8"]),
+                 swatches: ["#C34043", "#FFA066", "#E6C384", "#98BB6C", "#7E9CD8", "#957FB8"], light: true),
         ThemeDef(id: "dracula", name: "Dracula", ghostty: ["Dracula", "Dracula+"],
                  background: "#282A36", surface: "#44475A", text: "#F8F8F2", accent: "#BD93F9", accent2: "#FF79C6",
                  swatches: ["#FF5555", "#FFB86C", "#F1FA8C", "#50FA7B", "#8BE9FD", "#BD93F9"]),

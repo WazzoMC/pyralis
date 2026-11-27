@@ -137,6 +137,7 @@ enum Applier {
         if config.applyBar { setBarTheme(theme) }
         if config.applyBorders { setBorders(theme) }
         if config.applyGhostty { setGhostty(theme) }
+        if config.applyAppearance { Appearance.set(dark: !theme.light) }
     }
 
     // MARK: Bar (OmniShell)
@@ -278,5 +279,29 @@ enum Applier {
 
     private static func number(_ value: Double) -> String {
         String(format: "%.3f", value)
+    }
+}
+
+/// Light / dark mode for the whole Mac, the same switch as System Settings › Appearance.
+/// Uses the hidden macOS function behind that setting (no permission popup needed).
+/// Looked up at runtime, so if macOS ever removes it we simply skip it.
+enum Appearance {
+    private typealias SetFn = @convention(c) (Bool) -> Void
+    private typealias GetFn = @convention(c) () -> Bool
+
+    private static let functions: (get: GetFn, set: SetFn)? = {
+        guard let get = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "SLSGetAppearanceThemeLegacy"),
+              let set = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "SLSSetAppearanceThemeLegacy") else {
+            NSLog("Pyralis: switching light/dark mode isn't available on this macOS")
+            return nil
+        }
+        return (unsafeBitCast(get, to: GetFn.self), unsafeBitCast(set, to: SetFn.self))
+    }()
+
+    /// Switches only if the Mac isn't in that mode already.
+    static func set(dark: Bool) {
+        guard let functions, functions.get() != dark else { return }
+        functions.set(dark)
+        NSLog("Pyralis: switched to \(dark ? "dark" : "light") mode")
     }
 }

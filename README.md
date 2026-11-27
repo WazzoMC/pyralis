@@ -95,6 +95,10 @@ Applying a theme changes:
 | OmniShell bar | Sets `theme = "..."` in your bar profile's `shell.toml` | `"applyBar": false` |
 | OmniWM window borders | Sets the border gradient colours in `~/.config/omniwm/settings.toml` | `"applyBorders": false` |
 | Ghostty | Sets `theme = ...` in `~/.config/ghostty/config` and reloads Ghostty live | `"applyGhostty": false` |
+| Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
+
+Light or dark mode only switches at the moment you apply a theme. You can switch it back in System
+Settings afterwards and Pyralis leaves it alone until you apply a theme again.
 
 Pyralis remembers a wallpaper **per theme**. Switch to Nord and you get your last Nord wallpaper.
 Switch back to Catppuccin and your Catppuccin wallpaper comes back.
@@ -184,6 +188,7 @@ This is what the file looks like with every setting at its default (plus two exa
 
 ```json
 {
+  "applyAppearance" : true,
   "applyBar" : true,
   "applyBorders" : true,
   "applyGhostty" : true,
@@ -210,6 +215,7 @@ default value. Your own values are never overwritten.
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
+| `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
 | `overlayBlur` | `3` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, around `10` = noticeable, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
@@ -301,6 +307,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 ### Only switch wallpapers, don't touch my other apps
 
 ```json
+"applyAppearance" : false,
 "applyBar" : false,
 "applyBorders" : false,
 "applyGhostty" : false,

@@ -49,7 +49,9 @@ Source of truth for what's done and what's next. Tick things off as they land.
       the "All" tab and `themeFolders` are gone.
 - [x] Default wallpaper for a theme is picked automatically at first in the most resource efficient way possible, but still the same for every user (so, f.e, if that is alphabetical order then every user getting the same stock wallpapers with pyralis will have the same default wallpaper in a theme). But, once you picked another wallpaper in that theme, then the last used wallpaper (the one you jut picked) becomes thee default one. So, now, if you switch to another theme and then back to this one, the wallpaper that youll auto get for this theme is the last one you picked!
       → Done: first picture in the theme folder (A–Z) until you pick one, then your last pick.
-- [ ] Based on theme, it autochanges dark mode / light mode system-wide, how could we do that?
+- [x] Based on theme, it autochanges dark mode / light mode system-wide (only when you apply a theme).
+      Light: Rosé Pine, Kanagawa. Dark: the rest. Hidden `SLSSetAppearanceThemeLegacy`, no permission
+      prompt; `applyAppearance` setting to turn it off.
 
 - [x] macOS tab (last, after a second divider): Apple's wallpapers that are real pictures on this Mac
       (`/System/Library/Desktop Pictures/*.heic` + downloaded ones in
@@ -87,4 +89,5 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] why does one need apple developer tools / xcode to use the app? Can we make it so that its not needed?
 - [ ] add Pyralis to background elements in menu bar by apple so you can change settings there as well!
 - [ ] edit keybinds through pyralis menu bar
+- [ ] how can users receive updates?
 - [ ] ask what else to do for it to be ready to be shipped
