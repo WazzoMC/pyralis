@@ -58,6 +58,7 @@ final class OverlayController {
         guard let screen = NSScreen.screens.first(where: { NSMouseInRect(mouse, $0.frame, false) }) ?? NSScreen.main else { return }
         previousApp = NSWorkspace.shared.frontmostApplication
         model.prepare(mode)
+        model.presented = false // the view animates this to true once it's on screen
 
         let panel = OverlayPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
                                  backing: .buffered, defer: false)
@@ -71,12 +72,16 @@ final class OverlayController {
         panel.contentView = NSHostingView(rootView: OverlayRoot(model: model))
         panel.setFrame(screen.frame, display: false)
         BackdropBlur.set(radius: model.store.config.overlayBlur, on: panel)
-        panel.alphaValue = 0
+        let animated = model.openStyle != "none"
+        panel.alphaValue = animated ? 0 : 1
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate()
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.16
-            panel.animator().alphaValue = 1
+        if animated {
+            // Fades the blur in; the cards themselves pop or fade in from SwiftUI (OverlayRoot).
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.18
+                panel.animator().alphaValue = 1
+            }
         }
 
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
@@ -94,8 +99,11 @@ final class OverlayController {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
         }
+        // Play the opening animation backwards: the cards shrink a little while everything fades out.
+        let animated = model.openStyle != "none"
+        withAnimation(.easeIn(duration: animated ? 0.14 : 0)) { model.presented = false }
         NSAnimationContext.runAnimationGroup({ context in
-            context.duration = 0.12
+            context.duration = animated ? 0.14 : 0
             panel.animator().alphaValue = 0
         }, completionHandler: {
             MainActor.assumeIsolated {

@@ -24,12 +24,23 @@ Source of truth for what's done and what's next. Tick things off as they land.
       `transitionFrom` + `transitionDuration`) and `"none"`.
 - [x] **No dim by default** (`overlayDim`, default false): the picker feels built-in instead of an
       overlay. Tab and hint pills got their own dark base so they stay readable on bright wallpapers.
+- [x] **Wallpaper on all Spaces** (`wallpaperAllSpaces`, default true): `setDesktopImageURL` only
+      changes the current Space, so other Spaces with their own saved wallpaper kept the old one.
+      Pyralis now points every Space/display entry in `com.apple.wallpaper/Store/Index.plist` at the
+      new picture (only when something is stale), backs the file up once, restarts WallpaperAgent and
+      holds the transition window ~1.3 s to hide the redraw.
+- [x] **Cover flow**: the 3 cards on each side of the selected one are fully opaque and in full colour;
+      fading starts at the 4th. Folder tabs moved down to sit just above the cards.
+- [x] **Picker opening animation** (`pickerAnimation`: "pop" default, "fade", "none"): Hyprland-style
+      pop-in (92% → 100% with a small spring + fade), reversed on close. Pop becomes fade with Reduce motion.
+- [x] **Readable pills**: tabs, hint bar and key caps use solid colours that follow the system theme
+      (dark pill + light text in dark mode, light pill + dark text in light mode).
 - [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 3, 0 = off). Uses the
       same private `CGSSetWindowBackgroundBlurRadius` as Ghostty/iTerm2, looked up at runtime so it
       quietly does nothing if macOS removes it.
 - [x] config.json gets new settings added automatically (defaults, never overwriting user values)
 - [x] README rewritten as user documentation: every setting, recipes, files touched, troubleshooting
-- [ ] opening animation hyprland style
+- [x] opening animation hyprland style
 - [ ] App icon (`AppIcon.icns` in `Contents/Resources`, `CFBundleIconFile`) — Alex will design/choose it later
 
 ## v0.3 — a wallpaper library that comes with themes
@@ -60,4 +71,5 @@ Source of truth for what's done and what's next. Tick things off as they land.
 ## SHIP
 - [ ] update readme for users with all info
 - [ ] why does one need apple developer tools / xcode to use the app? Can we make it so that its not needed?
+- [ ] add Pyralis to background elements in menu bar by apple so you can change settings there as well!
 - [ ] ask what else to do for it to be ready to be shipped

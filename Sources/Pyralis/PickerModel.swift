@@ -20,6 +20,8 @@ final class PickerModel: ObservableObject {
     @Published var selected = 0
     @Published var themeIndex = 0
     @Published private(set) var loading = false
+    /// False while the picker animates in or out, true once it's fully open.
+    @Published var presented = false
 
     let store: Store
     var onClose: (() -> Void)?
@@ -33,6 +35,15 @@ final class PickerModel: ObservableObject {
     var items: [Wallpaper] { scopes.indices.contains(scopeIndex) ? scopes[scopeIndex].items : [] }
     var current: Wallpaper? { items.indices.contains(selected) ? items[selected] : nil }
     var highlightedTheme: ThemeDef { ThemeDef.all[themeIndex] }
+
+    /// How the picker opens and closes: "pop", "fade" or "none" (`pickerAnimation` in config.json).
+    /// With "Reduce motion" on, the pop becomes a plain fade.
+    var openStyle: String {
+        let style = store.config.pickerAnimation
+        if style == "none" { return "none" }
+        if style == "fade" || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion { return "fade" }
+        return "pop"
+    }
 
     // MARK: Opening
 

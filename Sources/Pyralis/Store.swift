@@ -26,10 +26,14 @@ struct PyralisConfig: Codable {
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
+    /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
+    var wallpaperAllSpaces = true
     /// How much the picker blurs what's behind it (0 = no blur).
     var overlayBlur = 3
     /// Whether the picker darkens what's behind it. Off feels more built-in; on makes the cards pop more.
     var overlayDim = false
+    /// How the picker opens: "pop" (grows in with a little spring), "fade" or "none".
+    var pickerAnimation = "pop"
     /// Wallpaper transition:
     ///   "shuffle"     → a random one of the three below, never the same twice in a row
     ///   "grow-left"   → circle from the left edge (0.8 s)
@@ -52,8 +56,10 @@ struct PyralisConfig: Codable {
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
+        wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
+        pickerAnimation = try c.decodeIfPresent(String.self, forKey: .pickerAnimation) ?? pickerAnimation
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
         transitionDuration = try c.decodeIfPresent(Double.self, forKey: .transitionDuration) ?? transitionDuration

@@ -16,11 +16,107 @@ enum Applier {
         let alreadySet = !current.isEmpty && current.allSatisfy { $0 == url.standardizedFileURL }
         guard !alreadySet, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
               let style = WallpaperTransition.style(for: config) else {
-            return setWallpaperNow(url)
+            setWallpaperNow(url)
+            if config.wallpaperAllSpaces { showOnAllSpaces(url) }
+            return
         }
         WallpaperTransition.play(url, style: style) {
             setWallpaperNow(url)
+            // True when the wallpaper process restarted, so the transition stays up a bit longer
+            // and hides the desktop redrawing.
+            return config.wallpaperAllSpaces && showOnAllSpaces(url)
         }
+    }
+
+    // MARK: Wallpaper on all Spaces
+
+    private static let wallpaperStore = Paths.home
+        .appendingPathComponent("Library/Application Support/com.apple.wallpaper/Store/Index.plist")
+
+    /// Apple's wallpaper function only changes the current Space, so any other Space that has its own
+    /// wallpaper saved keeps showing the old one. This points every Space (and every display) at the
+    /// new picture in macOS's wallpaper settings, then restarts WallpaperAgent (the process that draws
+    /// the desktop) so it reloads them. Nothing happens if everything already matches.
+    /// Returns true if WallpaperAgent was restarted.
+    @discardableResult
+    static func showOnAllSpaces(_ url: URL) -> Bool {
+        guard let data = try? Data(contentsOf: wallpaperStore),
+              var store = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+              let configuration = try? PropertyListSerialization.data(
+                  fromPropertyList: ["type": "imageFile", "url": ["relative": url.absoluteString]],
+                  format: .binary, options: 0) else { return false }
+        let target = url.standardizedFileURL.path
+        let choice: [String: Any] = ["Configuration": configuration, "Files": [Any](),
+                                     "Provider": "com.apple.wallpaper.choice.image"]
+        var changed = false
+
+        /// Points one entry's desktop picture at the new wallpaper (screen saver settings are left alone).
+        func update(_ value: Any?) -> Any? {
+            guard var entry = value as? [String: Any],
+                  var desktop = entry["Desktop"] as? [String: Any],
+                  var content = desktop["Content"] as? [String: Any] else { return value }
+            if imagePath(in: content) == target { return entry }
+            content["Choices"] = [choice]
+            content["Shuffle"] = "$null"
+            desktop["Content"] = content
+            desktop["LastSet"] = Date()
+            entry["Desktop"] = desktop
+            changed = true
+            return entry
+        }
+
+        // "Displays" = per screen on all Spaces; "Spaces" = a Space's own wallpaper, which wins over it.
+        if var displays = store["Displays"] as? [String: Any] {
+            for key in displays.keys { displays[key] = update(displays[key]) }
+            store["Displays"] = displays
+        }
+        if var spaces = store["Spaces"] as? [String: Any] {
+            for key in spaces.keys {
+                guard var space = spaces[key] as? [String: Any] else { continue }
+                space["Default"] = update(space["Default"])
+                if var displays = space["Displays"] as? [String: Any] {
+                    for display in displays.keys { displays[display] = update(displays[display]) }
+                    space["Displays"] = displays
+                }
+                spaces[key] = space
+            }
+            store["Spaces"] = spaces
+        }
+        guard changed,
+              let updated = try? PropertyListSerialization.data(fromPropertyList: store, format: .binary, options: 0)
+        else { return false }
+
+        // Keep one copy of the original settings, like the other files Pyralis edits.
+        let backup = Paths.configDir.appendingPathComponent("wallpaper-store.pyralis-backup.plist")
+        if !FileManager.default.fileExists(atPath: backup.path) {
+            try? data.write(to: backup)
+        }
+        do {
+            try updated.write(to: wallpaperStore, options: .atomic)
+        } catch {
+            NSLog("Pyralis: could not update the wallpaper settings for all Spaces: \(error)")
+            return false
+        }
+        // macOS starts WallpaperAgent again by itself; setting the wallpaper once more wakes it up
+        // straight away and makes sure the current screen is right.
+        let restart = Process()
+        restart.executableURL = URL(fileURLWithPath: "/usr/bin/killall")
+        restart.arguments = ["WallpaperAgent"]
+        try? restart.run()
+        restart.waitUntilExit()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { setWallpaperNow(url) }
+        NSLog("Pyralis: wallpaper set on all Spaces")
+        return true
+    }
+
+    /// The picture file a wallpaper settings entry points to, if it's a single image.
+    private static func imagePath(in content: [String: Any]) -> String? {
+        guard let choices = content["Choices"] as? [[String: Any]], choices.count == 1,
+              let data = choices[0]["Configuration"] as? Data,
+              let configuration = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+              let url = configuration["url"] as? [String: Any],
+              let relative = url["relative"] as? String else { return nil }
+        return URL(string: relative)?.standardizedFileURL.path
     }
 
     private static func setWallpaperNow(_ url: URL) {

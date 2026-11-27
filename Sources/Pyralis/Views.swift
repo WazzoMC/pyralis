@@ -31,6 +31,8 @@ struct OverlayRoot: View {
                 .onTapGesture { model.onClose?() }
 
             VStack(spacing: 0) {
+                Spacer(minLength: 16)
+                // Folder tabs sit just above the cards (the empty space keeps the layout steady in themes).
                 Group {
                     if model.mode == .wallpapers {
                         ScopeTabs(model: model, accent: accent)
@@ -39,17 +41,25 @@ struct OverlayRoot: View {
                     }
                 }
                 .frame(height: 30)
-                .padding(.top, 64)
                 .padding(.horizontal, 56)
-                Spacer(minLength: 16)
+                .padding(.bottom, 4)
                 content
                 Spacer(minLength: 16)
                 HintBar(model: model)
                     .padding(.bottom, 56)
             }
+            // Opening: "pop" grows the picker in from 92% with a little spring (like Hyprland's popin),
+            // "fade" only fades it in, "none" shows it straight away. Closing plays it backwards.
+            .scaleEffect(model.presented || model.openStyle != "pop" ? 1 : 0.92)
+            .opacity(model.presented || model.openStyle == "none" ? 1 : 0)
         }
-        .preferredColorScheme(.dark)
         .animation(.easeOut(duration: 0.2), value: model.mode)
+        .onAppear {
+            let animation: Animation = model.openStyle == "pop"
+                ? .spring(response: 0.38, dampingFraction: 0.72)
+                : .easeOut(duration: 0.2)
+            withAnimation(animation) { model.presented = true }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -105,8 +115,6 @@ struct Coverflow<Card: View>: View {
             ForEach(visible, id: \.self) { index in
                 let distance = index - selected
                 card(index, distance == 0)
-                    .saturation(distance == 0 ? 1 : 0.3)
-                    .brightness(distance == 0 ? 0 : -0.12)
                     .scaleEffect(Self.scale(distance))
                     .rotation3DEffect(.degrees(Self.angle(distance)), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
                     .offset(x: Self.offset(distance, cardWidth: cardWidth))
@@ -134,8 +142,15 @@ struct Coverflow<Card: View>: View {
         distance == 0 ? 1 : max(0.62, 0.86 - 0.05 * CGFloat(abs(distance) - 1))
     }
 
+    /// The selected card and the 3 on each side are fully visible (in full colour); from the 4th on
+    /// they fade out. Fully opaque also means the blurred background can't show through them.
     static func opacity(_ distance: Int) -> Double {
-        distance == 0 ? 1 : max(0.18, 0.9 - 0.13 * Double(abs(distance)))
+        switch abs(distance) {
+        case 0...3: return 1
+        case 4: return 0.6
+        case 5: return 0.3
+        default: return 0.1
+        }
     }
 }
 
@@ -258,11 +273,39 @@ struct CardImage: View {
 
 // MARK: Top bar and hints
 
+/// Solid pill colours that follow the system theme: dark pills with light text in dark mode,
+/// light pills with dark text in light mode. Readable on any wallpaper.
+struct PillColors {
+    let fill: Color
+    let stroke: Color
+    let text: Color
+    let secondary: Color
+    let key: Color
+
+    init(_ scheme: ColorScheme) {
+        if scheme == .dark {
+            fill = Color(white: 0.12).opacity(0.92)
+            stroke = .white.opacity(0.1)
+            text = .white.opacity(0.92)
+            secondary = .white.opacity(0.62)
+            key = .white.opacity(0.13)
+        } else {
+            fill = Color(white: 0.98).opacity(0.94)
+            stroke = .black.opacity(0.08)
+            text = .black.opacity(0.85)
+            secondary = .black.opacity(0.55)
+            key = .black.opacity(0.07)
+        }
+    }
+}
+
 struct ScopeTabs: View {
     @ObservedObject var model: PickerModel
     let accent: Color
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let pill = PillColors(scheme)
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -272,10 +315,9 @@ struct ScopeTabs: View {
                             .font(.system(size: 12, weight: active ? .semibold : .regular))
                             .padding(.horizontal, 11)
                             .padding(.vertical, 5)
-                            .background(Capsule().fill(active ? accent : Color.white.opacity(0.08)))
-                            // Its own dark base, so it stays readable on bright wallpapers without a dim.
-                            .background(Capsule().fill(Color.black.opacity(active ? 0 : 0.3)))
-                            .foregroundStyle(active ? Color.black : Color.white.opacity(0.8))
+                            .background(Capsule().fill(active ? accent : pill.fill))
+                            .overlay(Capsule().strokeBorder(active ? Color.clear : pill.stroke))
+                            .foregroundStyle(active ? Color.black : pill.text)
                             .id(scope.id)
                             .onTapGesture { model.selectScope(index) }
                     }
@@ -295,26 +337,27 @@ struct ScopeTabs: View {
 
 struct HintBar: View {
     @ObservedObject var model: PickerModel
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
+        let pill = PillColors(scheme)
         HStack(spacing: 18) {
-            hint(["←", "→"], "Navigate")
-            hint(["↩"], model.mode == .wallpapers ? "Set wallpaper" : "Apply theme")
+            hint(["←", "→"], "Navigate", pill)
+            hint(["↩"], model.mode == .wallpapers ? "Set wallpaper" : "Apply theme", pill)
             if model.mode == .wallpapers {
-                hint(["↑", "↓"], "Folders")
+                hint(["↑", "↓"], "Folders", pill)
             }
-            hint(["R"], "Random")
-            hint(["⇥"], model.mode == .wallpapers ? "Themes" : "Wallpapers")
+            hint(["R"], "Random", pill)
+            hint(["⇥"], model.mode == .wallpapers ? "Themes" : "Wallpapers", pill)
             Text(counter)
                 .font(.system(size: 11, weight: .medium).monospacedDigit())
-                .foregroundStyle(.secondary)
+                .foregroundStyle(pill.secondary)
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 10)
-        .background(Capsule().fill(Color.white.opacity(0.07)))
-        // Its own dark base, so it stays readable on bright wallpapers without a dim.
-        .background(Capsule().fill(Color.black.opacity(0.35)))
-        .overlay(Capsule().strokeBorder(Color.white.opacity(0.08)))
+        .background(Capsule().fill(pill.fill))
+        .overlay(Capsule().strokeBorder(pill.stroke))
+        .shadow(color: .black.opacity(0.18), radius: 10, y: 3)
     }
 
     private var counter: String {
@@ -324,27 +367,29 @@ struct HintBar: View {
         }
     }
 
-    private func hint(_ keys: [String], _ label: String) -> some View {
+    private func hint(_ keys: [String], _ label: String, _ pill: PillColors) -> some View {
         HStack(spacing: 5) {
-            ForEach(keys, id: \.self) { KeyCap($0) }
-            Text(label).font(.system(size: 12)).foregroundStyle(.secondary)
+            ForEach(keys, id: \.self) { KeyCap($0, pill) }
+            Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(pill.text)
         }
     }
 }
 
 struct KeyCap: View {
     let key: String
+    let pill: PillColors
 
-    init(_ key: String) {
+    init(_ key: String, _ pill: PillColors) {
         self.key = key
+        self.pill = pill
     }
 
     var body: some View {
         Text(key)
             .font(.system(size: 11, weight: .semibold, design: .rounded))
-            .foregroundStyle(.white.opacity(0.85))
+            .foregroundStyle(pill.text)
             .frame(minWidth: 20, minHeight: 20)
             .padding(.horizontal, 4)
-            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.white.opacity(0.12)))
+            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(pill.key))
     }
 }

@@ -64,10 +64,11 @@ enum WallpaperTransition {
     private static var running: Run?
 
     /// Shows `url` with the given transition, then calls `finish` (which sets the real wallpaper).
-    static func play(_ url: URL, style: Style, finish: @escaping () -> Void) {
+    /// `finish` returns true when the desktop needs extra time to redraw (WallpaperAgent restarted).
+    static func play(_ url: URL, style: Style, finish: @escaping () -> Bool) {
         running?.skipToEnd()
         let screens = NSScreen.screens
-        guard !screens.isEmpty else { return finish() }
+        guard !screens.isEmpty else { _ = finish(); return }
 
         // Big enough for the largest screen at full Retina resolution, no bigger.
         let neededPixels = screens.map { $0.frame.size.applying(.init(scaleX: $0.backingScaleFactor, y: $0.backingScaleFactor)) }
@@ -91,10 +92,10 @@ enum WallpaperTransition {
     @MainActor
     private final class Run {
         private var windows: [NSWindow] = []
-        private var finish: (() -> Void)?
+        private var finish: (() -> Bool)?
         private(set) var isDone = false
 
-        init(finish: @escaping () -> Void) {
+        init(finish: @escaping () -> Bool) {
             self.finish = finish
         }
 
@@ -114,11 +115,13 @@ enum WallpaperTransition {
         private func revealed() {
             guard !isDone else { return }
             isDone = true
-            finish?()
+            let restarted = finish?() ?? false
             finish = nil
             let windows = self.windows
             self.windows = []
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            // Normally macOS draws the new wallpaper within a moment; after a WallpaperAgent restart
+            // it needs about a second, and our copy keeps covering the desktop until then.
+            DispatchQueue.main.asyncAfter(deadline: .now() + (restarted ? 1.3 : 0.35)) {
                 NSAnimationContext.runAnimationGroup({ context in
                     context.duration = 0.2
                     for window in windows { window.animator().alphaValue = 0 }
@@ -138,7 +141,7 @@ enum WallpaperTransition {
         func skipToEnd() {
             if !isDone {
                 isDone = true
-                finish?()
+                _ = finish?()
                 finish = nil
             }
             for window in windows {

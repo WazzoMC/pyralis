@@ -64,8 +64,8 @@ The tabs along the top are:
 2. **All**: every wallpaper.
 3. **One tab per folder** inside your wallpaper folder.
 
-Pick one and press Return. The wallpaper changes on every screen, and Pyralis remembers it as
-the wallpaper for the current theme.
+Pick one and press Return. The wallpaper changes on every screen and every Space, and Pyralis
+remembers it as the wallpaper for the current theme.
 
 ### The theme picker
 
@@ -174,6 +174,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyGhostty" : true,
   "overlayBlur" : 3,
   "overlayDim" : false,
+  "pickerAnimation" : "pop",
   "themeFolders" : {
     "catppuccin" : [
       "catpuccin style"
@@ -185,6 +186,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "transition" : "shuffle",
   "transitionDuration" : 0.8,
   "transitionFrom" : "left",
+  "wallpaperAllSpaces" : true,
   "wallpaperRoot" : "~/Pictures/Wallpapers"
 }
 ```
@@ -197,12 +199,14 @@ default value. Your own values are never overwritten.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `wallpaperRoot` | `"~/Pictures/Wallpapers"` | The folder Pyralis shows wallpapers from. `~` means your home folder. |
+| `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
 | `themeFolders` | `{}` | Extra folders that count as a theme's wallpapers. See [Give a theme its own folders](#give-a-theme-its-own-folders). |
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
 | `overlayBlur` | `3` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, around `10` = noticeable, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
+| `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
 | `transitionFrom` | `"left"` | Only for `"circle"`: where the circle starts. `"left"`, `"right"`, `"top"`, `"bottom"`, `"center"` or `"cursor"` (wherever your mouse is). |
 | `transitionDuration` | `0.8` | Only for `"circle"`: how many seconds it takes. Anything from `0.2` to `3`. |
@@ -263,6 +267,14 @@ Set `transition` to `"circle"`, then choose where it starts and how long it take
 `0` turns the blur off. Higher numbers blur more. The default is `3`, just enough to calm the
 background down.
 
+### Change how the picker opens
+
+```json
+"pickerAnimation" : "fade",
+```
+
+`"pop"` (default) grows the picker in with a small spring, `"fade"` is calmer, `"none"` is instant.
+
 ### Darken the screen behind the picker
 
 ```json
@@ -312,6 +324,7 @@ Folder names are relative to your wallpaper folder. The theme names on the left 
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
+| `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
 
 Pyralis only changes those specific lines and leaves the rest of each file alone. **Before it
