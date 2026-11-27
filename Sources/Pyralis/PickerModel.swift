@@ -14,6 +14,9 @@ final class PickerModel: ObservableObject {
         let items: [Wallpaper]
     }
 
+    /// The last tab: macOS's own downloaded wallpapers, plus a "More in System Settings" card at the end.
+    static let macScopeID = "macos"
+
     @Published var mode: Mode = .wallpapers
     @Published private(set) var scopes: [Scope] = []
     @Published private(set) var scopeIndex = 0
@@ -28,6 +31,7 @@ final class PickerModel: ObservableObject {
     let store: Store
     var onClose: (() -> Void)?
     private var library: [Wallpaper] = []
+    private var macLibrary: [Wallpaper] = []
 
     init(store: Store) {
         self.store = store
@@ -36,6 +40,11 @@ final class PickerModel: ObservableObject {
     var theme: ThemeDef { store.theme }
     var items: [Wallpaper] { scopes.indices.contains(scopeIndex) ? scopes[scopeIndex].items : [] }
     var current: Wallpaper? { items.indices.contains(selected) ? items[selected] : nil }
+    var isMacScope: Bool { scopes.indices.contains(scopeIndex) && scopes[scopeIndex].id == Self.macScopeID }
+    /// How many cards the open tab shows (the macOS tab has the extra System Settings card).
+    var cardCount: Int { items.count + (isMacScope ? 1 : 0) }
+    /// Is the "More in System Settings" card selected?
+    var onSettingsCard: Bool { isMacScope && selected == items.count }
     var highlightedTheme: ThemeDef { ThemeDef.all[themeIndex] }
 
     /// How the picker opens and closes: "pop", "fade" or "none" (`pickerAnimation` in config.json).
@@ -63,20 +72,24 @@ final class PickerModel: ObservableObject {
         loading = library.isEmpty
         let root = store.wallpaperRoot
         Task {
-            let found = await Task.detached(priority: .userInitiated) { WallpaperScanner.scan(root: root) }.value
+            let (found, mac) = await Task.detached(priority: .userInitiated) {
+                (WallpaperScanner.scan(root: root), MacWallpapers.scan())
+            }.value
             self.library = found
+            self.macLibrary = mac
             self.rebuildScopes()
             self.loading = false
         }
     }
 
-    /// One tab per theme folder: the current theme first, then the other themes A–Z.
+    /// One tab per theme folder: the current theme first, then the other themes A–Z, then macOS.
     private func rebuildScopes() {
         let current = store.theme
         let others = ThemeDef.all.filter { $0.id != current.id }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let byTheme = Dictionary(grouping: library, by: \.themeID)
         scopes = ([current] + others).map { Scope(id: $0.id, title: $0.name, items: byTheme[$0.id] ?? []) }
+            + [Scope(id: Self.macScopeID, title: "macOS", items: macLibrary)]
         selectScope(0)
     }
 
@@ -91,8 +104,8 @@ final class PickerModel: ObservableObject {
     func move(_ step: Int) {
         switch mode {
         case .wallpapers:
-            guard !items.isEmpty else { return }
-            selected = min(max(selected + step, 0), items.count - 1)
+            guard cardCount > 0 else { return }
+            selected = min(max(selected + step, 0), cardCount - 1)
         case .themes:
             themeIndex = min(max(themeIndex + step, 0), ThemeDef.all.count - 1)
         }
@@ -132,6 +145,11 @@ final class PickerModel: ObservableObject {
     func confirm() {
         switch mode {
         case .wallpapers:
+            if onSettingsCard {
+                onClose?() // close first, so System Settings ends up in front
+                NSWorkspace.shared.open(MacWallpapers.settings)
+                return
+            }
             guard let wallpaper = current else { return }
             Applier.setWallpaper(wallpaper.url, config: store.config)
             store.state.wallpapers[store.theme.id] = wallpaper.url.path
@@ -151,10 +169,10 @@ final class PickerModel: ObservableObject {
     }
 
     /// The wallpaper a theme uses: the last one you picked for it, otherwise its first matching wallpaper.
-    /// (Remembered wallpapers from outside the wallpaper folder, e.g. an old one, are ignored.)
+    /// (Remembered wallpapers from outside the wallpaper folder and macOS's own, e.g. old ones, are ignored.)
     func wallpaper(for theme: ThemeDef) -> URL? {
         let root = store.wallpaperRoot.standardizedFileURL.path + "/"
-        if let saved = store.state.wallpapers[theme.id], saved.hasPrefix(root),
+        if let saved = store.state.wallpapers[theme.id], saved.hasPrefix(root) || MacWallpapers.contains(saved),
            FileManager.default.fileExists(atPath: saved) {
             return URL(fileURLWithPath: saved)
         }

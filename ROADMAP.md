@@ -51,7 +51,13 @@ Source of truth for what's done and what's next. Tick things off as they land.
       → Done: first picture in the theme folder (A–Z) until you pick one, then your last pick.
 - [ ] Based on theme, it autochanges dark mode / light mode system-wide, how could we do that?
 
-- [ ] add the option to set default macos wallpapers from the settings ?
+- [x] macOS tab (last, after a second divider): Apple's wallpapers that are real pictures on this Mac
+      (`/System/Library/Desktop Pictures/*.heic` + downloaded ones in
+      `/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture/*/AssetData`), plus a
+      "More in System Settings" card that opens System Settings › Wallpaper.
+- [ ] Experiment: set live/video wallpapers (Sequoia, Macintosh, Tahoe, aerials) straight from Pyralis by
+      writing macOS's wallpaper store like System Settings does. Needs Alex to pick Tahoe Day once in
+      System Settings so we can see what it writes. Undocumented, may break on macOS updates.
 
 - [x] Base wallpapers for each theme: separate public repo `WazzoMC/pyralis-wallpapers`. On first start
       Pyralis creates `~/Pictures/pyralis-wallpapers` + theme folders and downloads the repo zip once

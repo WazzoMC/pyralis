@@ -63,9 +63,15 @@ The tabs along the top are:
 1. **Your current theme** (for example "Catppuccin"), always first.
 2. **The other themes**, A–Z, after a small divider, so you can borrow a Nord wallpaper while
    using Catppuccin.
+3. **macOS**, after a second divider: Apple's own wallpapers that are on your Mac as pictures (the
+   built-in ones like Sonoma and the Mac and iMac colours, plus any you've downloaded in System
+   Settings). The last card, **More in System Settings**, opens System Settings › Wallpaper. Use it
+   for the live and video wallpapers (Sequoia, Macintosh, Tahoe, the aerials), which aren't
+   pictures, and for wallpapers you haven't downloaded yet. Once downloaded there, they show up in
+   this tab too.
 
-Each tab shows that theme's folder in [`~/Pictures/pyralis-wallpapers`](#wallpapers). Use ↑ ↓ to
-switch tabs and ← → to move between wallpapers.
+Each theme tab shows that theme's folder in [`~/Pictures/pyralis-wallpapers`](#wallpapers). Use
+↑ ↓ to switch tabs and ← → to move between wallpapers.
 
 Pick one and press Return. The wallpaper changes on every screen and every Space, and Pyralis
 remembers it as the wallpaper for the current theme.

@@ -25,9 +25,10 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `PyralisApp.swift` — entry point, accessory app, registers hotkeys.
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` (Hyper+B, Hyper+Shift+B).
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
-- `PickerModel.swift` — scopes (theme / all / folders), selection, apply.
+- `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
-- `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), scanning, ImageIO thumbnails with disk cache.
+- `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), macOS's own picture
+  wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — the 9 themes (ids match OmniShell theme names).
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.

@@ -65,7 +65,7 @@ struct OverlayRoot: View {
     @ViewBuilder private var content: some View {
         switch model.mode {
         case .wallpapers:
-            if model.items.isEmpty {
+            if model.cardCount == 0 {
                 if model.loading {
                     ProgressView().controlSize(.large)
                 } else if model.downloading {
@@ -85,11 +85,15 @@ struct OverlayRoot: View {
                     }
                 }
             } else {
-                Coverflow(count: model.items.count, selected: model.selected, cardWidth: 300, cardHeight: 470,
+                Coverflow(count: model.cardCount, selected: model.selected, cardWidth: 300, cardHeight: 470,
                           onTap: { model.selected = $0 },
                           onConfirm: { model.selected = $0; model.confirm() }) { index, isCenter in
-                    WallpaperCard(wallpaper: model.items[index], isCenter: isCenter, accent: accent,
-                                  width: 300, height: 470)
+                    if index < model.items.count {
+                        WallpaperCard(wallpaper: model.items[index], isCenter: isCenter, accent: accent,
+                                      width: 300, height: 470)
+                    } else {
+                        SettingsCard(isCenter: isCenter, accent: accent, width: 300, height: 470)
+                    }
                 }
                 .id(model.scopeIndex) // new folder → fresh carousel
             }
@@ -184,8 +188,8 @@ struct WallpaperCard: View {
                 Text(wallpaper.title)
                     .font(.system(size: 17, weight: .bold))
                     .lineLimit(2)
-                .foregroundStyle(.white)
-                .padding(18)
+                    .foregroundStyle(.white)
+                    .padding(18)
             }
         }
         .frame(width: width, height: height)
@@ -199,6 +203,39 @@ struct WallpaperCard: View {
             image = Thumbnails.shared.cached(wallpaper.url)
             if image == nil { image = await Thumbnails.shared.load(wallpaper.url) }
         }
+    }
+}
+
+/// The last card in the macOS tab: opens System Settings › Wallpaper, for the live and video
+/// wallpapers (Sequoia, Tahoe, aerials…) and ones that aren't downloaded yet.
+struct SettingsCard: View {
+    let isCenter: Bool
+    let accent: Color
+    let width: CGFloat
+    let height: CGFloat
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let pill = PillColors(scheme)
+        VStack(spacing: 14) {
+            Image(systemName: "gearshape")
+                .font(.system(size: 44, weight: .light))
+            Text("More in System Settings")
+                .font(.system(size: 17, weight: .bold))
+            Text("Download or pick Tahoe, Sequoia, the aerials and more")
+                .font(.system(size: 12))
+                .foregroundStyle(pill.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+        }
+        .foregroundStyle(pill.text)
+        .frame(width: width, height: height)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(pill.fill))
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(isCenter ? accent : pill.stroke, lineWidth: isCenter ? 2 : 1)
+        )
+        .shadow(color: .black.opacity(isCenter ? 0.55 : 0.25), radius: isCenter ? 26 : 8, y: 12)
     }
 }
 
@@ -316,8 +353,8 @@ struct ScopeTabs: View {
                 HStack(spacing: 6) {
                     ForEach(Array(model.scopes.enumerated()), id: \.element.id) { index, scope in
                         let active = index == model.scopeIndex
-                        if index == 1 {
-                            // Separates your current theme (first tab) from the other themes.
+                        if index == 1 || scope.id == PickerModel.macScopeID {
+                            // Separates your current theme | the other themes | macOS's own wallpapers.
                             Capsule().fill(pill.secondary.opacity(0.5))
                                 .frame(width: 1.5, height: 14)
                                 .padding(.horizontal, 4)
@@ -373,7 +410,7 @@ struct HintBar: View {
 
     private var counter: String {
         switch model.mode {
-        case .wallpapers: return model.items.isEmpty ? "" : "\(model.selected + 1) / \(model.items.count)"
+        case .wallpapers: return model.items.isEmpty || model.onSettingsCard ? "" : "\(model.selected + 1) / \(model.items.count)"
         case .themes: return "\(model.themeIndex + 1) / \(ThemeDef.all.count)"
         }
     }

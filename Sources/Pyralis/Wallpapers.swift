@@ -123,6 +123,35 @@ enum WallpaperLibrary {
     }
 }
 
+/// macOS's own wallpapers that are on this Mac as real pictures: the built-in ones plus the ones
+/// you've downloaded in System Settings. Live and video wallpapers (Sequoia, Macintosh, Tahoe,
+/// the aerials…) aren't pictures, and ones that aren't downloaded yet have no picture to show,
+/// so neither is listed. Those are one keypress away on the "More in System Settings" card.
+enum MacWallpapers {
+    static let builtIn = URL(fileURLWithPath: "/System/Library/Desktop Pictures", isDirectory: true)
+    static let downloaded = URL(fileURLWithPath: "/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture",
+                                isDirectory: true)
+    static let settings = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!
+
+    static func scan() -> [Wallpaper] {
+        let files = FileManager.default
+        func list(_ folder: URL) -> [URL] {
+            (try? files.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+        }
+        // Downloaded ones sit in <id>.asset/AssetData/<name>.heic
+        let urls = list(builtIn) + list(downloaded).flatMap { list($0.appendingPathComponent("AssetData")) }
+        return urls
+            .filter { WallpaperScanner.extensions.contains($0.pathExtension.lowercased()) }
+            .map { Wallpaper(url: $0, relative: "macos/" + $0.lastPathComponent) }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
+
+    /// Is this file one of macOS's wallpapers?
+    static func contains(_ path: String) -> Bool {
+        path.hasPrefix(builtIn.path + "/") || path.hasPrefix(downloaded.path + "/")
+    }
+}
+
 enum WallpaperScanner {
     static let extensions: Set<String> = ["jpg", "jpeg", "png", "heic", "webp", "tif", "tiff", "bmp", "gif"]
 
