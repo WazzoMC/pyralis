@@ -1,5 +1,7 @@
 // Finding wallpapers and making small preview images of them.
-// Pyralis only READS your wallpaper folder. Previews are cached in
+// Wallpapers live in ~/Pictures/pyralis-wallpapers, one folder per theme
+// (catppuccin/, tokyo-night/, rose-pine/…). Pyralis only ever ADDS missing folders
+// there; it never changes, moves or deletes your pictures. Previews are cached in
 // ~/Library/Caches/Pyralis/thumbnails so big 4K files are decoded only once.
 
 import AppKit
@@ -9,13 +11,14 @@ import UniformTypeIdentifiers
 
 struct Wallpaper: Identifiable, Hashable {
     let url: URL
-    let relative: String // path inside the wallpaper folder, e.g. "catpuccin style/mountain.jpg"
+    let relative: String // path inside the wallpaper folder, e.g. "catppuccin/mountain.jpg"
 
     var id: String { url.path }
 
-    var topFolder: String {
+    /// The theme this wallpaper belongs to: the id of the folder it's in ("catppuccin"), or "" for loose files.
+    var themeID: String {
         guard let slash = relative.firstIndex(of: "/") else { return "" }
-        return String(relative[..<slash])
+        return String(relative[..<slash]).lowercased()
     }
 
     var title: String {
@@ -23,21 +26,114 @@ struct Wallpaper: Identifiable, Hashable {
             .replacingOccurrences(of: "_", with: " ")
             .replacingOccurrences(of: "-", with: " ")
     }
+}
 
-    /// Does this wallpaper belong to a theme? Yes if it's in one of the theme's folders
-    /// from config.json, or if its folder or file name contains the theme's name.
-    func belongs(to theme: ThemeDef, folders: [String]) -> Bool {
-        let path = relative.lowercased()
-        for folder in folders {
-            let clean = folder.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "/ "))
-            if !clean.isEmpty, path.hasPrefix(clean + "/") { return true }
+/// Sets up the wallpaper folder: one folder per theme, plus the starter wallpapers, downloaded
+/// once from github.com/WazzoMC/pyralis-wallpapers. Never replaces, moves or deletes a picture
+/// that's already there.
+@MainActor
+enum WallpaperLibrary {
+    static let starterURL = URL(string: "https://github.com/WazzoMC/pyralis-wallpapers/archive/refs/heads/main.zip")!
+
+    /// True while the starter wallpapers are downloading.
+    private(set) static var downloading = false
+    /// Called when a download ends (true = the wallpapers are in place).
+    static var onFinished: ((Bool) -> Void)?
+
+    /// Runs when Pyralis starts and each time a picker opens. Creating the folders costs almost
+    /// nothing; the download only happens until it has worked once.
+    static func setUp(store: Store) {
+        let root = store.wallpaperRoot
+        makeFolders(in: root)
+        guard !store.state.starterWallpapers, !downloading else { return }
+        downloading = true
+        Task {
+            let ok = await Task.detached(priority: .utility) { await installStarter(into: root) }.value
+            downloading = false
+            if ok {
+                store.state.starterWallpapers = true
+                store.saveState()
+            }
+            onFinished?(ok)
         }
-        return theme.keywords.contains { path.contains($0) }
+    }
+
+    /// Creates any missing theme folder (catppuccin/, nord/, …).
+    nonisolated static func makeFolders(in root: URL) {
+        let files = FileManager.default
+        for theme in ThemeDef.all {
+            let folder = root.appendingPathComponent(theme.id, isDirectory: true)
+            if !files.fileExists(atPath: folder.path) {
+                try? files.createDirectory(at: folder, withIntermediateDirectories: true)
+            }
+        }
+    }
+
+    /// Downloads the starter wallpapers and moves them into place. Skipped if the folder already
+    /// has pictures (for example ones you put there yourself).
+    nonisolated private static func installStarter(into root: URL) async -> Bool {
+        if WallpaperScanner.hasPictures(in: root) { return true }
+        let files = FileManager.default
+        let work = files.temporaryDirectory.appendingPathComponent("pyralis-\(UUID().uuidString)", isDirectory: true)
+        defer { try? files.removeItem(at: work) }
+        do {
+            NSLog("Pyralis: downloading the starter wallpapers…")
+            let (zip, response) = try await URLSession.shared.download(from: starterURL)
+            defer { try? files.removeItem(at: zip) }
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
+
+            // ditto is macOS's own unzip tool.
+            try files.createDirectory(at: work, withIntermediateDirectories: true)
+            let unzip = Process()
+            unzip.executableURL = URL(fileURLWithPath: "/usr/bin/ditto")
+            unzip.arguments = ["-x", "-k", zip.path, work.path]
+            try unzip.run()
+            unzip.waitUntilExit()
+            guard unzip.terminationStatus == 0 else { throw CocoaError(.fileReadCorruptFile) }
+
+            // The zip holds one folder ("pyralis-wallpapers-main") with the theme folders inside.
+            guard let top = try files.contentsOfDirectory(at: work, includingPropertiesForKeys: nil)
+                .first(where: \.hasDirectoryPath) else { throw CocoaError(.fileReadCorruptFile) }
+            let added = merge(from: top, into: root)
+            NSLog("Pyralis: added \(added) starter files to \(root.path)")
+            return true
+        } catch {
+            NSLog("Pyralis: couldn't download the starter wallpapers, will try again next time (\(error))")
+            return false
+        }
+    }
+
+    /// Moves every file from `source` into the same place inside `root`, skipping hidden files and
+    /// anything that already exists. Returns how many files were added.
+    nonisolated private static func merge(from source: URL, into root: URL) -> Int {
+        let files = FileManager.default
+        guard let walker = files.enumerator(atPath: source.path) else { return 0 }
+        var added = 0
+        for case let relative as String in walker {
+            if relative.split(separator: "/").contains(where: { $0.hasPrefix(".") }) { continue }
+            let from = source.appendingPathComponent(relative)
+            var isFolder: ObjCBool = false
+            guard files.fileExists(atPath: from.path, isDirectory: &isFolder), !isFolder.boolValue else { continue }
+            let to = root.appendingPathComponent(relative)
+            if files.fileExists(atPath: to.path) { continue } // never replace your files
+            try? files.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if (try? files.moveItem(at: from, to: to)) != nil { added += 1 }
+        }
+        return added
     }
 }
 
 enum WallpaperScanner {
     static let extensions: Set<String> = ["jpg", "jpeg", "png", "heic", "webp", "tif", "tiff", "bmp", "gif"]
+
+    /// Is there at least one picture in this folder? Stops at the first one it finds.
+    static func hasPictures(in root: URL) -> Bool {
+        guard let walker = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil,
+                                                          options: [.skipsHiddenFiles, .skipsPackageDescendants])
+        else { return false }
+        for case let url as URL in walker where extensions.contains(url.pathExtension.lowercased()) { return true }
+        return false
+    }
 
     static func scan(root: URL) -> [Wallpaper] {
         let rootPath = root.standardizedFileURL.path

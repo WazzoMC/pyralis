@@ -43,6 +43,12 @@ final class OverlayController {
     init(store: Store) {
         model = PickerModel(store: store)
         model.onClose = { [weak self] in self?.close() }
+        // Starter wallpapers arrived while the picker is open? Show them straight away.
+        WallpaperLibrary.onFinished = { [weak self] _ in
+            guard let self else { return }
+            model.downloading = false
+            if panel != nil { model.rescan() }
+        }
     }
 
     func toggle(_ mode: PickerModel.Mode) {

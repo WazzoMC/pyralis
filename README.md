@@ -60,9 +60,12 @@ the dotfiles above) turn Caps Lock into Hyper, so it's just **Caps Lock+B**.
 
 The tabs along the top are:
 
-1. **The current theme** (for example "Catppuccin"): wallpapers that belong to your active theme.
-2. **All**: every wallpaper.
-3. **One tab per folder** inside your wallpaper folder.
+1. **Your current theme** (for example "Catppuccin"), always first.
+2. **The other themes**, A–Z, after a small divider, so you can borrow a Nord wallpaper while
+   using Catppuccin.
+
+Each tab shows that theme's folder in [`~/Pictures/pyralis-wallpapers`](#wallpapers). Use ↑ ↓ to
+switch tabs and ← → to move between wallpapers.
 
 Pick one and press Return. The wallpaper changes on every screen and every Space, and Pyralis
 remembers it as the wallpaper for the current theme.
@@ -82,7 +85,7 @@ Applying a theme changes:
 
 | What | How | Turn off with |
 | --- | --- | --- |
-| Wallpaper | The last wallpaper you picked for that theme (or the first one that matches it) | — |
+| Wallpaper | The last wallpaper you picked for that theme (or the first one in its folder) | — |
 | OmniShell bar | Sets `theme = "..."` in your bar profile's `shell.toml` | `"applyBar": false` |
 | OmniWM window borders | Sets the border gradient colours in `~/.config/omniwm/settings.toml` | `"applyBorders": false` |
 | Ghostty | Sets `theme = ...` in `~/.config/ghostty/config` and reloads Ghostty live | `"applyGhostty": false` |
@@ -94,36 +97,42 @@ Switch back to Catppuccin and your Catppuccin wallpaper comes back.
 
 ## Wallpapers
 
-Pyralis shows the images in **`~/Pictures/Wallpapers`**, including subfolders. You can use a
-different folder with the `wallpaperRoot` setting. Supported formats: JPG, PNG, HEIC, WebP, TIFF,
-BMP and GIF.
+Your wallpapers live in **`~/Pictures/pyralis-wallpapers`**, with one folder per theme:
 
-**Pyralis never changes, moves or deletes anything in your wallpaper folder.** It only reads it.
+```
+~/Pictures/pyralis-wallpapers/
+├── catppuccin/
+├── dracula/
+├── everforest/
+├── gruvbox/
+├── kanagawa/
+├── monolith/
+├── nord/
+├── rose-pine/
+└── tokyo-night/
+```
 
-### How a wallpaper "belongs" to a theme
+**The first time Pyralis starts** (right after installing), it creates this folder and downloads
+the starter wallpapers into it from
+[github.com/WazzoMC/pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (about
+70 MB, once). If you're offline, the theme folders start empty and Pyralis tries again the next time
+you open the picker. If the folder already has pictures in it, nothing is downloaded.
 
-A wallpaper shows up in a theme's tab when **either**:
+After that the folder is yours:
 
-- its folder name or file name contains the theme's name, for example
-  `Wallpapers/nord/lake.jpg` or `Wallpapers/gruvbox-forest.png`, **or**
-- its folder is listed for that theme under `themeFolders` in the settings (see
-  [Recipes](#give-a-theme-its-own-folders)).
+- **Add a wallpaper:** drop a picture into a theme's folder. It shows up the next time you open
+  the picker. Subfolders inside a theme folder work too.
+- **Remove one:** delete it or move it out of the folder.
+- **Keep the folder names exactly as above.** That's how Pyralis knows which theme a wallpaper
+  belongs to. If you delete a theme's folder, it comes back empty next time.
 
-Names Pyralis looks for:
+Supported formats: JPG, PNG, HEIC, WebP, TIFF, BMP and GIF. Pictures that aren't inside a theme
+folder are ignored.
 
-| Theme | Name in settings | Matches folder/file names containing |
-| --- | --- | --- |
-| Catppuccin | `catppuccin` | catppuccin, catpuccin, mocha |
-| Tokyo Night | `tokyo-night` | tokyo |
-| Gruvbox | `gruvbox` | gruvbox |
-| Everforest | `everforest` | everforest |
-| Nord | `nord` | nord |
-| Rosé Pine | `rose-pine` | rose-pine, rose pine, rosepine, rosé |
-| Kanagawa | `kanagawa` | kanagawa |
-| Dracula | `dracula` | dracula |
-| Monolith | `monolith` | monolith, monochrome |
-
-Upper and lower case don't matter. If a theme matches no wallpapers, its tab shows all of them.
+**Pyralis never changes, moves or deletes your pictures.** In this folder it only ever creates
+missing theme folders and, the first time, adds the starter wallpapers (never replacing a file).
+That one download is the only time Pyralis uses the internet. To keep your wallpapers somewhere else, see
+[Use a different wallpaper folder](#use-a-different-wallpaper-folder).
 
 ---
 
@@ -175,19 +184,11 @@ This is what the file looks like with every setting at its default (plus two exa
   "overlayBlur" : 3,
   "overlayDim" : false,
   "pickerAnimation" : "pop",
-  "themeFolders" : {
-    "catppuccin" : [
-      "catpuccin style"
-    ],
-    "everforest" : [
-      "everforest walls"
-    ]
-  },
   "transition" : "shuffle",
   "transitionDuration" : 0.8,
   "transitionFrom" : "left",
   "wallpaperAllSpaces" : true,
-  "wallpaperRoot" : "~/Pictures/Wallpapers"
+  "wallpaperRoot" : "~/Pictures/pyralis-wallpapers"
 }
 ```
 
@@ -198,9 +199,8 @@ default value. Your own values are never overwritten.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `wallpaperRoot` | `"~/Pictures/Wallpapers"` | The folder Pyralis shows wallpapers from. `~` means your home folder. |
+| `wallpaperRoot` | `"~/Pictures/pyralis-wallpapers"` | The folder with one folder of wallpapers per theme. `~` means your home folder. |
 | `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
-| `themeFolders` | `{}` | Extra folders that count as a theme's wallpapers. See [Give a theme its own folders](#give-a-theme-its-own-folders). |
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
@@ -290,20 +290,7 @@ out more, for example on very bright or busy wallpapers.
 "wallpaperRoot" : "~/Pictures/MyWalls",
 ```
 
-### Give a theme its own folders
-
-Say your Kanagawa wallpapers live in a folder called `japan`, and your Nord ones in `cold` and
-`winter`. Point those themes at them:
-
-```json
-"themeFolders" : {
-  "kanagawa" : ["japan"],
-  "nord" : ["cold", "winter"]
-},
-```
-
-Folder names are relative to your wallpaper folder. The theme names on the left are the
-"Name in settings" column from the [Themes table](#how-a-wallpaper-belongs-to-a-theme).
+Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they're missing.
 
 ### Only switch wallpapers, don't touch my other apps
 
@@ -325,6 +312,7 @@ Folder names are relative to your wallpaper folder. The theme names on the left 
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
+| `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
 
 Pyralis only changes those specific lines and leaves the rest of each file alone. **Before it
@@ -357,6 +345,12 @@ theme". Run `ghostty +list-themes` to see which ones you have.
 It plays on the desktop, behind app windows, so try it on an empty workspace. Also check that
 Reduce motion is off and that `transition` isn't `"none"`.
 
+**The theme folders are empty.**
+The starter wallpapers download the first time Pyralis starts. If you were offline, open the picker
+once you're online and they'll download. The log says "couldn't download the starter wallpapers" if
+something went wrong. You can also grab them yourself from
+[pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (Code → Download ZIP).
+
 **Reading the log.** Run this in Terminal, then use Pyralis. Press Ctrl+C to stop.
 
 ```bash
@@ -370,6 +364,7 @@ log stream --predicate 'process == "Pyralis"'
 1. Quit Pyralis: open a picker and press ⌘Q.
 2. Delete `/Applications/Pyralis.app`.
 3. Optional: delete `~/.config/pyralis` (settings) and `~/Library/Caches/Pyralis` (previews).
+   Your wallpapers in `~/Pictures/pyralis-wallpapers` are yours to keep or delete.
 4. Optional: restore any `*.pyralis-backup` files if you want your old app configs back.
 
 ---

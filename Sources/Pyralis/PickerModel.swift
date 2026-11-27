@@ -20,6 +20,8 @@ final class PickerModel: ObservableObject {
     @Published var selected = 0
     @Published var themeIndex = 0
     @Published private(set) var loading = false
+    /// True while the starter wallpapers are downloading (first start only).
+    @Published var downloading = false
     /// False while the picker animates in or out, true once it's fully open.
     @Published var presented = false
 
@@ -51,6 +53,13 @@ final class PickerModel: ObservableObject {
         self.mode = mode
         store.reloadConfig()
         themeIndex = ThemeDef.all.firstIndex { $0.id == store.state.theme } ?? 0
+        WallpaperLibrary.setUp(store: store) // re-creates missing theme folders, retries a failed download
+        downloading = WallpaperLibrary.downloading
+        rescan()
+    }
+
+    /// Looks through the wallpaper folder again (when the picker opens and when a download finishes).
+    func rescan() {
         loading = library.isEmpty
         let root = store.wallpaperRoot
         Task {
@@ -61,20 +70,20 @@ final class PickerModel: ObservableObject {
         }
     }
 
+    /// One tab per theme folder: the current theme first, then the other themes A–Z.
     private func rebuildScopes() {
-        let theme = store.theme
-        let folders = store.config.themeFolders[theme.id] ?? []
-        let themed = library.filter { $0.belongs(to: theme, folders: folders) }
-
-        var list = [Scope(id: "theme", title: theme.name, items: themed.isEmpty ? library : themed),
-                    Scope(id: "all", title: "All", items: library)]
-        let folderNames = Set(library.map(\.topFolder)).filter { !$0.isEmpty }
-            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        for name in folderNames {
-            list.append(Scope(id: "folder:" + name, title: name, items: library.filter { $0.topFolder == name }))
-        }
-        scopes = list
+        let current = store.theme
+        let others = ThemeDef.all.filter { $0.id != current.id }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        let byTheme = Dictionary(grouping: library, by: \.themeID)
+        scopes = ([current] + others).map { Scope(id: $0.id, title: $0.name, items: byTheme[$0.id] ?? []) }
         selectScope(0)
+    }
+
+    /// The folder of the tab that's open, as you'd type it ("~/Pictures/pyralis-wallpapers/dracula").
+    var currentFolder: String {
+        let id = scopes.indices.contains(scopeIndex) ? scopes[scopeIndex].id : ""
+        return (store.config.wallpaperRoot as NSString).appendingPathComponent(id)
     }
 
     // MARK: Moving around
@@ -142,11 +151,13 @@ final class PickerModel: ObservableObject {
     }
 
     /// The wallpaper a theme uses: the last one you picked for it, otherwise its first matching wallpaper.
+    /// (Remembered wallpapers from outside the wallpaper folder, e.g. an old one, are ignored.)
     func wallpaper(for theme: ThemeDef) -> URL? {
-        if let saved = store.state.wallpapers[theme.id], FileManager.default.fileExists(atPath: saved) {
+        let root = store.wallpaperRoot.standardizedFileURL.path + "/"
+        if let saved = store.state.wallpapers[theme.id], saved.hasPrefix(root),
+           FileManager.default.fileExists(atPath: saved) {
             return URL(fileURLWithPath: saved)
         }
-        let folders = store.config.themeFolders[theme.id] ?? []
-        return library.first { $0.belongs(to: theme, folders: folders) }?.url
+        return library.first { $0.themeID == theme.id }?.url
     }
 }

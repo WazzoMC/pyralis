@@ -9,6 +9,10 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - **Resource efficiency is a top priority.** No timers, polling or background work while idle.
   Windows are created on open and destroyed on close.
 - Never modify, move or delete anything in `~/Pictures/Wallpapers` (read only).
+- Wallpapers now come from `~/Pictures/pyralis-wallpapers/<theme id>/`. The app may only *create* missing
+  folders there and, on first start, add the starter set downloaded once from the separate repo
+  `WazzoMC/pyralis-wallpapers` (never replacing a file). Never change, move or delete pictures in it.
+  Alex's own copy of that folder is a git clone of that repo.
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
 
 ## Build and run
@@ -23,7 +27,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
 - `PickerModel.swift` — scopes (theme / all / folders), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
-- `Wallpapers.swift` — scanning + ImageIO thumbnails with disk cache.
+- `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — the 9 themes (ids match OmniShell theme names).
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.

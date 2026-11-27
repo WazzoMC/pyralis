@@ -1,5 +1,5 @@
 // Settings and memory, kept as small JSON files in ~/.config/pyralis/
-//   config.json → things you can edit (wallpaper folder, theme folders, what to theme)
+//   config.json → things you can edit (wallpaper folder, what to theme, animations)
 //   state.json  → what Pyralis remembers (current theme, last wallpaper per theme)
 
 import Foundation
@@ -19,10 +19,9 @@ enum Paths {
 }
 
 struct PyralisConfig: Codable {
-    var wallpaperRoot = "~/Pictures/Wallpapers"
-    /// Extra folders (inside wallpaperRoot) per theme, e.g. "catppuccin": ["catpuccin style"].
-    /// Folders or files whose name contains the theme's name are picked up automatically too.
-    var themeFolders: [String: [String]] = [:]
+    /// The folder with one folder of wallpapers per theme (catppuccin/, tokyo-night/, …).
+    static let defaultWallpaperRoot = "~/Pictures/pyralis-wallpapers"
+    var wallpaperRoot = Self.defaultWallpaperRoot
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
@@ -52,7 +51,6 @@ struct PyralisConfig: Codable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         wallpaperRoot = try c.decodeIfPresent(String.self, forKey: .wallpaperRoot) ?? wallpaperRoot
-        themeFolders = try c.decodeIfPresent([String: [String]].self, forKey: .themeFolders) ?? themeFolders
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
@@ -69,6 +67,7 @@ struct PyralisConfig: Codable {
 struct PyralisState: Codable {
     var theme = "catppuccin"
     var wallpapers: [String: String] = [:] // theme id → wallpaper path
+    var starterWallpapers = false          // true once the starter wallpapers are installed
 
     init() {}
 
@@ -76,6 +75,7 @@ struct PyralisState: Codable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         theme = try c.decodeIfPresent(String.self, forKey: .theme) ?? theme
         wallpapers = try c.decodeIfPresent([String: String].self, forKey: .wallpapers) ?? wallpapers
+        starterWallpapers = try c.decodeIfPresent(Bool.self, forKey: .starterWallpapers) ?? starterWallpapers
     }
 }
 
@@ -98,10 +98,8 @@ final class Store {
         if FileManager.default.fileExists(atPath: Paths.configFile.path) {
             reloadConfig()
         } else {
-            var starter = PyralisConfig()
-            starter.themeFolders = ["catppuccin": ["catpuccin style"], "everforest": ["everforest walls"]]
-            config = starter
-            write(starter, to: Paths.configFile)
+            config = PyralisConfig()
+            write(config, to: Paths.configFile)
         }
         if let data = try? Data(contentsOf: Paths.stateFile),
            let saved = try? JSONDecoder().decode(PyralisState.self, from: data) {

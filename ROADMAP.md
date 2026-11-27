@@ -44,14 +44,18 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [x] App icon (`Resources/AppIcon.icns`, copied into `Contents/Resources` by `build.sh`, `CFBundleIconFile`)
 
 ## v0.3 — a wallpaper library that comes with themes
-- [ ] detect wallpapers form ~/Pictures/pyralis-wallpapers" and each theme has a folder and there it picks its wallpapers
-- [ ] Default wallpaper for a theme is picked automatically at first in the most resource efficient way possible, but still the same for every user (so, f.e, if that is alphabetical order then every user getting the same stock wallpapers with pyralis will have the same default wallpaper in a theme). But, once you picked another wallpaper in that theme, then the last used wallpaper (the one you jut picked) becomes thee default one. So, now, if you switch to another theme and then back to this one, the wallpaper that youll auto get for this theme is the last one you picked!
+- [x] Wallpapers come from `~/Pictures/pyralis-wallpapers/<theme id>/` (created on first start, missing theme
+      folders re-created). Picker tabs: current theme first, then the other themes A–Z. Name guessing,
+      the "All" tab and `themeFolders` are gone.
+- [x] Default wallpaper for a theme is picked automatically at first in the most resource efficient way possible, but still the same for every user (so, f.e, if that is alphabetical order then every user getting the same stock wallpapers with pyralis will have the same default wallpaper in a theme). But, once you picked another wallpaper in that theme, then the last used wallpaper (the one you jut picked) becomes thee default one. So, now, if you switch to another theme and then back to this one, the wallpaper that youll auto get for this theme is the last one you picked!
+      → Done: first picture in the theme folder (A–Z) until you pick one, then your last pick.
 - [ ] Based on theme, it autochanges dark mode / light mode system-wide, how could we do that?
 
 - [ ] add the option to set default macos wallpapers from the settings ?
 
-- [ ] Base wallpapers for each theme (Alex picks them; only use images whose licence allows it).
-      Download them on first run from a separate `pyralis-wallpapers` repo so the app stays small. (? ask Alex about this, maybe we only keep 1 example walllpaper per theme)
+- [x] Base wallpapers for each theme: separate public repo `WazzoMC/pyralis-wallpapers`. On first start
+      Pyralis creates `~/Pictures/pyralis-wallpapers` + theme folders and downloads the repo zip once
+      (skipped if the folder already has pictures, retried on picker open if offline, never replaces files).
 - [ ] "Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
 
 ## v0.4 — easy to install for other people
@@ -76,4 +80,5 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] update readme for users with all info
 - [ ] why does one need apple developer tools / xcode to use the app? Can we make it so that its not needed?
 - [ ] add Pyralis to background elements in menu bar by apple so you can change settings there as well!
+- [ ] edit keybinds through pyralis menu bar
 - [ ] ask what else to do for it to be ready to be shipped

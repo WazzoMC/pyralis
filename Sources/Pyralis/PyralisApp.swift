@@ -32,6 +32,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.load()
         let overlay = OverlayController(store: store)
         self.overlay = overlay
+        // First start: creates ~/Pictures/pyralis-wallpapers and downloads the starter wallpapers.
+        WallpaperLibrary.setUp(store: store)
 
         let keys = HotKeyCenter()
         let hyper = UInt32(cmdKey | optionKey | controlKey)

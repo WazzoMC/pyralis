@@ -68,9 +68,21 @@ struct OverlayRoot: View {
             if model.items.isEmpty {
                 if model.loading {
                     ProgressView().controlSize(.large)
+                } else if model.downloading {
+                    VStack(spacing: 12) {
+                        ProgressView().controlSize(.large)
+                        Text("Downloading the starter wallpapers…")
+                            .font(.system(size: 13, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
                 } else {
-                    Text("No wallpapers found in \(model.store.config.wallpaperRoot)")
-                        .foregroundStyle(.secondary)
+                    VStack(spacing: 6) {
+                        Text("No wallpapers here yet")
+                            .font(.system(size: 15, weight: .semibold))
+                        Text("Drop some pictures into \(model.currentFolder)")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    }
                 }
             } else {
                 Coverflow(count: model.items.count, selected: model.selected, cardWidth: 300, cardHeight: 470,
@@ -169,16 +181,9 @@ struct WallpaperCard: View {
             CardImage(image: image, width: width, height: height)
             if isCenter {
                 LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(wallpaper.title)
-                        .font(.system(size: 17, weight: .bold))
-                        .lineLimit(2)
-                    if !wallpaper.topFolder.isEmpty {
-                        Text(wallpaper.topFolder)
-                            .font(.system(size: 11, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.6))
-                    }
-                }
+                Text(wallpaper.title)
+                    .font(.system(size: 17, weight: .bold))
+                    .lineLimit(2)
                 .foregroundStyle(.white)
                 .padding(18)
             }
@@ -311,6 +316,12 @@ struct ScopeTabs: View {
                 HStack(spacing: 6) {
                     ForEach(Array(model.scopes.enumerated()), id: \.element.id) { index, scope in
                         let active = index == model.scopeIndex
+                        if index == 1 {
+                            // Separates your current theme (first tab) from the other themes.
+                            Capsule().fill(pill.secondary.opacity(0.5))
+                                .frame(width: 1.5, height: 14)
+                                .padding(.horizontal, 4)
+                        }
                         Text(scope.title)
                             .font(.system(size: 12, weight: active ? .semibold : .regular))
                             .padding(.horizontal, 11)
@@ -324,7 +335,7 @@ struct ScopeTabs: View {
                 }
                 .padding(.horizontal, 4)
             }
-            .frame(maxWidth: 620)
+            .frame(maxWidth: 900) // room for all 9 themes on one line
             .onChange(of: model.scopeIndex) { _, newValue in
                 guard model.scopes.indices.contains(newValue) else { return }
                 withAnimation(.easeOut(duration: 0.2)) {
