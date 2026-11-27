@@ -65,6 +65,8 @@ Source of truth for what's done and what's next. Tick things off as they land.
       Pyralis creates `~/Pictures/pyralis-wallpapers` + theme folders and downloads the repo zip once
       (skipped if the folder already has pictures, retried on picker open if offline, never replaces files).
 - [ ] "Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
+- [x] App icon ✅ — new "Ember v3" icon. `Resources/AppIcon.icns` is what `build.sh` puts in the app;
+      the source `assets/AppIcon.svg` and `assets/AppIcon-1024.png` (shown at the top of the README) live in `assets/`.
 
 ## v0.4 — easy to install for other people
 - [ ] Version number + GitHub Releases (zip of the built app)

@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/AppIcon-1024.png" alt="Pyralis app icon" width="128">
+</p>
+
 # Pyralis
 
 A small macOS app that switches **themes** and **wallpapers** for a riced Mac
