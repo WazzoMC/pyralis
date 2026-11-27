@@ -26,6 +26,20 @@ struct PyralisConfig: Codable {
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
+    /// How much the picker blurs what's behind it (0 = no blur).
+    var overlayBlur = 16
+    /// Wallpaper transition:
+    ///   "shuffle"     → a random one of the three below, never the same twice in a row
+    ///   "grow-left"   → circle from the left edge (0.8 s)
+    ///   "grow-center" → circle from the middle, slower (1.25 s)
+    ///   "wave"        → a wavy curtain falling from the top (1.1 s)
+    ///   "circle"      → your own circle, using transitionFrom + transitionDuration
+    ///   "none"        → instant
+    var transition = "shuffle"
+    /// For "circle": "left", "right", "top", "bottom", "center" or "cursor".
+    var transitionFrom = "left"
+    /// For "circle": how long it takes to cover the screen, in seconds.
+    var transitionDuration = 0.8
 
     init() {}
 
@@ -36,6 +50,10 @@ struct PyralisConfig: Codable {
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
+        overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
+        transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
+        transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
+        transitionDuration = try c.decodeIfPresent(Double.self, forKey: .transitionDuration) ?? transitionDuration
     }
 }
 
@@ -87,8 +105,39 @@ final class Store {
         guard let data = try? Data(contentsOf: Paths.configFile) else { return }
         do {
             config = try JSONDecoder().decode(PyralisConfig.self, from: data)
+            addMissingSettings(to: data)
         } catch {
             NSLog("Pyralis: config.json has a mistake, keeping the previous settings (\(error))")
+        }
+    }
+
+    /// Settings added in newer versions get written into an older config.json with their
+    /// default values, so every option is visible and easy to change. Your own values and any
+    /// keys Pyralis doesn't know are left exactly as they are.
+    private func addMissingSettings(to data: Data) {
+        guard var settings = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let defaultsData = try? JSONEncoder().encode(PyralisConfig()),
+              let defaults = (try? JSONSerialization.jsonObject(with: defaultsData)) as? [String: Any] else { return }
+        let missing = defaults.keys.filter { settings[$0] == nil }.sorted()
+        guard !missing.isEmpty else { return }
+        for key in missing { settings[key] = defaults[key] }
+        guard let updated = try? JSONSerialization.data(withJSONObject: Self.tidyNumbers(settings),
+                                                        options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return }
+        try? updated.write(to: Paths.configFile, options: .atomic)
+        NSLog("Pyralis: added new settings to config.json: \(missing.joined(separator: ", "))")
+    }
+
+    /// Writes decimals the way people type them ("0.8", not "0.80000000000000004").
+    private static func tidyNumbers(_ value: Any) -> Any {
+        switch value {
+        case let dictionary as [String: Any]:
+            return dictionary.mapValues(tidyNumbers)
+        case let array as [Any]:
+            return array.map(tidyNumbers)
+        case let number as NSNumber where CFGetTypeID(number) == CFNumberGetTypeID() && CFNumberIsFloatType(number):
+            return NSDecimalNumber(string: "\(number.doubleValue)")
+        default:
+            return value
         }
     }
 

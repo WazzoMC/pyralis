@@ -9,7 +9,21 @@ import AppKit
 
 @MainActor
 enum Applier {
-    static func setWallpaper(_ url: URL) {
+    /// Sets the wallpaper with the circle-reveal transition (unless it's turned off,
+    /// "Reduce motion" is on, or that picture is already the wallpaper).
+    static func setWallpaper(_ url: URL, config: PyralisConfig) {
+        let current = NSScreen.screens.compactMap { NSWorkspace.shared.desktopImageURL(for: $0)?.standardizedFileURL }
+        let alreadySet = !current.isEmpty && current.allSatisfy { $0 == url.standardizedFileURL }
+        guard !alreadySet, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+              let style = WallpaperTransition.style(for: config) else {
+            return setWallpaperNow(url)
+        }
+        WallpaperTransition.play(url, style: style) {
+            setWallpaperNow(url)
+        }
+    }
+
+    private static func setWallpaperNow(_ url: URL) {
         let options: [NSWorkspace.DesktopImageOptionKey: Any] = [
             .imageScaling: NSImageScaling.scaleProportionallyUpOrDown.rawValue,
             .allowClipping: true,

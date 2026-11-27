@@ -13,21 +13,28 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [x] Own repo instead of living inside the dotfiles
 - [x] Cleaner picker: no title top-left, no "Close" top-right, light dim instead of heavy blur
 - [x] Installs to `/Applications` so Finder and Spotlight find it
-- [ ] **Circle-reveal wallpaper transition**: when you pick a wallpaper, the new one grows out of a
-      circle from the centre (or from the card) over the old one, then becomes the real wallpaper.
-      Plan: borderless window at desktop level (above desktop icons, below app windows) showing the
-      new image, animate a circular mask from 0 to the screen diagonal (~0.6 s, ease-out),
-      then call `setDesktopImageURL` and remove the window. One window per screen.
+- [x] **Circle-reveal wallpaper transition** (`Transition.swift`): the new wallpaper grows out of a
+      soft-edged circle over the old one, then becomes the real wallpaper. One borderless window per
+      screen just above the wallpaper (below icons and apps), image decoded at screen size, circle
+      mask scaled up by Core Animation, then `setDesktopImageURL`, short hold, fade, window destroyed.
+      Skipped when "Reduce motion" is on or the picture is already the wallpaper.
+- [x] **Three transitions + shuffle**: `grow-left` (0.8 s), `grow-center` (1.25 s) and `wave`
+      (a curtain with a flowing sine-wave edge falling from the top, 1.1 s). Default `"transition":
+      "shuffle"` picks a random one but never the same twice in a row. Also `"circle"` (custom, uses
+      `transitionFrom` + `transitionDuration`) and `"none"`.
+- [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 16, 0 = off). Uses the
+      same private `CGSSetWindowBackgroundBlurRadius` as Ghostty/iTerm2, looked up at runtime so it
+      quietly does nothing if macOS removes it.
+- [x] config.json gets new settings added automatically (defaults, never overwriting user values)
+- [x] README rewritten as user documentation: every setting, recipes, files touched, troubleshooting
 - [ ] App icon (`AppIcon.icns` in `Contents/Resources`, `CFBundleIconFile`) — Alex will design/choose it later
 
 ## v0.3 — a wallpaper library that comes with themes
 - [ ] On first launch create `~/Pictures/Pyralis/` with one folder per theme
       (catppuccin, tokyo-night, gruvbox, everforest, nord, rose-pine, kanagawa, dracula, monolith),
       like Omarchy's per-theme backgrounds. The theme tab shows that theme's folder.
-- [ ] Extra sources: keep showing other folders (e.g. `~/Pictures/Wallpapers`) as extra tabs via
-      `extraFolders` in config.json. Never write to those folders.
 - [ ] Base wallpapers for each theme (Alex picks them; only use images whose licence allows it).
-      Download them on first run from a separate `pyralis-wallpapers` repo so the app stays small.
+      Download them on first run from a separate `pyralis-wallpapers` repo so the app stays small. (? ask Alex about this, maybe we only keep 1 example walllpaper per theme)
 - [ ] "Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
 
 ## v0.4 — easy to install for other people
@@ -45,3 +52,9 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] Companion modules: power menu (Hyprland-style full-screen lock/sleep/restart/shut down),
       study mode (one hotkey: Do Not Disturb + study workspace + Pomodoro in the island),
       dashboard (calendar, weather, now playing, stats, to-dos)
+
+
+## SHIP
+- [ ] update readme for users with all info
+- [ ] why does one need apple developer tools / xcode to use the app? Can we make it so that its not needed?
+- [ ] ask what else to do for it to be ready to be shipped

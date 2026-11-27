@@ -113,14 +113,14 @@ final class PickerModel: ObservableObject {
         switch mode {
         case .wallpapers:
             guard let wallpaper = current else { return }
-            Applier.setWallpaper(wallpaper.url)
+            Applier.setWallpaper(wallpaper.url, config: store.config)
             store.state.wallpapers[store.theme.id] = wallpaper.url.path
             store.saveState()
         case .themes:
             let theme = highlightedTheme
             Applier.apply(theme, config: store.config)
             if let wallpaper = wallpaper(for: theme) {
-                Applier.setWallpaper(wallpaper)
+                Applier.setWallpaper(wallpaper, config: store.config)
                 store.state.wallpapers[theme.id] = wallpaper.path
             }
             store.state.theme = theme.id

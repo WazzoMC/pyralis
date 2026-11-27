@@ -13,7 +13,7 @@ struct OverlayRoot: View {
 
     var body: some View {
         ZStack {
-            // Just a light dim (no blur) so your apps stay visible behind the picker.
+            // A light dim on top of a soft window blur (see BackdropBlur, `overlayBlur` in config.json).
             // A bit darker at the bottom so the key hints stay readable.
             LinearGradient(colors: [.black.opacity(0.22), .black.opacity(0.22), .black.opacity(0.45)],
                            startPoint: .top, endPoint: .bottom)

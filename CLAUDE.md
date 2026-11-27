@@ -24,6 +24,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `PickerModel.swift` — scopes (theme / all / folders), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
 - `Wallpapers.swift` — scanning + ImageIO thumbnails with disk cache.
+- `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — the 9 themes (ids match OmniShell theme names).
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.

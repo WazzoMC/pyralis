@@ -4,6 +4,30 @@
 import AppKit
 import SwiftUI
 
+/// A soft blur of whatever is behind a window, with an exact strength.
+/// Uses the same hidden macOS function as Ghostty's and iTerm2's background blur
+/// (the public NSVisualEffectView blur is always strong and can't be tuned).
+/// Looked up at runtime, so if macOS ever removes it we simply skip the blur.
+enum BackdropBlur {
+    private typealias ConnectionFn = @convention(c) () -> Int32
+    private typealias BlurFn = @convention(c) (Int32, Int32, Int32) -> Int32
+
+    private static let functions: (ConnectionFn, BlurFn)? = {
+        guard let connection = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSMainConnectionID"),
+              let blur = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGSSetWindowBackgroundBlurRadius") else {
+            NSLog("Pyralis: background blur isn't available on this macOS")
+            return nil
+        }
+        return (unsafeBitCast(connection, to: ConnectionFn.self), unsafeBitCast(blur, to: BlurFn.self))
+    }()
+
+    @MainActor
+    static func set(radius: Int, on window: NSWindow) {
+        guard radius > 0, let (connection, blur) = functions else { return }
+        _ = blur(connection(), Int32(window.windowNumber), Int32(min(radius, 100)))
+    }
+}
+
 final class OverlayPanel: NSPanel {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
@@ -46,6 +70,7 @@ final class OverlayController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .transient]
         panel.contentView = NSHostingView(rootView: OverlayRoot(model: model))
         panel.setFrame(screen.frame, display: false)
+        BackdropBlur.set(radius: model.store.config.overlayBlur, on: panel)
         panel.alphaValue = 0
         panel.makeKeyAndOrderFront(nil)
         NSApp.activate()
