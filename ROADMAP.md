@@ -76,6 +76,25 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
 - [ ] Launch at login built in (`SMAppService.mainApp.register()`)
 - [ ] Small settings window: hotkeys, wallpaper folders, what a theme changes
+- [ ] **Shell setup for fzf and bat in the installer.** Pyralis itself never edits shell config (trust:
+      an app silently changing `.zshrc` is bad, and every setup is different). Until this exists, new users
+      have to do it by hand from the README's "Terminal apps: shell setup" section, or fzf and bat won't
+      follow the theme. Alex's own `~/.config/zsh/rice.zsh` is already fixed (27 Nov 2026), and so is
+      the copy in `WazzoMC/macos-dotfiles` (`config/zsh/rice.zsh`, commit 0486889).
+      Why it's needed: fzf and bat read settings from the shell first, so variables there win over the
+      files Pyralis writes.
+      What the installer (Homebrew formula caveats / dotfiles install script) should do:
+      1. Look in `~/.zshrc` (and files it sources) for `export BAT_THEME=...` and `--color` options in
+         `FZF_DEFAULT_OPTS`. If found, show them and ask before changing anything.
+      2. Remove `export BAT_THEME=...` (bat then reads `~/.config/bat/config`, which Pyralis keeps up to date).
+      3. Move fzf colours out of `FZF_DEFAULT_OPTS` and add, once, with a comment saying Pyralis added it:
+         ```bash
+         # Pyralis: fzf colours follow your theme
+         [ -f ~/.config/pyralis/fzf-colors ] && export FZF_DEFAULT_OPTS_FILE=~/.config/pyralis/fzf-colors
+         ```
+         Other fzf options (like `--border=rounded`) stay in `FZF_DEFAULT_OPTS`.
+      4. Never add the line twice (check for `FZF_DEFAULT_OPTS_FILE` first), keep a backup of the file,
+         and tell the user to open a new terminal tab.
 
 ## Later ideas
 - [x] Theme more apps: Starship palette, btop, bat, fzf AND VS CODE!! (`AppThemes.swift`, one
@@ -84,15 +103,16 @@ Source of truth for what's done and what's next. Tick things off as they land.
       via `FZF_DEFAULT_OPTS_FILE`, bat reads `~/.config/bat/config` (no `BAT_THEME` in the shell), btop
       reloads on SIGUSR2, VS Code only gets themes whose extension is installed.
       Fix: Ghostty also reads `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` (last,
-      so it wins). It had a leftover `theme = Catppuccin Mocha`, so Pyralis now updates the theme line in
-      every Ghostty config file.
+      so it wins). It had a leftover `theme = Catppuccin Mocha`, so Pyralis now updates the theme line in every Ghostty config file.
 - [x] VS Code / VSCodium / Cursor: hybrid install. On start, every installed editor not yet in
       `state.json` `editorThemes` gets all 8 theme extensions in one background `--install-extension`
       call (works with the editor closed). Editors installed later get it next start; meanwhile, and
       when offline, a picked theme's extension is installed on demand (default light/dark until done).
 - [x] Neovim (LazyVim): `lua/plugins/pyralis.lua` adds the theme plugins (lazy-loaded) and points
       LazyVim's colorscheme at `~/.config/nvim/pyralis-theme.lua`; running Neovims reload it over
-      their socket (`nvim --server … --remote-expr`).
+      their socket (`nvim --server … --remote-expr`). First start only adds the plugin file (downloads
+      early); the colour scheme is only taken over once `pyralis-theme.lua` exists, i.e. after you pick a
+      theme, so a new user's own Neovim theme isn't replaced behind their back.
 - [ ] macOS accent colour per theme
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
 - [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!

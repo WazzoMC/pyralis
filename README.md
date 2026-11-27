@@ -136,9 +136,9 @@ so the editor doesn't need to be open. It's remembered per editor in `state.json
   Pyralis). Until then, picking a theme installs just that one on the spot.
 - If you were **offline**, it tries again at the next start, and picking a theme installs it on the spot.
 
-**Neovim** needs one restart after Pyralis adds its plugin file (on first start, or once you set up
-LazyVim), so lazy.nvim can download the theme plugins (a few small ones). After that, open Neovim
-windows switch live.
+**Neovim:** on first start (or once you set up LazyVim), Pyralis adds its plugin file so lazy.nvim
+downloads the theme plugins (a few small ones) the next time Neovim starts. Your colour scheme stays
+your own until you pick a theme in Pyralis; from then on, open Neovim windows switch live.
 
 Light or dark mode only switches at the moment you apply a theme. You can switch it back in System
 Settings afterwards and Pyralis leaves it alone until you apply a theme again.

@@ -175,13 +175,11 @@ extension Applier {
     /// installed in one go, in the background, so switching is instant from the first try. It's
     /// remembered per editor: one you install later gets the same the next time Pyralis starts (and
     /// its themes are installed on demand until then). If it fails (offline), it's tried again next start.
-    /// Neovim works the same way: if you have a LazyVim setup without Pyralis's plugin file yet, it's
-    /// added now, and lazy.nvim downloads the theme plugins the next time Neovim starts.
+    /// Neovim: if you have a LazyVim setup, Pyralis's plugin file is added (or updated) now, so lazy.nvim
+    /// downloads the theme plugins the next time Neovim starts. Your colour scheme only changes once
+    /// you pick a theme. (Costs one small file read per start when nothing changed.)
     static func prepareEditorThemes(store: Store) {
-        if store.config.applyNeovim,
-           !FileManager.default.fileExists(atPath: neovimConfig.appendingPathComponent("lua/plugins/pyralis.lua").path) {
-            setNeovim(store.theme)
-        }
+        if store.config.applyNeovim { writeNeovimPlugins() }
         guard store.config.applyVSCode else { return }
         for editor in editors where !store.state.editorThemes.contains(editor.name) && cli(of: editor) != nil {
             let missing = ThemeDef.all.filter { installedTheme($0, in: editor) == nil }.compactMap(\.vscodeExtension)
@@ -281,8 +279,9 @@ extension Applier {
     /// and "quiet" (Monolith) is built into Neovim. They only load when used, so Neovim doesn't get slower.
     private static let neovimSpec = """
     -- Written by Pyralis (changes here get replaced).
-    -- Adds the theme plugins Pyralis needs and tells LazyVim to use the current Pyralis theme,
-    -- which lives in ~/.config/nvim/pyralis-theme.lua. Theme plugins only load when they're used.
+    -- Adds the theme plugins Pyralis needs (they only load when they're used). Once you've picked a
+    -- theme in Pyralis, LazyVim uses it: it lives in ~/.config/nvim/pyralis-theme.lua. Until then,
+    -- your own colour scheme is left alone.
     return {
       { "ellisonleao/gruvbox.nvim", lazy = true },
       { "sainnhe/everforest", lazy = true },
@@ -292,16 +291,14 @@ extension Applier {
       { "Mofiqul/dracula.nvim", lazy = true },
       {
         "LazyVim/LazyVim",
-        opts = {
-          colorscheme = function()
-            local file = vim.fn.stdpath("config") .. "/pyralis-theme.lua"
-            if vim.uv.fs_stat(file) then
+        opts = function(_, opts)
+          local file = vim.fn.stdpath("config") .. "/pyralis-theme.lua"
+          if vim.uv.fs_stat(file) then
+            opts.colorscheme = function()
               dofile(file)
-            else
-              vim.cmd.colorscheme("tokyonight")
             end
-          end,
-        },
+          end
+        end,
       },
     }
 
@@ -309,13 +306,20 @@ extension Applier {
 
     private static let neovimConfig = Paths.home.appendingPathComponent(".config/nvim", isDirectory: true)
 
+    /// Adds (or updates) Pyralis's plugin file. Returns false if there's no LazyVim-style setup:
+    /// lua/plugins/ is where LazyVim (and other lazy.nvim setups) look for plugin files.
+    @discardableResult
+    private static func writeNeovimPlugins() -> Bool {
+        let plugins = neovimConfig.appendingPathComponent("lua/plugins", isDirectory: true)
+        var isFolder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: plugins.path, isDirectory: &isFolder), isFolder.boolValue else { return false }
+        writeIfChanged(neovimSpec, to: plugins.appendingPathComponent("pyralis.lua"))
+        return true
+    }
+
     static func setNeovim(_ theme: ThemeDef) {
         let config = neovimConfig
-        let plugins = config.appendingPathComponent("lua/plugins", isDirectory: true)
-        var isFolder: ObjCBool = false
-        // lua/plugins/ is where LazyVim (and other lazy.nvim setups) look for plugin files.
-        guard FileManager.default.fileExists(atPath: plugins.path, isDirectory: &isFolder), isFolder.boolValue else { return }
-        writeIfChanged(neovimSpec, to: plugins.appendingPathComponent("pyralis.lua"))
+        guard writeNeovimPlugins() else { return }
         let themeFile = """
         -- Written by Pyralis when you switch theme (changes here get replaced).
         vim.g.everforest_background = "hard"
