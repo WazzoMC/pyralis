@@ -78,7 +78,15 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] Small settings window: hotkeys, wallpaper folders, what a theme changes
 
 ## Later ideas
-- [ ] Theme more apps: Starship palette, btop, bat, fzf, macOS accent colour, AND VS CODE!!
+- [x] Theme more apps: Starship palette, btop, bat, fzf AND VS CODE!! (`AppThemes.swift`, one
+      `applyX` setting each). Light themes (Rosé Pine, Kanagawa) now use their light flavours in
+      Ghostty and every app (Rose Pine Dawn, Kanagawa Lotus). fzf reads `~/.config/pyralis/fzf-colors`
+      via `FZF_DEFAULT_OPTS_FILE`, bat reads `~/.config/bat/config` (no `BAT_THEME` in the shell), btop
+      reloads on SIGUSR2, VS Code only gets themes whose extension is installed.
+      Fix: Ghostty also reads `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` (last,
+      so it wins). It had a leftover `theme = Catppuccin Mocha`, so Pyralis now updates the theme line in
+      every Ghostty config file.
+- [ ] macOS accent colour per theme
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
 - [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!
 - [ ] Companion modules: power menu (Hyprland-style full-screen lock/sleep/restart/shut down),

@@ -99,7 +99,45 @@ Applying a theme changes:
 | OmniShell bar | Sets `theme = "..."` in your bar profile's `shell.toml` | `"applyBar": false` |
 | OmniWM window borders | Sets the border gradient colours in `~/.config/omniwm/settings.toml` | `"applyBorders": false` |
 | Ghostty | Sets `theme = ...` in `~/.config/ghostty/config` and reloads Ghostty live | `"applyGhostty": false` |
+| Starship prompt | Writes a `[palettes.pyralis]` section in `~/.config/starship.toml` and sets `palette = 'pyralis'`. Open tabs change at their next prompt | `"applyStarship": false` |
+| fzf | Writes its colours to `~/.config/pyralis/fzf-colors` (see [the shell setup](#terminal-apps-shell-setup)) | `"applyFzf": false` |
+| bat | Sets `--theme=` in `~/.config/bat/config`. Themes bat doesn't ship use `ansi`, which takes Ghostty's colours | `"applyBat": false` |
+| btop | Writes `~/.config/btop/themes/pyralis.theme`, sets `color_theme = "pyralis"`, and a running btop reloads | `"applyBtop": false` |
+| VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json` if that theme's extension is installed, otherwise VS Code's default light or dark theme | `"applyVSCode": false` |
 | Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
+
+Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours (Rose Pine Dawn and
+Kanagawa Lotus) so everything matches macOS's light mode.
+
+Any app that isn't installed is skipped.
+
+### Terminal apps: shell setup
+
+fzf and bat read settings from your shell first, so two things in your `~/.zshrc` (or a file it
+loads) would stop them from following the theme:
+
+```bash
+# fzf: read colours from the file Pyralis keeps up to date (instead of putting them in FZF_DEFAULT_OPTS)
+[ -f ~/.config/pyralis/fzf-colors ] && export FZF_DEFAULT_OPTS_FILE=~/.config/pyralis/fzf-colors
+export FZF_DEFAULT_OPTS="--border=rounded"   # other fzf options are fine here, just no --color
+
+# bat: don't set BAT_THEME, it would win over ~/.config/bat/config
+```
+
+After that, fzf and bat change in every open tab the next time you run them.
+
+**VS Code themes.** Pyralis can only pick themes you've installed. In VSCodium (or `code` for VS Code):
+
+```bash
+codium --install-extension catppuccin.catppuccin-vsc
+codium --install-extension enkia.tokyo-night
+codium --install-extension jdinhlife.gruvbox
+codium --install-extension sainnhe.everforest
+codium --install-extension arcticicestudio.nord-visual-studio-code
+codium --install-extension mvllow.rose-pine
+codium --install-extension metaphore.kanagawa-vscode-color-theme
+codium --install-extension dracula-theme.theme-dracula
+```
 
 Light or dark mode only switches at the moment you apply a theme. You can switch it back in System
 Settings afterwards and Pyralis leaves it alone until you apply a theme again.
@@ -194,8 +232,13 @@ This is what the file looks like with every setting at its default (plus two exa
 {
   "applyAppearance" : true,
   "applyBar" : true,
+  "applyBat" : true,
   "applyBorders" : true,
+  "applyBtop" : true,
+  "applyFzf" : true,
   "applyGhostty" : true,
+  "applyStarship" : true,
+  "applyVSCode" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
   "pickerAnimation" : "pop",
@@ -219,6 +262,11 @@ default value. Your own values are never overwritten.
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
+| `applyStarship` | `true` | Whether applying a theme changes the Starship prompt colours. |
+| `applyFzf` | `true` | Whether applying a theme changes the fzf colours. |
+| `applyBat` | `true` | Whether applying a theme changes the bat theme. |
+| `applyBtop` | `true` | Whether applying a theme changes the btop theme. |
+| `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme. |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
@@ -315,6 +363,11 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyBar" : false,
 "applyBorders" : false,
 "applyGhostty" : false,
+"applyStarship" : false,
+"applyFzf" : false,
+"applyBat" : false,
+"applyBtop" : false,
+"applyVSCode" : false,
 ```
 
 ---
@@ -328,6 +381,13 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
+| `~/Library/Application Support/com.mitchellh.ghostty/config(.ghostty)` | Applying a theme, only if it has a `theme = ...` line | That line. Ghostty reads this file last, so its theme would otherwise win |
+| `~/.config/starship.toml` | Applying a theme | The `palette = ...` line and the `[palettes.pyralis]` section (added the first time) |
+| `~/.config/pyralis/fzf-colors` | Applying a theme | Written by Pyralis (fzf colours) |
+| `~/.config/bat/config` | Applying a theme | The `--theme=` line (the file is created if bat is installed and it's missing) |
+| `~/.config/btop/btop.conf` | Applying a theme | The `color_theme = ...` line |
+| `~/.config/btop/themes/pyralis.theme` | Applying a theme | Written by Pyralis (btop colours) |
+| `~/Library/Application Support/{Code,VSCodium,Cursor}/User/settings.json` | Applying a theme | The `"workbench.colorTheme"` line (added if it's missing) |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
@@ -357,6 +417,14 @@ help, there's probably a typo in `config.json` (a missing comma or quote). Check
 **Ghostty didn't change theme.**
 Pyralis only uses Ghostty themes that are installed. The log will say "no matching Ghostty
 theme". Run `ghostty +list-themes` to see which ones you have.
+
+**fzf or bat didn't change.**
+Check [the shell setup](#terminal-apps-shell-setup), then open a new tab once (tabs opened before
+the change still have the old settings).
+
+**VS Code switched to the plain default theme.**
+That theme's extension isn't installed, so Pyralis picked VS Code's own light or dark theme
+instead. See the `--install-extension` commands under [the shell setup](#terminal-apps-shell-setup).
 
 **I don't see the transition.**
 It plays on the desktop, behind app windows, so try it on an empty workspace. Also check that

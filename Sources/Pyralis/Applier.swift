@@ -3,6 +3,7 @@
 //   • Bar       → `theme = "..."` in your OmniShell profile's shell.toml
 //   • Borders   → OmniWM border gradient colours in settings.toml
 //   • Ghostty   → `theme = ...` line in ~/.config/ghostty/config, then a live reload
+//   • Starship, fzf, bat, btop, VS Code → see AppThemes.swift
 // Before the first change to any file, a copy is saved next to it as <file>.pyralis-backup.
 
 import AppKit
@@ -137,6 +138,11 @@ enum Applier {
         if config.applyBar { setBarTheme(theme) }
         if config.applyBorders { setBorders(theme) }
         if config.applyGhostty { setGhostty(theme) }
+        if config.applyStarship { setStarship(theme) }
+        if config.applyFzf { setFzf(theme) }
+        if config.applyBat { setBat(theme) }
+        if config.applyBtop { setBtop(theme) }
+        if config.applyVSCode { setVSCode(theme) }
         if config.applyAppearance { Appearance.set(dark: !theme.light) }
     }
 
@@ -222,19 +228,37 @@ enum Applier {
         return nil
     }
 
+    /// Every config file Ghostty reads on macOS, in the order it reads them. A later file wins, so a
+    /// `theme =` line in any of them (for example one left by a config generator website) has to change too.
+    private static var ghosttyConfigs: [URL] {
+        let support = Paths.home.appendingPathComponent("Library/Application Support/com.mitchellh.ghostty", isDirectory: true)
+        return [
+            Paths.ghosttyConfig,
+            Paths.ghosttyConfig.appendingPathExtension("ghostty"),
+            support.appendingPathComponent("config"),
+            support.appendingPathComponent("config.ghostty"),
+        ]
+    }
+
     private static func setGhostty(_ theme: ThemeDef) {
         guard let name = ghosttyThemeName(for: theme) else {
             NSLog("Pyralis: no matching Ghostty theme for \(theme.name), leaving Ghostty as it is")
             return
         }
-        let changed = editLines(of: Paths.ghosttyConfig) { lines in
-            var out = lines
-            if let index = lines.firstIndex(where: { isKey($0.trimmingCharacters(in: .whitespaces), "theme") }) {
-                out[index] = "theme = \(name)"
-            } else {
-                out.insert("theme = \(name)", at: 0)
-            }
-            return out
+        var changed = false
+        var hasThemeLine = false
+        for file in ghosttyConfigs where FileManager.default.fileExists(atPath: file.path) {
+            changed = editLines(of: file) { lines in
+                lines.map { line in
+                    guard isKey(line.trimmingCharacters(in: .whitespaces), "theme") else { return line }
+                    hasThemeLine = true
+                    return "theme = \(name)"
+                }
+            } || changed
+        }
+        // No theme line anywhere yet: add one to the main config.
+        if !hasThemeLine {
+            changed = editLines(of: Paths.ghosttyConfig) { ["theme = \(name)"] + $0 } || changed
         }
         guard changed else { return }
         // Ghostty reloads its config when it receives SIGUSR2 (same as Cmd+Shift+,).
@@ -247,7 +271,7 @@ enum Applier {
 
     /// Rewrites a text file line by line. Keeps one backup of the original. Returns true if the file changed.
     @discardableResult
-    private static func editLines(of url: URL, _ transform: ([String]) -> [String]) -> Bool {
+    static func editLines(of url: URL, _ transform: ([String]) -> [String]) -> Bool {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { return false }
         let lines = text.components(separatedBy: "\n")
         let edited = transform(lines)
@@ -266,7 +290,7 @@ enum Applier {
         }
     }
 
-    private static func isKey(_ trimmedLine: String, _ key: String) -> Bool {
+    static func isKey(_ trimmedLine: String, _ key: String) -> Bool {
         guard trimmedLine.hasPrefix(key) else { return false }
         let rest = trimmedLine.dropFirst(key.count).drop { $0 == " " || $0 == "\t" }
         return rest.hasPrefix("=")

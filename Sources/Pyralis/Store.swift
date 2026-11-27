@@ -12,6 +12,8 @@ enum Paths {
     static let thumbnails = home.appendingPathComponent("Library/Caches/Pyralis/thumbnails", isDirectory: true)
     static let omniwm = home.appendingPathComponent(".config/omniwm", isDirectory: true)
     static let ghosttyConfig = home.appendingPathComponent(".config/ghostty/config")
+    /// fzf colours, rewritten on every theme change. Your shell points fzf at it with FZF_DEFAULT_OPTS_FILE.
+    static let fzfColors = configDir.appendingPathComponent("fzf-colors")
 
     static func expand(_ path: String) -> URL {
         URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
@@ -25,6 +27,12 @@ struct PyralisConfig: Codable {
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
+    /// Theme the terminal tools and editors too (each is skipped if it isn't installed).
+    var applyStarship = true
+    var applyFzf = true
+    var applyBat = true
+    var applyBtop = true
+    var applyVSCode = true
     /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
     var applyAppearance = true
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
@@ -56,6 +64,11 @@ struct PyralisConfig: Codable {
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
+        applyStarship = try c.decodeIfPresent(Bool.self, forKey: .applyStarship) ?? applyStarship
+        applyFzf = try c.decodeIfPresent(Bool.self, forKey: .applyFzf) ?? applyFzf
+        applyBat = try c.decodeIfPresent(Bool.self, forKey: .applyBat) ?? applyBat
+        applyBtop = try c.decodeIfPresent(Bool.self, forKey: .applyBtop) ?? applyBtop
+        applyVSCode = try c.decodeIfPresent(Bool.self, forKey: .applyVSCode) ?? applyVSCode
         applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
