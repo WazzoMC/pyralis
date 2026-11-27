@@ -103,7 +103,8 @@ Applying a theme changes:
 | fzf | Writes its colours to `~/.config/pyralis/fzf-colors` (see [the shell setup](#terminal-apps-shell-setup)) | `"applyFzf": false` |
 | bat | Sets `--theme=` in `~/.config/bat/config`. Themes bat doesn't ship use `ansi`, which takes Ghostty's colours | `"applyBat": false` |
 | btop | Writes `~/.config/btop/themes/pyralis.theme`, sets `color_theme = "pyralis"`, and a running btop reloads | `"applyBtop": false` |
-| VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json` if that theme's extension is installed, otherwise VS Code's default light or dark theme | `"applyVSCode": false` |
+| VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches | `"applyVSCode": false` |
+| Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
 | Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
 
 Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours (Rose Pine Dawn and
@@ -126,18 +127,18 @@ export FZF_DEFAULT_OPTS="--border=rounded"   # other fzf options are fine here, 
 
 After that, fzf and bat change in every open tab the next time you run them.
 
-**VS Code themes.** Pyralis can only pick themes you've installed. In VSCodium (or `code` for VS Code):
+**VS Code themes** are installed once, in the background, the first time Pyralis starts: all 8 theme
+extensions, in every editor you have (VS Code, VSCodium, Cursor). Pyralis does it with the editor's
+own command-line tool, the same as running `codium --install-extension mvllow.rose-pine` yourself,
+so the editor doesn't need to be open. It's remembered per editor in `state.json`:
 
-```bash
-codium --install-extension catppuccin.catppuccin-vsc
-codium --install-extension enkia.tokyo-night
-codium --install-extension jdinhlife.gruvbox
-codium --install-extension sainnhe.everforest
-codium --install-extension arcticicestudio.nord-visual-studio-code
-codium --install-extension mvllow.rose-pine
-codium --install-extension metaphore.kanagawa-vscode-color-theme
-codium --install-extension dracula-theme.theme-dracula
-```
+- An editor you install **later** gets its themes the next time Pyralis starts (log in, or restart
+  Pyralis). Until then, picking a theme installs just that one on the spot.
+- If you were **offline**, it tries again at the next start, and picking a theme installs it on the spot.
+
+**Neovim** needs one restart after Pyralis adds its plugin file (on first start, or once you set up
+LazyVim), so lazy.nvim can download the theme plugins (a few small ones). After that, open Neovim
+windows switch live.
 
 Light or dark mode only switches at the moment you apply a theme. You can switch it back in System
 Settings afterwards and Pyralis leaves it alone until you apply a theme again.
@@ -238,6 +239,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyFzf" : true,
   "applyGhostty" : true,
   "applyStarship" : true,
+  "applyNeovim" : true,
   "applyVSCode" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
@@ -266,7 +268,8 @@ default value. Your own values are never overwritten.
 | `applyFzf` | `true` | Whether applying a theme changes the fzf colours. |
 | `applyBat` | `true` | Whether applying a theme changes the bat theme. |
 | `applyBtop` | `true` | Whether applying a theme changes the btop theme. |
-| `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme. |
+| `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme (installing its extension if needed). |
+| `applyNeovim` | `true` | Whether applying a theme changes the Neovim (LazyVim) colour scheme. |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
@@ -368,6 +371,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyBat" : false,
 "applyBtop" : false,
 "applyVSCode" : false,
+"applyNeovim" : false,
 ```
 
 ---
@@ -388,6 +392,9 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.config/btop/btop.conf` | Applying a theme | The `color_theme = ...` line |
 | `~/.config/btop/themes/pyralis.theme` | Applying a theme | Written by Pyralis (btop colours) |
 | `~/Library/Application Support/{Code,VSCodium,Cursor}/User/settings.json` | Applying a theme | The `"workbench.colorTheme"` line (added if it's missing) |
+| `~/.vscode/extensions`, `~/.vscode-oss/extensions`, `~/.cursor/extensions` | Once per editor on start, or applying a theme whose extension is missing | The theme extensions are installed by the editor's own `code` / `codium` / `cursor` tool |
+| `~/.config/nvim/lua/plugins/pyralis.lua` | Applying a theme | Written by Pyralis (theme plugins for LazyVim) |
+| `~/.config/nvim/pyralis-theme.lua` | Applying a theme | Written by Pyralis (the current Neovim colour scheme) |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
@@ -422,9 +429,13 @@ theme". Run `ghostty +list-themes` to see which ones you have.
 Check [the shell setup](#terminal-apps-shell-setup), then open a new tab once (tabs opened before
 the change still have the old settings).
 
-**VS Code switched to the plain default theme.**
-That theme's extension isn't installed, so Pyralis picked VS Code's own light or dark theme
-instead. See the `--install-extension` commands under [the shell setup](#terminal-apps-shell-setup).
+**VS Code stayed on the plain default theme.**
+The theme's extension couldn't be installed (usually because you were offline). The log says
+"couldn't install". Apply the theme again once you're online.
+
+**Neovim didn't change.**
+Restart Neovim once after the first theme switch, so lazy.nvim can download the theme plugins.
+Pyralis only does this for setups with a `~/.config/nvim/lua/plugins/` folder (LazyVim or lazy.nvim).
 
 **I don't see the transition.**
 It plays on the desktop, behind app windows, so try it on an empty workspace. Also check that

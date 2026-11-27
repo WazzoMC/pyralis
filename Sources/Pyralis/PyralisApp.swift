@@ -34,6 +34,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.overlay = overlay
         // First start: creates ~/Pictures/pyralis-wallpapers and downloads the starter wallpapers.
         WallpaperLibrary.setUp(store: store)
+        // Once per app: every theme for the code editors you have (in the background), Neovim's plugin file.
+        Applier.prepareEditorThemes(store: store)
 
         let keys = HotKeyCenter()
         let hyper = UInt32(cmdKey | optionKey | controlKey)

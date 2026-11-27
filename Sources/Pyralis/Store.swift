@@ -33,6 +33,7 @@ struct PyralisConfig: Codable {
     var applyBat = true
     var applyBtop = true
     var applyVSCode = true
+    var applyNeovim = true
     /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
     var applyAppearance = true
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
@@ -69,6 +70,7 @@ struct PyralisConfig: Codable {
         applyBat = try c.decodeIfPresent(Bool.self, forKey: .applyBat) ?? applyBat
         applyBtop = try c.decodeIfPresent(Bool.self, forKey: .applyBtop) ?? applyBtop
         applyVSCode = try c.decodeIfPresent(Bool.self, forKey: .applyVSCode) ?? applyVSCode
+        applyNeovim = try c.decodeIfPresent(Bool.self, forKey: .applyNeovim) ?? applyNeovim
         applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
@@ -84,6 +86,7 @@ struct PyralisState: Codable {
     var theme = "catppuccin"
     var wallpapers: [String: String] = [:] // theme id → wallpaper path
     var starterWallpapers = false          // true once the starter wallpapers are installed
+    var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
 
     init() {}
 
@@ -92,6 +95,7 @@ struct PyralisState: Codable {
         theme = try c.decodeIfPresent(String.self, forKey: .theme) ?? theme
         wallpapers = try c.decodeIfPresent([String: String].self, forKey: .wallpapers) ?? wallpapers
         starterWallpapers = try c.decodeIfPresent(Bool.self, forKey: .starterWallpapers) ?? starterWallpapers
+        editorThemes = try c.decodeIfPresent([String].self, forKey: .editorThemes) ?? editorThemes
     }
 }
 

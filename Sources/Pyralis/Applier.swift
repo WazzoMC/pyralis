@@ -143,6 +143,7 @@ enum Applier {
         if config.applyBat { setBat(theme) }
         if config.applyBtop { setBtop(theme) }
         if config.applyVSCode { setVSCode(theme) }
+        if config.applyNeovim { setNeovim(theme) }
         if config.applyAppearance { Appearance.set(dark: !theme.light) }
     }
 

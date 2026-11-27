@@ -86,6 +86,13 @@ Source of truth for what's done and what's next. Tick things off as they land.
       Fix: Ghostty also reads `~/Library/Application Support/com.mitchellh.ghostty/config.ghostty` (last,
       so it wins). It had a leftover `theme = Catppuccin Mocha`, so Pyralis now updates the theme line in
       every Ghostty config file.
+- [x] VS Code / VSCodium / Cursor: hybrid install. On start, every installed editor not yet in
+      `state.json` `editorThemes` gets all 8 theme extensions in one background `--install-extension`
+      call (works with the editor closed). Editors installed later get it next start; meanwhile, and
+      when offline, a picked theme's extension is installed on demand (default light/dark until done).
+- [x] Neovim (LazyVim): `lua/plugins/pyralis.lua` adds the theme plugins (lazy-loaded) and points
+      LazyVim's colorscheme at `~/.config/nvim/pyralis-theme.lua`; running Neovims reload it over
+      their socket (`nvim --server … --remote-expr`).
 - [ ] macOS accent colour per theme
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
 - [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!
