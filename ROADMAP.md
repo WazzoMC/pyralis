@@ -41,12 +41,15 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [x] config.json gets new settings added automatically (defaults, never overwriting user values)
 - [x] README rewritten as user documentation: every setting, recipes, files touched, troubleshooting
 - [x] opening animation hyprland style
-- [ ] App icon (`AppIcon.icns` in `Contents/Resources`, `CFBundleIconFile`) — Alex will design/choose it later
+- [x] App icon (`Resources/AppIcon.icns`, copied into `Contents/Resources` by `build.sh`, `CFBundleIconFile`)
 
 ## v0.3 — a wallpaper library that comes with themes
-- [ ] On first launch create `~/Pictures/Pyralis/` with one folder per theme
-      (catppuccin, tokyo-night, gruvbox, everforest, nord, rose-pine, kanagawa, dracula, monolith),
-      like Omarchy's per-theme backgrounds. The theme tab shows that theme's folder.
+- [ ] detect wallpapers form ~/Pictures/pyralis-wallpapers" and each theme has a folder and there it picks its wallpapers
+- [ ] Default wallpaper for a theme is picked automatically at first in the most resource efficient way possible, but still the same for every user (so, f.e, if that is alphabetical order then every user getting the same stock wallpapers with pyralis will have the same default wallpaper in a theme). But, once you picked another wallpaper in that theme, then the last used wallpaper (the one you jut picked) becomes thee default one. So, now, if you switch to another theme and then back to this one, the wallpaper that youll auto get for this theme is the last one you picked!
+- [ ] Based on theme, it autochanges dark mode / light mode system-wide, how could we do that?
+
+- [ ] add the option to set default macos wallpapers from the settings ?
+
 - [ ] Base wallpapers for each theme (Alex picks them; only use images whose licence allows it).
       Download them on first run from a separate `pyralis-wallpapers` repo so the app stays small. (? ask Alex about this, maybe we only keep 1 example walllpaper per theme)
 - [ ] "Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
@@ -61,8 +64,9 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] Small settings window: hotkeys, wallpaper folders, what a theme changes
 
 ## Later ideas
-- [ ] Theme more apps: Starship palette, btop, bat, fzf, macOS accent colour
-- [ ] Live theme preview while browsing the theme picker
+- [ ] Theme more apps: Starship palette, btop, bat, fzf, macOS accent colour, AND VS CODE!!
+- [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
+- [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!
 - [ ] Companion modules: power menu (Hyprland-style full-screen lock/sleep/restart/shut down),
       study mode (one hotkey: Do Not Disturb + study workspace + Pomodoro in the island),
       dashboard (calendar, weather, now playing, stats, to-dos)
