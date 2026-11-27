@@ -1,0 +1,40 @@
+# Pyralis — notes for Claude
+
+Pyralis is a native macOS theme + wallpaper switcher (Swift Package, SwiftUI + AppKit, macOS 14+).
+Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
+
+## How Alex likes to work
+- Explain things simply, step by step, especially git and terminal commands.
+- Make sensible decisions yourself and say what you chose; ask only when it really matters.
+- **Resource efficiency is a top priority.** No timers, polling or background work while idle.
+  Windows are created on open and destroyed on close.
+- Never modify, move or delete anything in `~/Pictures/Wallpapers` (read only).
+- Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
+
+## Build and run
+- `./build.sh` → `swift build -c release`, wraps the binary into `/Applications/Pyralis.app`
+  (LSUIElement, ad-hoc signed, bundle id `io.github.wazzomc.pyralis`) and opens it.
+- Always run `swift build` after changes and fix every error and warning you introduce.
+- Logs: `log stream --predicate 'process == "Pyralis"'` (the app uses NSLog).
+
+## Code map (Sources/Pyralis)
+- `PyralisApp.swift` — entry point, accessory app, registers hotkeys.
+- `HotKeys.swift` — Carbon `RegisterEventHotKey` (Hyper+B, Hyper+Shift+B).
+- `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
+- `PickerModel.swift` — scopes (theme / all / folders), selection, apply.
+- `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
+- `Wallpapers.swift` — scanning + ImageIO thumbnails with disk cache.
+- `Themes.swift` — the 9 themes (ids match OmniShell theme names).
+- `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
+- `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
+
+## The rest of Alex's setup (things Pyralis touches)
+- OmniWM 0.8: `~/.config/omniwm/settings.toml` is strict TOML. Edit values in place, line by line.
+  A malformed file gets rejected and saved as `.corrupt`.
+- OmniShell bar profile: `~/.config/omniwm/shell/<profile>/shell.toml` (profile name in
+  `~/.config/omniwm/shell/shell.toml`, currently `mocha`). No inline comments in that file.
+- Ghostty: `~/.config/ghostty/config`. Reload live with SIGUSR2.
+- Dotfiles live in a separate repo (`WazzoMC/macos-dotfiles`); Pyralis is installed from here.
+
+## Tracking
+Plans and progress live in `ROADMAP.md`. Update it when something is done or decided.
