@@ -35,7 +35,7 @@ Source of truth for what's done and what's next. Tick things off as they land.
       pop-in (92% → 100% with a small spring + fade), reversed on close. Pop becomes fade with Reduce motion.
 - [x] **Readable pills**: tabs, hint bar and key caps use solid colours that follow the system theme
       (dark pill + light text in dark mode, light pill + dark text in light mode).
-- [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 3, 0 = off). Uses the
+- [x] **Soft blur behind the picker** (`overlayBlur` in config.json, default 12, 0 = off). Uses the
       same private `CGSSetWindowBackgroundBlurRadius` as Ghostty/iTerm2, looked up at runtime so it
       quietly does nothing if macOS removes it.
 - [x] config.json gets new settings added automatically (defaults, never overwriting user values)

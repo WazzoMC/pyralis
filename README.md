@@ -192,7 +192,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyBar" : true,
   "applyBorders" : true,
   "applyGhostty" : true,
-  "overlayBlur" : 3,
+  "overlayBlur" : 12,
   "overlayDim" : false,
   "pickerAnimation" : "pop",
   "transition" : "shuffle",
@@ -216,7 +216,7 @@ default value. Your own values are never overwritten.
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
-| `overlayBlur` | `3` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, around `10` = noticeable, `30` = strong, maximum `100`. |
+| `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
@@ -273,11 +273,11 @@ Set `transition` to `"circle"`, then choose where it starts and how long it take
 ### More, less, or no blur behind the picker
 
 ```json
-"overlayBlur" : 10,
+"overlayBlur" : 20,
 ```
 
-`0` turns the blur off. Higher numbers blur more. The default is `3`, just enough to calm the
-background down.
+`0` turns the blur off. Higher numbers blur more. The default is `12`, a soft blur that calms the
+background down while you can still tell what's behind it.
 
 ### Change how the picker opens
 

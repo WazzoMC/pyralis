@@ -30,7 +30,7 @@ struct PyralisConfig: Codable {
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
     var wallpaperAllSpaces = true
     /// How much the picker blurs what's behind it (0 = no blur).
-    var overlayBlur = 3
+    var overlayBlur = 12
     /// Whether the picker darkens what's behind it. Off feels more built-in; on makes the cards pop more.
     var overlayDim = false
     /// How the picker opens: "pop" (grows in with a little spring), "fade" or "none".
