@@ -124,6 +124,11 @@ Source of truth for what's done and what's next. Tick things off as they land.
       so open apps update. Icons: SkyLight's `SLSIconAppearanceConfiguration` (fetchCurrent…, set…, save):
       style 0–2 Default / 3–5 Clear / 6–8 Tinted (Auto/Light/Dark each), tint name 10 = "Other" + exact CGColor.
       Pyralis keeps the user's style and sets it to Auto.
+- [x] Kitty, WezTerm, Alacritty: colours from `TerminalColors.swift` (generated once from the matching
+      Ghostty themes, so no Ghostty needed) written to a Pyralis-owned file each terminal loads; the loader
+      line is added once (Kitty `include` + SIGUSR1, Alacritty `[general] import` (live reload),
+      WezTerm three lines before `return config` + `add_to_config_reload_watch_list`). Tested on fake
+      configs only; Kitty to be tested for real once Alex installs it.
 - [x] README: new intro (every app a theme changes) and a measured "Resource use" section
       (28 Nov 2026, MacBook Air M5: 0.0% CPU, 0 energy, no wakeups, ~54 MB while idle).
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)

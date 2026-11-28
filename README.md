@@ -9,7 +9,7 @@ flick through your wallpapers in a 3D cover-flow picker, press Return, and the n
 in with a smooth transition.
 
 Pick a theme and **your whole Mac follows**: wallpaper, light/dark mode, macOS's accent, highlight and
-icon colours, the OmniShell bar and OmniWM borders, Ghostty, Starship, fzf, bat, btop, Neovim,
+icon colours, the OmniShell bar and OmniWM borders, Ghostty, Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, Neovim,
 VS Code / VSCodium / Cursor and Obsidian. Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
 Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
 
@@ -107,6 +107,9 @@ Applying a theme changes:
 | OmniShell bar | Sets `theme = "..."` in your bar profile's `shell.toml` | `"applyBar": false` |
 | OmniWM window borders | Sets the border gradient colours in `~/.config/omniwm/settings.toml` | `"applyBorders": false` |
 | Ghostty | Sets `theme = ...` in `~/.config/ghostty/config` and reloads Ghostty live | `"applyGhostty": false` |
+| Kitty | Writes the colours to `~/.config/kitty/pyralis-theme.conf`, adds `include pyralis-theme.conf` to `kitty.conf` once, and reloads Kitty live | `"applyKitty": false` |
+| WezTerm | Writes the colours to `~/.config/wezterm/pyralis-theme.lua` and adds three lines that load it just before `return config` in your `wezterm.lua` (once). WezTerm reloads by itself | `"applyWezTerm": false` |
+| Alacritty | Writes the colours to `~/.config/alacritty/pyralis-theme.toml` and adds it to `import` in `alacritty.toml` (once). Alacritty reloads by itself | `"applyAlacritty": false` |
 | Starship prompt | Writes a `[palettes.pyralis]` section in `~/.config/starship.toml` and sets `palette = 'pyralis'`. Open tabs change at their next prompt | `"applyStarship": false` |
 | fzf | Writes its colours to `~/.config/pyralis/fzf-colors` (see [the shell setup](#terminal-apps-shell-setup)) | `"applyFzf": false` |
 | bat | Sets `--theme=` in `~/.config/bat/config`. Themes bat doesn't ship use `ansi`, which takes Ghostty's colours | `"applyBat": false` |
@@ -255,6 +258,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyBtop" : true,
   "applyFzf" : true,
   "applyGhostty" : true,
+  "applyKitty" : true,
   "applyStarship" : true,
   "applyNeovim" : true,
   "applyObsidian" : true,
@@ -282,6 +286,9 @@ default value. Your own values are never overwritten.
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
 | `applyGhostty` | `true` | Whether applying a theme changes the Ghostty theme. |
+| `applyKitty` | `true` | Whether applying a theme changes Kitty's colours. |
+| `applyWezTerm` | `true` | Whether applying a theme changes WezTerm's colours. |
+| `applyAlacritty` | `true` | Whether applying a theme changes Alacritty's colours. |
 | `applyStarship` | `true` | Whether applying a theme changes the Starship prompt colours. |
 | `applyFzf` | `true` | Whether applying a theme changes the fzf colours. |
 | `applyBat` | `true` | Whether applying a theme changes the bat theme. |
@@ -387,6 +394,9 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyBar" : false,
 "applyBorders" : false,
 "applyGhostty" : false,
+"applyKitty" : false,
+"applyWezTerm" : false,
+"applyAlacritty" : false,
 "applyStarship" : false,
 "applyFzf" : false,
 "applyBat" : false,
@@ -407,6 +417,9 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
+| `~/.config/kitty/kitty.conf`, `pyralis-theme.conf` | Applying a theme (if Kitty is installed) | One `include` line added once; the colours file is written by Pyralis |
+| `~/.config/wezterm/wezterm.lua` (or `~/.wezterm.lua`), `pyralis-theme.lua` | Applying a theme (if WezTerm is installed) | Three loader lines added once before `return config`; the colours file is written by Pyralis |
+| `~/.config/alacritty/alacritty.toml`, `pyralis-theme.toml` | Applying a theme (if Alacritty is installed) | The colours file added to `import` once; the colours file is written by Pyralis |
 | `~/Library/Application Support/com.mitchellh.ghostty/config(.ghostty)` | Applying a theme, only if it has a `theme = ...` line | That line. Ghostty reads this file last, so its theme would otherwise win |
 | `~/.config/starship.toml` | Applying a theme | The `palette = ...` line and the `[palettes.pyralis]` section (added the first time) |
 | `~/.config/pyralis/fzf-colors` | Applying a theme | Written by Pyralis (fzf colours) |
@@ -473,6 +486,20 @@ help, there's probably a typo in `config.json` (a missing comma or quote). Check
 **Ghostty didn't change theme.**
 Pyralis only uses Ghostty themes that are installed. The log will say "no matching Ghostty
 theme". Run `ghostty +list-themes` to see which ones you have.
+
+**WezTerm didn't change.**
+Pyralis adds its three lines just before the last `return config` in your `wezterm.lua`. If your
+config ends differently (for example `return { ... }`), add this yourself before it, using your own
+config's name instead of `config`:
+
+```lua
+local pyralis_ok, pyralis = pcall(dofile, os.getenv("HOME") .. "/.config/wezterm/pyralis-theme.lua")
+if pyralis_ok then pyralis(config) end
+```
+
+**Alacritty or Kitty kept some of my old colours.**
+For Alacritty, imported files load first, so colours set in `alacritty.toml` itself win: remove them.
+For Kitty, colours set *after* the `include pyralis-theme.conf` line win: move the include to the end.
 
 **fzf or bat didn't change.**
 Check [the shell setup](#terminal-apps-shell-setup), then open a new tab once (tabs opened before

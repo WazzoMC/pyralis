@@ -28,6 +28,9 @@ struct PyralisConfig: Codable {
     var applyBorders = true
     var applyGhostty = true
     /// Theme the terminal tools and editors too (each is skipped if it isn't installed).
+    var applyKitty = true
+    var applyWezTerm = true
+    var applyAlacritty = true
     var applyStarship = true
     var applyFzf = true
     var applyBat = true
@@ -68,6 +71,9 @@ struct PyralisConfig: Codable {
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
+        applyKitty = try c.decodeIfPresent(Bool.self, forKey: .applyKitty) ?? applyKitty
+        applyWezTerm = try c.decodeIfPresent(Bool.self, forKey: .applyWezTerm) ?? applyWezTerm
+        applyAlacritty = try c.decodeIfPresent(Bool.self, forKey: .applyAlacritty) ?? applyAlacritty
         applyStarship = try c.decodeIfPresent(Bool.self, forKey: .applyStarship) ?? applyStarship
         applyFzf = try c.decodeIfPresent(Bool.self, forKey: .applyFzf) ?? applyFzf
         applyBat = try c.decodeIfPresent(Bool.self, forKey: .applyBat) ?? applyBat

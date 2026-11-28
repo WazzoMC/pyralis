@@ -138,6 +138,9 @@ enum Applier {
         if config.applyBar { setBarTheme(theme) }
         if config.applyBorders { setBorders(theme) }
         if config.applyGhostty { setGhostty(theme) }
+        if config.applyKitty { setKitty(theme) }
+        if config.applyWezTerm { setWezTerm(theme) }
+        if config.applyAlacritty { setAlacritty(theme) }
         if config.applyStarship { setStarship(theme) }
         if config.applyFzf { setFzf(theme) }
         if config.applyBat { setBat(theme) }

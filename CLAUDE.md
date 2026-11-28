@@ -32,7 +32,9 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — the 9 themes (ids match OmniShell theme names).
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
-- `AppThemes.swift` — Starship palette, fzf colours file, bat config, btop theme, VS Code/VSCodium/Cursor theme
+- `TerminalColors.swift` — 16 ANSI colours + bg/fg/cursor/selection per theme (generated from Ghostty themes)
+  for Kitty, WezTerm and Alacritty.
+- `AppThemes.swift` — Kitty / WezTerm / Alacritty colours, Starship palette, fzf colours file, bat config, btop theme, VS Code/VSCodium/Cursor theme
   (all theme extensions once per editor on start, on demand as backup), Neovim/LazyVim colorscheme,
   Obsidian (community themes per vault, same hybrid install).
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
