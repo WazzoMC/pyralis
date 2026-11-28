@@ -43,6 +43,11 @@ cd pyralis
 Dock icon. Pyralis runs quietly in the background, with a small flame icon in the menu bar, and
 waits for its shortcuts.
 
+**The first time it starts**, a welcome window shows the shortcuts and lists the apps on your Mac
+that a theme will change. Untick any you'd rather keep as they are, choose whether Pyralis starts when
+you log in, and press **Start using Pyralis**. Only then does it download the starter wallpapers
+and install the editor themes. Open it again any time from the menu bar: flame → **Welcome…**.
+
 **Update:** go back into the `pyralis` folder and run `git pull && ./build.sh`.
 
 **Start at login:** click the flame icon in the menu bar → **Launch at Login**.
@@ -67,7 +72,8 @@ A Homebrew install is planned, see [ROADMAP.md](ROADMAP.md).
 | ⌘Q (while the picker is open) | Quit Pyralis |
 
 **Hyper** means Control+Option+Command pressed together. Most riced setups (including OmniWM and
-the dotfiles above) turn Caps Lock into Hyper, so it's just **Caps Lock+B**.
+the dotfiles above) turn Caps Lock into Hyper, so it's just **Caps Lock+B**. No Hyper key? Press
+the three keys together, or [pick your own shortcuts](#use-different-shortcuts).
 
 ### The menu bar icon
 
@@ -75,6 +81,7 @@ Click the **flame** in the menu bar for:
 
 - **Wallpaper Picker** and **Theme Picker** (the same as the shortcuts)
 - **Open Wallpaper Folder** and **Open Config File**
+- **Welcome…**: the welcome window again, to change which apps a theme changes
 - **Launch at Login**: start Pyralis when you log in (it shows up in System Settings › General ›
   Login Items, where you can also turn it off)
 - **Quit Pyralis**
@@ -296,11 +303,13 @@ This is what the file looks like with every setting at its default (plus two exa
   "overlayDim" : false,
   "pickerAnimation" : "pop",
   "showMenuBarIcon" : true,
+  "themeShortcut" : "hyper+shift+b",
   "transition" : "shuffle",
   "transitionDuration" : 0.8,
   "transitionFrom" : "left",
   "wallpaperAllSpaces" : true,
-  "wallpaperRoot" : "~/Pictures/pyralis-wallpapers"
+  "wallpaperRoot" : "~/Pictures/pyralis-wallpapers",
+  "wallpaperShortcut" : "hyper+b"
 }
 ```
 
@@ -313,6 +322,8 @@ default value. Your own values are never overwritten.
 | --- | --- | --- |
 | `wallpaperRoot` | `"~/Pictures/pyralis-wallpapers"` | The folder with one folder of wallpapers per theme. `~` means your home folder. |
 | `showMenuBarIcon` | `true` | Whether the flame icon shows in the menu bar. Used the next time Pyralis starts. |
+| `wallpaperShortcut` | `"hyper+b"` | The shortcut for the wallpaper picker. See [Use different shortcuts](#use-different-shortcuts). `""` = no shortcut. |
+| `themeShortcut` | `"hyper+shift+b"` | The shortcut for the theme picker. `""` = no shortcut. |
 | `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
@@ -359,6 +370,23 @@ is valid again, and writes the reason to its log (see [Troubleshooting](#trouble
 ## Recipes
 
 Copy the line you need into `config.json` and replace the existing line with the same name.
+
+### Use different shortcuts
+
+```json
+"wallpaperShortcut" : "ctrl+option+w",
+"themeShortcut" : "ctrl+option+t",
+```
+
+Write the keys joined with `+`:
+
+- **Modifiers:** `hyper` (Control+Option+Command), `ctrl`, `option` (or `alt`), `cmd`, `shift`.
+  At least one of `ctrl`, `option` or `cmd` is needed, so a shortcut never gets in the way of typing.
+- **Keys:** `a`–`z`, `0`–`9`, `f1`–`f12`, `space`, `return`, `tab`, and `, . / ; ' [ ] - =` and `` ` ``.
+
+New shortcuts work as soon as you open the menu bar menu or a picker (no restart needed), and the
+menu shows them next to its items. A typo puts the default back and says so in the log. Use `""` for
+no shortcut at all (the menu bar icon still opens both pickers).
 
 ### Always use your favourite transition
 
@@ -519,8 +547,9 @@ top -pid $(pgrep -x Pyralis) -stats pid,cpu,mem,idlew,power
 
 **The shortcut does nothing.**
 Check that Pyralis is running: `pgrep Pyralis` in Terminal should print a number. If it doesn't,
-open `/Applications/Pyralis.app`. If it is running, another app may already use Hyper+B. The log
-will say "a hotkey could not be registered".
+open `/Applications/Pyralis.app`. If it is running, another app may already use that shortcut. The
+log will say "could not be registered"; [pick a different one](#use-different-shortcuts). If you
+changed it in `config.json`, check the spelling: the log says "didn't understand the shortcut".
 
 **I can't see the flame icon in the menu bar.**
 If your menu bar hides itself (or a custom bar like OmniShell sits on top of it), move the mouse to

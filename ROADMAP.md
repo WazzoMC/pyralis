@@ -84,13 +84,23 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       hides it; reopening Pyralis while it runs opens the wallpaper picker, so there's always a way in.
       Still to add: Check for updates (v0.5).
 - [x] **Launch at login** built in (`SMAppService.mainApp`, shows up in System Settings › General ›
-      Login Items), toggled in the menu. Still to do: offer it in the welcome window.
-- [ ] **Changeable shortcuts** in config.json (Hyper+B / Hyper+Shift+B stay the default). A shortcut
-      recorder in a small settings window can come later.
-- [ ] **Welcome window on first start** (created when shown, destroyed when closed): the shortcuts, where the
-      wallpapers are, and the list of apps a theme will change, with a tick per app (writes the `applyX`
-      settings). The VS Code/Obsidian theme installs and wallpaper download wait until after it, so nothing
-      surprising happens before the user says OK.
+      Login Items), toggled in the menu and offered in the welcome window.
+- [x] **Changeable shortcuts** in config.json: `wallpaperShortcut` / `themeShortcut` ("hyper+b",
+      "ctrl+option+space", "cmd+shift+f5" …; `""` = none; Shortcuts.swift). Needs ctrl, option or cmd so
+      it can't steal normal typing; a typo falls back to the default and logs it. Re-registered whenever
+      config.json is read again (menu or picker opens), and the menu shows the current ones. A shortcut
+      recorder in a small settings window can come later (v1.x).
+- [x] **Welcome window on first start** (Welcome.swift; created when shown, destroyed when closed): the
+      shortcuts, the menu bar flame, the apps a theme will change (only ones on this Mac, a tick each →
+      `applyX` via `Store.updateConfig`, which keeps unknown keys and never overwrites a broken config.json),
+      Launch at Login (ticked by default). Starter wallpaper download and editor/Obsidian theme installs wait
+      until "Start using Pyralis" (or Esc). `state.json` `welcomeShown` makes it show once on its own
+      (existing users see it once too); flame › **Welcome…** opens it again any time (Launch at Login then
+      shows the current state, and unticking it turns it off). A normal window: movable, resizable (the middle
+      scrolls, the Start button stays at the bottom), minimisable; opens sized to its content. `--welcome`
+      launch option opens it for testing.
+      Tried a borderless always-on-top panel (so tiling WMs can't put it on another workspace) but Alex
+      preferred a normal window, like other apps' welcome screens.
 - [ ] Works on any Mac setup: no errors or log spam without OmniWM, OmniShell, Ghostty, etc.
 
 ## v0.5 — installing and updates

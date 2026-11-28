@@ -44,6 +44,13 @@ final class HotKeyCenter {
         return true
     }
 
+    /// Removes every shortcut (before registering changed ones).
+    func unregisterAll() {
+        for ref in refs { UnregisterEventHotKey(ref) }
+        refs.removeAll()
+        actions.removeAll()
+    }
+
     fileprivate func fire(_ id: UInt32) {
         actions[id]?()
     }

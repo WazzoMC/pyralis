@@ -1,6 +1,6 @@
 // The Pyralis icon in the menu bar and its dropdown menu.
 // Costs nothing while idle: the menu is built once, and macOS only wakes Pyralis when you click the icon
-// (then `menuNeedsUpdate` refreshes the one item that can change, "Launch at Login").
+// (then `menuNeedsUpdate` re-reads config.json and refreshes the shortcuts and "Launch at Login").
 // Hide the icon with `"showMenuBarIcon": false` in config.json (used the next time Pyralis starts).
 
 import AppKit
@@ -10,12 +10,16 @@ import ServiceManagement
 final class MenuBarController: NSObject, NSMenuDelegate {
     private let store: Store
     private let overlay: OverlayController
+    private let showWelcome: () -> Void
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+    private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
+    private lazy var themeItem = item("Theme Picker", #selector(openThemes))
 
-    init(store: Store, overlay: OverlayController) {
+    init(store: Store, overlay: OverlayController, showWelcome: @escaping () -> Void) {
         self.store = store
         self.overlay = overlay
+        self.showWelcome = showWelcome
         super.init()
         if let button = statusItem.button {
             let image = NSImage(systemSymbolName: "flame", accessibilityDescription: "Pyralis")
@@ -35,14 +39,14 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(title)
         menu.addItem(.separator())
 
-        // The shortcuts are shown next to the items (Control+Option+Command(+Shift)+B).
-        let hyper: NSEvent.ModifierFlags = [.control, .option, .command]
-        menu.addItem(item("Wallpaper Picker", #selector(openWallpapers), key: "b", modifiers: hyper))
-        menu.addItem(item("Theme Picker", #selector(openThemes), key: "b", modifiers: hyper.union(.shift)))
+        // The shortcuts are shown next to these two (filled in by menuNeedsUpdate).
+        menu.addItem(wallpaperItem)
+        menu.addItem(themeItem)
         menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
         menu.addItem(item("Open Config File", #selector(openConfig)))
         menu.addItem(.separator())
+        menu.addItem(item("Welcome…", #selector(openWelcome)))
         loginItem.target = self
         menu.addItem(loginItem)
         menu.addItem(.separator())
@@ -59,12 +63,23 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     // Called right before the menu opens.
     func menuNeedsUpdate(_ menu: NSMenu) {
+        store.reloadConfig() // also registers changed shortcuts (AppDelegate listens)
+        show(Shortcut.setting(store.config.wallpaperShortcut, default: PyralisConfig().wallpaperShortcut), on: wallpaperItem)
+        show(Shortcut.setting(store.config.themeShortcut, default: PyralisConfig().themeShortcut), on: themeItem)
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    }
+
+    private func show(_ shortcut: Shortcut?, on item: NSMenuItem) {
+        item.keyEquivalent = shortcut?.key ?? ""
+        item.keyEquivalentModifierMask = shortcut?.modifiers ?? []
     }
 
     // The picker opens after the menu has closed, so it gets the keyboard.
     @objc private func openWallpapers() { DispatchQueue.main.async { self.overlay.toggle(.wallpapers) } }
     @objc private func openThemes() { DispatchQueue.main.async { self.overlay.toggle(.themes) } }
+
+    /// The welcome window again: shortcuts, which apps a theme changes, Launch at Login.
+    @objc private func openWelcome() { showWelcome() }
 
     @objc private func openWallpaperFolder() {
         try? FileManager.default.createDirectory(at: store.wallpaperRoot, withIntermediateDirectories: true)

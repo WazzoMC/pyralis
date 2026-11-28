@@ -26,6 +26,9 @@ struct PyralisConfig: Codable {
     var wallpaperRoot = Self.defaultWallpaperRoot
     /// The flame icon in the menu bar (pickers, config file, launch at login, quit). Used the next time Pyralis starts.
     var showMenuBarIcon = true
+    /// Shortcuts, like "hyper+b" (hyper = ctrl+option+cmd). "" = no shortcut. See Shortcuts.swift.
+    var wallpaperShortcut = "hyper+b"
+    var themeShortcut = "hyper+shift+b"
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
@@ -77,6 +80,8 @@ struct PyralisConfig: Codable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         wallpaperRoot = try c.decodeIfPresent(String.self, forKey: .wallpaperRoot) ?? wallpaperRoot
         showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? showMenuBarIcon
+        wallpaperShortcut = try c.decodeIfPresent(String.self, forKey: .wallpaperShortcut) ?? wallpaperShortcut
+        themeShortcut = try c.decodeIfPresent(String.self, forKey: .themeShortcut) ?? themeShortcut
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
@@ -111,6 +116,7 @@ struct PyralisState: Codable {
     var wallpapers: [String: String] = [:] // theme id → wallpaper path
     var starterWallpapers = false          // true once the starter wallpapers are installed
     var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
+    var welcomeShown = false               // true once the welcome window was closed
 
     init() {}
 
@@ -120,6 +126,7 @@ struct PyralisState: Codable {
         wallpapers = try c.decodeIfPresent([String: String].self, forKey: .wallpapers) ?? wallpapers
         starterWallpapers = try c.decodeIfPresent(Bool.self, forKey: .starterWallpapers) ?? starterWallpapers
         editorThemes = try c.decodeIfPresent([String].self, forKey: .editorThemes) ?? editorThemes
+        welcomeShown = try c.decodeIfPresent(Bool.self, forKey: .welcomeShown) ?? welcomeShown
     }
 }
 
@@ -127,6 +134,9 @@ struct PyralisState: Codable {
 final class Store {
     private(set) var config = PyralisConfig()
     var state = PyralisState()
+
+    /// Called after config.json was read again (so changed shortcuts can be registered).
+    var onConfigReload: (() -> Void)?
 
     var theme: ThemeDef { ThemeDef.named(state.theme) }
     var wallpaperRoot: URL { Paths.expand(config.wallpaperRoot) }
@@ -157,6 +167,7 @@ final class Store {
         do {
             config = try JSONDecoder().decode(PyralisConfig.self, from: data)
             addMissingSettings(to: data)
+            onConfigReload?()
         } catch {
             NSLog("Pyralis: config.json has a mistake, keeping the previous settings (\(error))")
         }
@@ -172,10 +183,35 @@ final class Store {
         let missing = defaults.keys.filter { settings[$0] == nil }.sorted()
         guard !missing.isEmpty else { return }
         for key in missing { settings[key] = defaults[key] }
-        guard let updated = try? JSONSerialization.data(withJSONObject: Self.tidyNumbers(settings),
-                                                        options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return }
-        try? updated.write(to: Paths.configFile, options: .atomic)
+        writeSettings(settings)
         NSLog("Pyralis: added new settings to config.json: \(missing.joined(separator: ", "))")
+    }
+
+    /// Changes settings from inside Pyralis (the welcome window) and saves them to config.json.
+    /// Keys Pyralis doesn't know are kept. Does nothing if config.json has a mistake, so a file you're
+    /// in the middle of editing is never replaced.
+    func updateConfig(_ change: (inout PyralisConfig) -> Void) {
+        var updated = config
+        change(&updated)
+        var settings: [String: Any] = [:]
+        if let data = try? Data(contentsOf: Paths.configFile) {
+            guard let existing = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+                NSLog("Pyralis: config.json has a mistake, not saving the new settings")
+                return
+            }
+            settings = existing
+        }
+        guard let data = try? JSONEncoder().encode(updated),
+              let known = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+        settings.merge(known) { _, new in new }
+        config = updated
+        writeSettings(settings)
+    }
+
+    private func writeSettings(_ settings: [String: Any]) {
+        guard let data = try? JSONSerialization.data(withJSONObject: Self.tidyNumbers(settings),
+                                                     options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return }
+        try? data.write(to: Paths.configFile, options: .atomic)
     }
 
     /// Writes decimals the way people type them ("0.8", not "0.80000000000000004").

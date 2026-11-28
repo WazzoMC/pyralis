@@ -22,9 +22,11 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - Logs: `log stream --predicate 'process == "Pyralis"'` (the app uses NSLog).
 
 ## Code map (Sources/Pyralis)
-- `PyralisApp.swift` — entry point, accessory app, registers hotkeys.
-- `HotKeys.swift` — Carbon `RegisterEventHotKey` (Hyper+B, Hyper+Shift+B).
-- `MenuBar.swift` — flame icon + dropdown (pickers, wallpaper folder, config file, Launch at Login via `SMAppService`, quit).
+- `PyralisApp.swift` — entry point, accessory app, registers the shortcuts from config.json (again when they change), welcome on first start.
+- `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
+- `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
+- `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
+- `MenuBar.swift` — flame icon + dropdown (pickers, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
