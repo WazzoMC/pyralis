@@ -1,0 +1,105 @@
+// The Pyralis icon in the menu bar and its dropdown menu.
+// Costs nothing while idle: the menu is built once, and macOS only wakes Pyralis when you click the icon
+// (then `menuNeedsUpdate` refreshes the one item that can change, "Launch at Login").
+// Hide the icon with `"showMenuBarIcon": false` in config.json (used the next time Pyralis starts).
+
+import AppKit
+import ServiceManagement
+
+@MainActor
+final class MenuBarController: NSObject, NSMenuDelegate {
+    private let store: Store
+    private let overlay: OverlayController
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+
+    init(store: Store, overlay: OverlayController) {
+        self.store = store
+        self.overlay = overlay
+        super.init()
+        if let button = statusItem.button {
+            let image = NSImage(systemSymbolName: "flame", accessibilityDescription: "Pyralis")
+            image?.isTemplate = true // follows the menu bar's light/dark colour
+            button.image = image
+        }
+        statusItem.menu = makeMenu()
+    }
+
+    private func makeMenu() -> NSMenu {
+        let menu = NSMenu()
+        menu.delegate = self
+
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
+        let title = NSMenuItem(title: "Pyralis \(version)", action: nil, keyEquivalent: "")
+        title.isEnabled = false
+        menu.addItem(title)
+        menu.addItem(.separator())
+
+        // The shortcuts are shown next to the items (Control+Option+Command(+Shift)+B).
+        let hyper: NSEvent.ModifierFlags = [.control, .option, .command]
+        menu.addItem(item("Wallpaper Picker", #selector(openWallpapers), key: "b", modifiers: hyper))
+        menu.addItem(item("Theme Picker", #selector(openThemes), key: "b", modifiers: hyper.union(.shift)))
+        menu.addItem(.separator())
+        menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
+        menu.addItem(item("Open Config File", #selector(openConfig)))
+        menu.addItem(.separator())
+        loginItem.target = self
+        menu.addItem(loginItem)
+        menu.addItem(.separator())
+        menu.addItem(item("Quit Pyralis", #selector(quit), key: "q", modifiers: .command))
+        return menu
+    }
+
+    private func item(_ title: String, _ action: Selector, key: String = "", modifiers: NSEvent.ModifierFlags = []) -> NSMenuItem {
+        let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
+        item.keyEquivalentModifierMask = modifiers
+        item.target = self
+        return item
+    }
+
+    // Called right before the menu opens.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+    }
+
+    // The picker opens after the menu has closed, so it gets the keyboard.
+    @objc private func openWallpapers() { DispatchQueue.main.async { self.overlay.toggle(.wallpapers) } }
+    @objc private func openThemes() { DispatchQueue.main.async { self.overlay.toggle(.themes) } }
+
+    @objc private func openWallpaperFolder() {
+        try? FileManager.default.createDirectory(at: store.wallpaperRoot, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(store.wallpaperRoot)
+    }
+
+    /// Opens config.json in the app that opens .json files, or TextEdit if there isn't one.
+    @objc private func openConfig() {
+        let file = Paths.configFile
+        if NSWorkspace.shared.urlForApplication(toOpen: file) != nil {
+            NSWorkspace.shared.open(file)
+        } else if let textEdit = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") {
+            NSWorkspace.shared.open([file], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+        }
+    }
+
+    /// Adds or removes Pyralis in System Settings › General › Login Items.
+    @objc private func toggleLaunchAtLogin() {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled {
+                try service.unregister()
+            } else {
+                try service.register()
+            }
+        } catch {
+            NSLog("Pyralis: couldn't change Launch at Login (\(error))")
+        }
+        // macOS may want you to allow it in System Settings first.
+        if service.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+        }
+    }
+
+    @objc private func quit() {
+        NSApp.terminate(nil)
+    }
+}

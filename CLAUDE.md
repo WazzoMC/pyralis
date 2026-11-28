@@ -24,6 +24,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 ## Code map (Sources/Pyralis)
 - `PyralisApp.swift` — entry point, accessory app, registers hotkeys.
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` (Hyper+B, Hyper+Shift+B).
+- `MenuBar.swift` — flame icon + dropdown (pickers, wallpaper folder, config file, Launch at Login via `SMAppService`, quit).
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.

@@ -40,11 +40,12 @@ cd pyralis
 ```
 
 `build.sh` builds the app, puts it in `/Applications/Pyralis.app` and starts it. You won't see a
-Dock icon. Pyralis runs quietly in the background and waits for its shortcuts.
+Dock icon. Pyralis runs quietly in the background, with a small flame icon in the menu bar, and
+waits for its shortcuts.
 
 **Update:** go back into the `pyralis` folder and run `git pull && ./build.sh`.
 
-**Start at login:** System Settings → General → Login Items → **+** → choose Pyralis.
+**Start at login:** click the flame icon in the menu bar → **Launch at Login**.
 
 A Homebrew install is planned, see [ROADMAP.md](ROADMAP.md).
 
@@ -67,6 +68,20 @@ A Homebrew install is planned, see [ROADMAP.md](ROADMAP.md).
 
 **Hyper** means Control+Option+Command pressed together. Most riced setups (including OmniWM and
 the dotfiles above) turn Caps Lock into Hyper, so it's just **Caps Lock+B**.
+
+### The menu bar icon
+
+Click the **flame** in the menu bar for:
+
+- **Wallpaper Picker** and **Theme Picker** (the same as the shortcuts)
+- **Open Wallpaper Folder** and **Open Config File**
+- **Launch at Login**: start Pyralis when you log in (it shows up in System Settings › General ›
+  Login Items, where you can also turn it off)
+- **Quit Pyralis**
+
+Don't want the icon? Set `"showMenuBarIcon": false` in `config.json` and restart Pyralis. Opening
+Pyralis again (from Spotlight or the Applications folder) while it's running always opens the
+wallpaper picker, so there's still a way in.
 
 ### The wallpaper picker
 
@@ -280,6 +295,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "overlayBlur" : 12,
   "overlayDim" : false,
   "pickerAnimation" : "pop",
+  "showMenuBarIcon" : true,
   "transition" : "shuffle",
   "transitionDuration" : 0.8,
   "transitionFrom" : "left",
@@ -296,6 +312,7 @@ default value. Your own values are never overwritten.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `wallpaperRoot` | `"~/Pictures/pyralis-wallpapers"` | The folder with one folder of wallpapers per theme. `~` means your home folder. |
+| `showMenuBarIcon` | `true` | Whether the flame icon shows in the menu bar. Used the next time Pyralis starts. |
 | `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
@@ -505,6 +522,11 @@ Check that Pyralis is running: `pgrep Pyralis` in Terminal should print a number
 open `/Applications/Pyralis.app`. If it is running, another app may already use Hyper+B. The log
 will say "a hotkey could not be registered".
 
+**I can't see the flame icon in the menu bar.**
+If your menu bar hides itself (or a custom bar like OmniShell sits on top of it), move the mouse to
+the very top of the screen to show it. On a crowded menu bar, macOS may hide icons that don't fit
+behind the notch. Also check that `"showMenuBarIcon"` isn't `false`.
+
 **My settings change didn't apply.**
 Close the picker and open it again, because settings are read each time it opens. If that doesn't
 help, there's probably a typo in `config.json` (a missing comma or quote). Check the log.
@@ -570,7 +592,8 @@ log stream --predicate 'process == "Pyralis"'
 
 ## Uninstall
 
-1. Quit Pyralis: open a picker and press ⌘Q.
+1. Quit Pyralis: flame icon in the menu bar → **Quit Pyralis** (or open a picker and press ⌘Q).
+   If you turned Launch at Login on, turn it off first in the same menu.
 2. Delete `/Applications/Pyralis.app`.
 3. Optional: delete `~/.config/pyralis` (settings) and `~/Library/Caches/Pyralis` (previews).
    Your wallpapers in `~/Pictures/pyralis-wallpapers` are yours to keep or delete.

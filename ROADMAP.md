@@ -64,18 +64,47 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [x] Base wallpapers for each theme: separate public repo `WazzoMC/pyralis-wallpapers`. On first start
       Pyralis creates `~/Pictures/pyralis-wallpapers` + theme folders and downloads the repo zip once
       (skipped if the folder already has pictures, retried on picker open if offline, never replaces files).
-- [ ] "Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
+- [-] (I will not do this)"Add to theme" action in the picker (copy the selected wallpaper into a theme folder)
 - [x] App icon ✅ — new "Ember v3" icon. `Resources/AppIcon.icns` is what `build.sh` puts in the app;
       the source `assets/AppIcon.svg` and `assets/AppIcon-1024.png` (shown at the top of the README) live in `assets/`.
 
-## v0.4 — easy to install for other people
-- [ ] Version number + GitHub Releases (zip of the built app)
-- [ ] Homebrew tap `WazzoMC/homebrew-tap`: start with a formula that builds from source
-      (`brew install wazzomc/tap/pyralis`) so no paid Apple notarization is needed;
-      move to a signed + notarized cask later if Alex gets an Apple Developer account
+## The road to v1.0 (planned 28 Nov 2026)
+Order decided with Alex: **ready for strangers (v0.4) → installing + updates (v0.5) → v1.0 public release →
+themes system (v1.x)**. Why this order: someone who isn't Alex needs a way to see, quit and restart Pyralis,
+and shortcuts that work without a Hyper key, before an installer is any use. The themes system (themes as
+files) is a big design job that can be added after 1.0 without breaking anyone.
+Signing: **free first** (no paid Apple Developer account for now). Downloads are ad-hoc signed, so the
+first open needs System Settings › Privacy & Security › "Open Anyway"; the README explains it. Everything
+is set up so adding Developer ID signing + notarization later ($99/year) is one extra build step.
+
+## v0.4 — ready for strangers
+- [x] **Menu bar dropdown** (`MenuBar.swift`, an `NSStatusItem` with a template "flame" SF Symbol; the menu
+      is built once, nothing runs while closed): version, Wallpaper Picker, Theme Picker (shortcuts shown),
+      Open Wallpaper Folder, Open Config File, Launch at Login ✓, Quit. `showMenuBarIcon` (default true)
+      hides it; reopening Pyralis while it runs opens the wallpaper picker, so there's always a way in.
+      Still to add: Check for updates (v0.5).
+- [x] **Launch at login** built in (`SMAppService.mainApp`, shows up in System Settings › General ›
+      Login Items), toggled in the menu. Still to do: offer it in the welcome window.
+- [ ] **Changeable shortcuts** in config.json (Hyper+B / Hyper+Shift+B stay the default). A shortcut
+      recorder in a small settings window can come later.
+- [ ] **Welcome window on first start** (created when shown, destroyed when closed): the shortcuts, where the
+      wallpapers are, and the list of apps a theme will change, with a tick per app (writes the `applyX`
+      settings). The VS Code/Obsidian theme installs and wallpaper download wait until after it, so nothing
+      surprising happens before the user says OK.
+- [ ] Works on any Mac setup: no errors or log spam without OmniWM, OmniShell, Ghostty, etc.
+
+## v0.5 — installing and updates
+- [ ] One version number (in one place), shown in the menu's About.
+- [ ] GitHub Actions builds the app on every version tag (`v0.5.0`, …) and attaches it to a GitHub Release,
+      so users never need Xcode or the developer tools.
+- [ ] DMG ("drag Pyralis to Applications") on the release page.
+- [ ] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
+      (check how Homebrew handles unsigned apps by then).
+- [ ] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when
+      clicked, never on a background timer. Homebrew users can also `brew upgrade`.
+- [ ] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes
+      and how to undo it, updates.
 - [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
-- [ ] Launch at login built in (`SMAppService.mainApp.register()`)
-- [ ] Small settings window: hotkeys, wallpaper folders, what a theme changes
 - [ ] **Shell setup for fzf and bat in the installer.** Pyralis itself never edits shell config (trust:
       an app silently changing `.zshrc` is bad, and every setup is different). Until this exists, new users
       have to do it by hand from the README's "Terminal apps: shell setup" section, or fzf and bat won't
@@ -95,6 +124,18 @@ Source of truth for what's done and what's next. Tick things off as they land.
          Other fzf options (like `--border=rounded`) stay in `FZF_DEFAULT_OPTS`.
       4. Never add the line twice (check for `FZF_DEFAULT_OPTS_FILE` first), keep a backup of the file,
          and tell the user to open a new terminal tab.
+      With a cask instead of a formula, this could also be a step in the welcome window: show the exact
+      change and only do it after the user clicks yes. Decide when we get there.
+
+## v1.0 — public release 🎉
+- [ ] Everything above done, tested on a fresh macOS user account, release notes written.
+
+## v1.x — the themes system
+- [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
+- [ ] Docs: "how to make your own theme".
+- [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
+- [ ] Community themes.
+- [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.
 
 ## Later ideas
 - [x] Theme more apps: Starship palette, btop, bat, fzf AND VS CODE!! (`AppThemes.swift`, one
@@ -162,15 +203,15 @@ Source of truth for what's done and what's next. Tick things off as they land.
       (28 Nov 2026, MacBook Air M5: 0.0% CPU, 0 energy, no wakeups, ~54 MB while idle).
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
 - [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!
-- [ ] Companion modules: power menu (Hyprland-style full-screen lock/sleep/restart/shut down),
-      study mode (one hotkey: Do Not Disturb + study workspace + Pomodoro in the island),
-      dashboard (calendar, weather, now playing, stats, to-dos)
 
 
-## SHIP
-- [ ] update readme for users with all info
+
+## SHIP (Alex's notes; all planned in "The road to v1.0" above, 28 Nov 2026)
+- [ ] update readme for users with all info → v0.5
 - [ ] why does one need apple developer tools / xcode to use the app? Can we make it so that its not needed?
+      → v0.5: GitHub builds the app, users download it ready-made
 - [ ] add Pyralis to background elements in menu bar by apple so you can change settings there as well!
-- [ ] edit keybinds through pyralis menu bar
-- [ ] how can users receive updates?
-- [ ] ask what else to do for it to be ready to be shipped
+      → v0.4 menu bar dropdown + launch at login (shows in Login Items)
+- [ ] edit keybinds through pyralis menu bar → v0.4 in config.json (menu opens it), recorder in v1.x settings window
+- [ ] how can users receive updates? → v0.5: Sparkle "Check for updates…" + `brew upgrade`
+- [x] ask what else to do for it to be ready to be shipped → welcome window, launch at login, any-setup check

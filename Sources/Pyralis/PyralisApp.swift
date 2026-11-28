@@ -27,11 +27,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let store = Store()
     private var overlay: OverlayController?
     private var hotKeys: HotKeyCenter?
+    private var menuBar: MenuBarController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.load()
         let overlay = OverlayController(store: store)
         self.overlay = overlay
+        if store.config.showMenuBarIcon {
+            menuBar = MenuBarController(store: store, overlay: overlay)
+        }
         // First start: creates ~/Pictures/pyralis-wallpapers and downloads the starter wallpapers.
         WallpaperLibrary.setUp(store: store)
         // Once per app: every theme for the code editors you have (in the background), Neovim's plugin file.
@@ -56,5 +60,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         } else if CommandLine.arguments.contains("--wallpapers") {
             overlay.toggle(.wallpapers)
         }
+    }
+
+    /// Opening Pyralis again while it's running (from Finder, Spotlight or Launchpad) opens the wallpaper
+    /// picker, so there's always a way in, even with the menu bar icon hidden.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        overlay?.toggle(.wallpapers)
+        return false
     }
 }

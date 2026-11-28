@@ -24,6 +24,8 @@ struct PyralisConfig: Codable {
     /// The folder with one folder of wallpapers per theme (catppuccin/, tokyo-night/, …).
     static let defaultWallpaperRoot = "~/Pictures/pyralis-wallpapers"
     var wallpaperRoot = Self.defaultWallpaperRoot
+    /// The flame icon in the menu bar (pickers, config file, launch at login, quit). Used the next time Pyralis starts.
+    var showMenuBarIcon = true
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
@@ -74,6 +76,7 @@ struct PyralisConfig: Codable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         wallpaperRoot = try c.decodeIfPresent(String.self, forKey: .wallpaperRoot) ?? wallpaperRoot
+        showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? showMenuBarIcon
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty
