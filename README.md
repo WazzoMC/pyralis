@@ -453,7 +453,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `<vault>/.obsidian/themes/<theme>/` | Once per vault on start, or applying a theme that's missing | The community theme is added (`manifest.json`, `theme.css`); existing themes are never replaced |
 | `~/.config/nvim/lua/plugins/pyralis.lua` | Applying a theme | Written by Pyralis (theme plugins for LazyVim) |
 | `~/.config/nvim/pyralis-theme.lua` | Applying a theme | Written by Pyralis (the current Neovim colour scheme) |
-| macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor` |
+| macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor`. Your originals are saved once first to `~/.config/pyralis/macos-colors.pyralis-backup.json` |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
@@ -567,7 +567,11 @@ log stream --predicate 'process == "Pyralis"'
      `source-file` in `tmux.conf`, three lines in `wezterm.lua`, the `import` entry in `alacritty.toml`,
      and in `starship.toml` set `palette` back and delete `[palettes.pyralis]`.
    - VS Code and Obsidian themes are normal extensions and themes: remove them in those apps if you like.
-   - macOS colours and light/dark mode: pick your own in System Settings › Appearance.
+   - macOS colours and light/dark mode: pick your own in System Settings › Appearance. Your original
+     colours are saved in `~/.config/pyralis/macos-colors.pyralis-backup.json` (saved once, before
+     Pyralis first changed them; `null` means macOS's default). A custom text highlight colour is the
+     easiest to lose; put it back with the value from that file, for example:
+     `defaults write -g AppleHighlightColor "0.347331 0.357260 0.438001 Other"`, then reopen your apps.
    - If you followed the shell setup, `FZF_DEFAULT_OPTS_FILE` can stay or go; fzf just uses its defaults
      once the file is gone.
 

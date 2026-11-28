@@ -138,6 +138,12 @@ Source of truth for what's done and what's next. Tick things off as they land.
       nord/…/theme in it), so they don't fight over the status bar. README explains eza/lazygit/tmux mostly
       follow the terminal anyway, that turning one off leaves the last colours, and a full Uninstall list.
       Alex turned eza/lazygit/tmux off for himself (28 Nov 2026) and the files they had written were removed.
+- [x] macOS colours are backed up once before the first change (`macos-colors.pyralis-backup.json`;
+      Alex's real originals were written by hand since his first change happened before this existed).
+- [x] Picker cards and OmniWM borders for Rosé Pine / Kanagawa now use their light flavours (Dawn / Lotus),
+      matching what the apps switch to.
+- [x] AppThemes.swift split by kind of app: AppThemes (overview + shared helpers), Terminals, TerminalTools,
+      Editors, Obsidian. No behaviour change (same 41 functions/properties).
 - [ ] yazi: wait until it's installed so it can be tested. Its theme format changed a lot between versions,
       so use ready-made flavors (`[flavor] dark/light` in theme.toml + `flavors/<name>.yazi/`). Official
       ones exist only for Catppuccin (mocha/latte) and Dracula (yazi-rs/flavors); others are small community

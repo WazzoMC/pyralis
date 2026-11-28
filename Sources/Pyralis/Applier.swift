@@ -345,6 +345,7 @@ enum Appearance {
     /// "colours changed" notice System Settings sends, so open apps recolour straight away.
     static func setColors(_ theme: ThemeDef) {
         let global = kCFPreferencesAnyApplication // the same place as `defaults write -g`
+        backUpColorsOnce()
         func write(_ key: String, _ value: CFPropertyList) {
             CFPreferencesSetValue(key as CFString, value, global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         }
@@ -362,6 +363,25 @@ enum Appearance {
                 NSNotification.Name(name), object: nil, userInfo: nil, deliverImmediately: true)
         }
         setIconTint(theme.mac.tint)
+    }
+
+    static let colorKeys = ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor",
+                            "AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"]
+
+    /// Like the backup next to every config file Pyralis edits: before it changes macOS's colours the
+    /// first time, your own settings are saved once to ~/.config/pyralis/macos-colors.pyralis-backup.json.
+    /// A setting that was never changed from macOS's default is saved as null.
+    private static func backUpColorsOnce() {
+        let file = Paths.configDir.appendingPathComponent("macos-colors.pyralis-backup.json")
+        guard !FileManager.default.fileExists(atPath: file.path) else { return }
+        var saved: [String: Any] = ["_note": "Your macOS colours before Pyralis changed them. The README (Uninstall) says how to put them back."]
+        for key in colorKeys {
+            saved[key] = CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication,
+                                                kCFPreferencesCurrentUser, kCFPreferencesAnyHost) ?? NSNull()
+        }
+        guard JSONSerialization.isValidJSONObject(saved),
+              let data = try? JSONSerialization.data(withJSONObject: saved, options: [.prettyPrinted, .sortedKeys]) else { return }
+        try? data.write(to: file, options: .atomic)
     }
 
     /// "Icon & widget style" and "Icon, widget & folder color" live in macOS's window server

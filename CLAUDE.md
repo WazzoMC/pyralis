@@ -34,10 +34,13 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
 - `TerminalColors.swift` — 16 ANSI colours + bg/fg/cursor/selection per theme (generated from Ghostty themes)
   for Kitty, WezTerm and Alacritty.
-- `AppThemes.swift` — Kitty / WezTerm / Alacritty colours, Starship palette, fzf colours file, bat config, btop theme,
-  eza theme.yml, lazygit gui.theme block, tmux colours, VS Code/VSCodium/Cursor theme
-  (all theme extensions once per editor on start, on demand as backup), Neovim/LazyVim colorscheme,
-  Obsidian (community themes per vault, same hybrid install).
+- `AppThemes.swift` — overview of app theming + shared helpers (writeIfChanged, isInstalled, appInstalled, addOnce).
+- `Terminals.swift` — Kitty / WezTerm / Alacritty colours.
+- `TerminalTools.swift` — Starship palette, fzf colours file, bat config, btop theme, eza theme.yml,
+  lazygit gui.theme block, tmux colours (skipped if a tmux theme plugin is loaded).
+- `Editors.swift` — VS Code/VSCodium/Cursor theme (all theme extensions once per editor on start, on demand
+  as backup), Neovim/LazyVim colorscheme, `prepareEditorThemes` (first-start installs).
+- `Obsidian.swift` — community themes per vault (same hybrid install), `appearance.json`.
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
 
 ## The rest of Alex's setup (things Pyralis touches)

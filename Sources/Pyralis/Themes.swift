@@ -78,10 +78,10 @@ struct ThemeDef: Identifiable, Hashable {
                  palette: Palette(base: "#2E3440", crust: "#242933", surface: "#3B4252", overlay: "#4C566A", text: "#ECEFF4",
                                   red: "#BF616A", peach: "#D08770", yellow: "#EBCB8B", green: "#A3BE8C", sapphire: "#88C0D0",
                                   blue: "#81A1C1", lavender: "#B48EAD", mauve: "#B48EAD")),
-        // Light theme: Rosé Pine Dawn in the apps.
+        // Light theme: Rosé Pine Dawn everywhere (card, borders and apps).
         ThemeDef(id: "rose-pine", name: "Rosé Pine", ghostty: ["Rose Pine Dawn", "rose-pine-dawn", "Rosé Pine Dawn"],
-                 background: "#191724", surface: "#26233A", text: "#E0DEF4", accent: "#C4A7E7", accent2: "#EBBCBA",
-                 swatches: ["#EB6F92", "#F6C177", "#EBBCBA", "#31748F", "#9CCFD8", "#C4A7E7"],
+                 background: "#FAF4ED", surface: "#F2E9E1", text: "#575279", accent: "#907AA9", accent2: "#D7827E",
+                 swatches: ["#B4637A", "#EA9D34", "#D7827E", "#286983", "#56949F", "#907AA9"],
                  bat: "ansi", vscode: ["Rosé Pine Dawn", "Rose Pine Dawn"],
                  vscodeExtension: "mvllow.rose-pine", nvim: "rose-pine-dawn",
                  obsidian: ObsidianTheme(name: "Rose Pine", repo: "rose-pine/obsidian"),
@@ -90,10 +90,10 @@ struct ThemeDef: Identifiable, Hashable {
                                   red: "#B4637A", peach: "#D7827E", yellow: "#EA9D34", green: "#286983", sapphire: "#56949F",
                                   blue: "#56949F", lavender: "#907AA9", mauve: "#907AA9"),
                  light: true),
-        // Light theme: Kanagawa Lotus in the apps.
+        // Light theme: Kanagawa Lotus everywhere (card, borders and apps).
         ThemeDef(id: "kanagawa", name: "Kanagawa", ghostty: ["Kanagawa Lotus"],
-                 background: "#1F1F28", surface: "#2A2A37", text: "#DCD7BA", accent: "#7E9CD8", accent2: "#957FB8",
-                 swatches: ["#C34043", "#FFA066", "#E6C384", "#98BB6C", "#7E9CD8", "#957FB8"],
+                 background: "#F2ECBC", surface: "#E5DDB0", text: "#545464", accent: "#4D699B", accent2: "#624C83",
+                 swatches: ["#C84053", "#CC6D00", "#77713F", "#6F894E", "#4D699B", "#624C83"],
                  bat: "ansi", vscode: ["Kanagawa Lotus"],
                  vscodeExtension: "metaphore.kanagawa-vscode-color-theme", nvim: "kanagawa-lotus",
                  obsidian: ObsidianTheme(name: "Kanagawa", repo: "sspaeti/obsidian_kanagawa"),
