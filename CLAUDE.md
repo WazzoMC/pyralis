@@ -16,9 +16,10 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
 
 ## Build and run
-- The version lives only in the `VERSION` file (build.sh puts it into Info.plist; shown in flame › About Pyralis).
-- `./build.sh` → `swift build -c release`, wraps the binary into `/Applications/Pyralis.app`
-  (LSUIElement, ad-hoc signed, bundle id `io.github.wazzomc.pyralis`) and opens it.
+- `scripts/make-app.sh` → universal release build (Apple silicon + Intel, macOS 14+) wrapped into
+  `.build/Pyralis.app` (Info.plist with the version from `VERSION`, LSUIElement, icon, ad-hoc signed,
+  bundle id `io.github.wazzomc.pyralis`). Doesn't install anything: the GitHub release build uses it too.
+- `./build.sh` → runs `scripts/make-app.sh`, copies the app into `/Applications/Pyralis.app` and opens it.
 - Always run `swift build` after changes and fix every error and warning you introduce.
 - Logs: `log stream --predicate 'process == "Pyralis"'` (the app uses NSLog).
 
@@ -58,3 +59,24 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 
 ## Tracking
 Plans and progress live in `ROADMAP.md`. Update it when something is done or decided.
+Work through its items **in the order they're listed**; if one is skipped, say so and why.
+
+## Versions and releases (do this without being asked)
+- The version number lives **only** in the `VERSION` file (`X.Y.Z`). Never write it anywhere else:
+  `scripts/make-app.sh` puts it into Info.plist, the app reads it from there (flame › About Pyralis),
+  and the release build and updates read the same file.
+- Every milestone in ROADMAP.md (v0.5, v1.0, …) is a release. When its last item is ticked:
+  1. Set `VERSION` to the milestone's version (e.g. `0.5.0`), run `./build.sh`, check About shows it.
+  2. Mark the milestone done in ROADMAP.md, with the date.
+  3. Ask Alex once: "Shall I release vX.Y.Z?" On yes, run these (otherwise give them to him to run):
+     ```
+     git add -A
+     git commit -m "Pyralis X.Y.Z"
+     git push
+     git tag vX.Y.Z
+     git push origin vX.Y.Z
+     ```
+  The tag is `v` + exactly what's in `VERSION` (`v0.4.0`, not `v0.4`). Once the GitHub release build
+  exists, pushing the tag is what publishes a release.
+- A bug-fix release between milestones bumps the last number (`0.5.0` → `0.5.1`), same steps.
+- Released so far: v0.4.0 (28 Nov 2026).

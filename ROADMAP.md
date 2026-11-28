@@ -110,7 +110,10 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   starter download failed.
 
 ## v0.5 — installing and updates
-- [ ] Universal build (Apple silicon + Intel): build.sh only builds for this Mac's chip.
+- [x] Universal build (Apple silicon + Intel). `scripts/make-app.sh` builds both in one go
+  (`swift build --arch arm64 --arch x86_64`, ~8 s extra on a clean build) into `.build/Pyralis.app`
+  without installing it, so the release build can use it; `build.sh` runs it, then installs. Both halves
+  need macOS 14; the Intel half was tested under Rosetta.
 - [ ] Offer to move to /Applications when started from elsewhere (Downloads, the DMG): macOS runs
   quarantined apps from a hidden copy there, which breaks Launch at Login.
 - [x] One version number (in one place), shown in the menu's About.

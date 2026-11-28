@@ -31,7 +31,7 @@ other apps. Pyralis changes the ones you have and quietly skips the rest.
 
 ## Install
 
-You need **macOS 14 (Sonoma) or newer** and Apple's developer tools. If you don't have the
+You need **macOS 14 (Sonoma) or newer** (Apple silicon or Intel) and Apple's developer tools. If you don't have the
 developer tools yet, run `xcode-select --install` in Terminal first.
 
 ```bash
