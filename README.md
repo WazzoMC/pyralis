@@ -80,6 +80,9 @@ the three keys together, or [pick your own shortcuts](#use-different-shortcuts).
 
 Click the **flame** in the menu bar for:
 
+- **About Pyralis**: which version you have, and a link to this page
+- A **warning** at the top if something's wrong (a typo in `config.json`, a shortcut another app
+  already uses). Click it to open the file.
 - **Wallpaper Picker** and **Theme Picker** (the same as the shortcuts)
 - **Open Wallpaper Folder** and **Open Config File**
 - **Welcome…**: the welcome window again, to change which apps a theme changes

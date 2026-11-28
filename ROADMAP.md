@@ -113,7 +113,10 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 - [ ] Universal build (Apple silicon + Intel): build.sh only builds for this Mac's chip.
 - [ ] Offer to move to /Applications when started from elsewhere (Downloads, the DMG): macOS runs
   quarantined apps from a hidden copy there, which breaks Launch at Login.
-- [ ] One version number (in one place), shown in the menu's About.
+- [x] One version number (in one place), shown in the menu's About.
+  The `VERSION` file (now 0.4.0). build.sh writes it into Info.plist (both CFBundleShortVersionString
+  and CFBundleVersion); the release build and Sparkle will read the same file. Flame › About Pyralis
+  opens the standard Mac About window (icon, version, GitHub link, MIT licence line).
 - [ ] GitHub Actions builds the app on every version tag (`v0.5.0`, …) and attaches it to a GitHub Release,
       so users never need Xcode or the developer tools.
 - [ ] DMG ("drag Pyralis to Applications") on the release page.

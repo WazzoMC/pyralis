@@ -16,6 +16,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
 
 ## Build and run
+- The version lives only in the `VERSION` file (build.sh puts it into Info.plist; shown in flame › About Pyralis).
 - `./build.sh` → `swift build -c release`, wraps the binary into `/Applications/Pyralis.app`
   (LSUIElement, ad-hoc signed, bundle id `io.github.wazzomc.pyralis`) and opens it.
 - Always run `swift build` after changes and fix every error and warning you introduce.
@@ -26,7 +27,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
-- `MenuBar.swift` — flame icon + dropdown (pickers, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.

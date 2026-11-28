@@ -35,10 +35,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev"
-        let title = NSMenuItem(title: "Pyralis \(version)", action: nil, keyEquivalent: "")
-        title.isEnabled = false
-        menu.addItem(title)
+        menu.addItem(item("About Pyralis", #selector(openAbout)))
         menu.addItem(.separator())
 
         // The shortcuts are shown next to these two (filled in by menuNeedsUpdate).
@@ -131,6 +128,22 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         if service.status == .requiresApproval {
             SMAppService.openSystemSettingsLoginItems()
         }
+    }
+
+    /// The standard Mac About window: icon, name, version (from the VERSION file, via Info.plist), a link
+    /// to the project page and the licence line. Like every window, it only exists while it's open.
+    @objc private func openAbout() {
+        let paragraph = NSMutableParagraphStyle()
+        paragraph.alignment = .center
+        let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11),
+                                                    .foregroundColor: NSColor.secondaryLabelColor,
+                                                    .paragraphStyle: paragraph]
+        let credits = NSMutableAttributedString(string: "Pick a theme and your whole Mac follows.\n", attributes: style)
+        var link = style
+        link[.link] = URL(string: "https://github.com/WazzoMC/pyralis")!
+        credits.append(NSAttributedString(string: "github.com/WazzoMC/pyralis", attributes: link))
+        NSApp.activate()
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 
     @objc private func quit() {

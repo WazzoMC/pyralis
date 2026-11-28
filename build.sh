@@ -4,7 +4,8 @@
 set -e
 cd "$(dirname "$0")"
 
-VERSION="0.2.0"
+# The version lives in one place: the VERSION file (change it there, nowhere else).
+VERSION="$(tr -d '[:space:]' < VERSION)"
 
 echo "🔨 Building Pyralis $VERSION..."
 swift build -c release
@@ -36,6 +37,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$VERSION</string>
     <key>CFBundleVersion</key><string>$VERSION</string>
+    <key>NSHumanReadableCopyright</key><string>© 2026 Alex Marinescu · MIT License</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
