@@ -17,7 +17,8 @@ Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
 54 MB of memory. [How that works](#resource-use).
 
 It's the companion app for [WazzoMC/macos-dotfiles](https://github.com/WazzoMC/macos-dotfiles),
-but it works on its own too.
+but it works on its own too, on any Mac: you don't need OmniWM, OmniShell, Ghostty or any of the
+other apps. Pyralis changes the ones you have and quietly skips the rest.
 
 > In old stories, the *pyralis* was a tiny winged creature that lived inside fire. This app is the little thing that keeps your setup lit and modern 🔥.
 
@@ -128,7 +129,7 @@ Applying a theme changes:
 | Wallpaper | The last wallpaper you picked for that theme (or the first one in its folder) | — |
 | OmniShell bar | Sets `theme = "..."` in your bar profile's `shell.toml` | `"applyBar": false` |
 | OmniWM window borders | Sets the border gradient colours in `~/.config/omniwm/settings.toml` | `"applyBorders": false` |
-| Ghostty | Sets `theme = ...` in `~/.config/ghostty/config` and reloads Ghostty live | `"applyGhostty": false` |
+| Ghostty | Sets `theme = ...` in your Ghostty config (starts `~/.config/ghostty/config` if you don't have one) and reloads Ghostty live | `"applyGhostty": false` |
 | Kitty | Writes the colours to `~/.config/kitty/pyralis-theme.conf`, adds `include pyralis-theme.conf` to `kitty.conf` once, and reloads Kitty live | `"applyKitty": false` |
 | WezTerm | Writes the colours to `~/.config/wezterm/pyralis-theme.lua` and adds three lines that load it just before `return config` in your `wezterm.lua` (once). WezTerm reloads by itself | `"applyWezTerm": false` |
 | Alacritty | Writes the colours to `~/.config/alacritty/pyralis-theme.toml` and adds it to `import` in `alacritty.toml` (once). Alacritty reloads by itself | `"applyAlacritty": false` |
@@ -149,7 +150,8 @@ Applying a theme changes:
 Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours (Rose Pine Dawn and
 Kanagawa Lotus) so everything matches macOS's light mode.
 
-Any app that isn't installed is skipped.
+Any app that isn't installed is skipped, quietly. Pyralis finds apps wherever they are (not only in
+`/Applications`) and command-line tools installed with Homebrew, MacPorts, Nix, cargo, pipx or mise.
 
 **Do I need eza, lazygit and tmux on?** Those tools use your terminal's 16 colours by default, so if
 your terminal follows the theme (Ghostty, Kitty, WezTerm, Alacritty), they already change with it.
@@ -361,7 +363,8 @@ The file is JSON, which is strict about a few things:
 - **No comments** allowed (`//` or `#` break the file).
 
 If you make a mistake, nothing breaks. Pyralis keeps using your previous settings until the file
-is valid again, and writes the reason to its log (see [Troubleshooting](#troubleshooting)).
+is valid again, and says what's wrong (with the line number) at the top of the flame menu and in
+the picker. Click the warning in the menu to open the file.
 
 **Start over:** delete `config.json`, then quit and reopen Pyralis. It writes a fresh one.
 
@@ -385,7 +388,8 @@ Write the keys joined with `+`:
 - **Keys:** `a`–`z`, `0`–`9`, `f1`–`f12`, `space`, `return`, `tab`, and `, . / ; ' [ ] - =` and `` ` ``.
 
 New shortcuts work as soon as you open the menu bar menu or a picker (no restart needed), and the
-menu shows them next to its items. A typo puts the default back and says so in the log. Use `""` for
+menu shows them next to its items. A typo puts the default back, and the flame menu shows a warning
+until it's fixed. Use `""` for
 no shortcut at all (the menu bar icon still opens both pickers).
 
 ### Always use your favourite transition
@@ -547,9 +551,9 @@ top -pid $(pgrep -x Pyralis) -stats pid,cpu,mem,idlew,power
 
 **The shortcut does nothing.**
 Check that Pyralis is running: `pgrep Pyralis` in Terminal should print a number. If it doesn't,
-open `/Applications/Pyralis.app`. If it is running, another app may already use that shortcut. The
-log will say "could not be registered"; [pick a different one](#use-different-shortcuts). If you
-changed it in `config.json`, check the spelling: the log says "didn't understand the shortcut".
+open `/Applications/Pyralis.app`. If it is running, open the flame menu: a warning at the top says
+if another app already uses that shortcut ([pick a different one](#use-different-shortcuts)) or if
+Pyralis didn't understand how it's written in `config.json`.
 
 **I can't see the flame icon in the menu bar.**
 If your menu bar hides itself (or a custom bar like OmniShell sits on top of it), move the mouse to
@@ -558,7 +562,8 @@ behind the notch. Also check that `"showMenuBarIcon"` isn't `false`.
 
 **My settings change didn't apply.**
 Close the picker and open it again, because settings are read each time it opens. If that doesn't
-help, there's probably a typo in `config.json` (a missing comma or quote). Check the log.
+help, there's probably a typo in `config.json` (a missing comma or quote). The flame menu and the
+picker show a warning with the line number.
 
 **Ghostty didn't change theme.**
 Pyralis only uses Ghostty themes that are installed. The log will say "no matching Ghostty
@@ -607,8 +612,7 @@ Reduce motion is off and that `transition` isn't `"none"`.
 
 **The theme folders are empty.**
 The starter wallpapers download the first time Pyralis starts. If you were offline, open the picker
-once you're online and they'll download. The log says "couldn't download the starter wallpapers" if
-something went wrong. You can also grab them yourself from
+once you're online and they'll download (the empty picker says so if the last try didn't work). You can also grab them yourself from
 [pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (Code → Download ZIP).
 
 **Reading the log.** Run this in Terminal, then use Pyralis. Press Ctrl+C to stop.

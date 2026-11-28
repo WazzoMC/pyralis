@@ -11,7 +11,6 @@ extension Applier {
     // vaults is in Obsidian's own obsidian.json. Pyralis only adds theme folders that are missing
     // (never replaces or deletes one) and changes the theme settings, never your notes.
 
-    private static let obsidianApps = ["/Applications/Obsidian.app", "~/Applications/Obsidian.app"]
     private static let obsidianVaultList = Paths.home
         .appendingPathComponent("Library/Application Support/obsidian/obsidian.json")
     /// The theme most recently applied, so a slow download can't switch back to an older theme.
@@ -21,7 +20,7 @@ extension Applier {
 
     /// The .obsidian folder of every vault Obsidian knows about (empty if Obsidian isn't installed).
     private static func obsidianVaults() -> [URL] {
-        guard obsidianApps.contains(where: { FileManager.default.fileExists(atPath: Paths.expand($0).path) }),
+        guard appInstalled("Obsidian"),
               let data = try? Data(contentsOf: obsidianVaultList),
               let list = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let vaults = list["vaults"] as? [String: [String: Any]] else { return [] }

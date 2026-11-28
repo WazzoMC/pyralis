@@ -138,6 +138,12 @@ final class Store {
     /// Called after config.json was read again (so changed shortcuts can be registered).
     var onConfigReload: (() -> Void)?
 
+    /// What's wrong with config.json right now, in plain words, or nil. The flame menu and the
+    /// picker show it, because most people never look at the log.
+    private(set) var configProblem: String?
+    /// Shortcuts that didn't work (a typo, or another app already uses them), shown the same way.
+    var shortcutProblems: [String] = []
+
     var theme: ThemeDef { ThemeDef.named(state.theme) }
     var wallpaperRoot: URL { Paths.expand(config.wallpaperRoot) }
 
@@ -166,10 +172,36 @@ final class Store {
         guard let data = try? Data(contentsOf: Paths.configFile) else { return }
         do {
             config = try JSONDecoder().decode(PyralisConfig.self, from: data)
+            configProblem = nil
             addMissingSettings(to: data)
             onConfigReload?()
         } catch {
-            NSLog("Pyralis: config.json has a mistake, keeping the previous settings (\(error))")
+            let problem = Self.describe(error)
+            if problem != configProblem { // log it once, not every time a menu or picker opens
+                NSLog("Pyralis: \(problem), keeping the previous settings (\(error))")
+            }
+            configProblem = problem
+        }
+    }
+
+    /// A JSON or type mistake in config.json, the way you'd explain it to someone.
+    private static func describe(_ error: Error) -> String {
+        switch error {
+        case DecodingError.typeMismatch(let type, let context):
+            let key = context.codingPath.last?.stringValue ?? "a setting"
+            let wanted = type == Bool.self ? "true or false"
+                : type == String.self ? "text in \"quotes\""
+                : "a number"
+            return "In config.json, \"\(key)\" should be \(wanted)"
+        case DecodingError.dataCorrupted(let context):
+            // The JSON reader says where: "… around line 12, column 3."
+            let details = (context.underlyingError as NSError?)?.userInfo[NSDebugDescriptionErrorKey] as? String ?? ""
+            if let range = details.range(of: #"line \d+"#, options: .regularExpression) {
+                return "config.json has a typo around \(details[range])"
+            }
+            return "config.json has a typo"
+        default:
+            return "config.json couldn't be read"
         }
     }
 

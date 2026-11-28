@@ -37,6 +37,8 @@ enum WallpaperLibrary {
 
     /// True while the starter wallpapers are downloading.
     private(set) static var downloading = false
+    /// True if the last try didn't work (offline?), so an empty picker can say why.
+    private(set) static var downloadFailed = false
     /// Called when a download ends (true = the wallpapers are in place).
     static var onFinished: ((Bool) -> Void)?
 
@@ -50,6 +52,7 @@ enum WallpaperLibrary {
         Task {
             let ok = await Task.detached(priority: .utility) { await installStarter(into: root) }.value
             downloading = false
+            downloadFailed = !ok
             if ok {
                 store.state.starterWallpapers = true
                 store.saveState()

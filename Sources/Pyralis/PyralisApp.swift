@@ -81,26 +81,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Applier.prepareEditorThemes(store: store)
     }
 
-    /// (Re-)registers the two shortcuts from config.json. Does nothing if they haven't changed.
+    /// (Re-)registers the two shortcuts from config.json. Does nothing if they haven't changed and
+    /// both worked last time. Anything that went wrong ends up in store.shortcutProblems (shown in the
+    /// flame menu and the picker).
     private func registerShortcuts() {
         guard let hotKeys, let overlay else { return }
-        let wanted = [store.config.wallpaperShortcut, store.config.themeShortcut]
-        guard wanted != registeredShortcuts else { return }
+        let config = store.config, defaults = PyralisConfig()
+        let wanted = [config.wallpaperShortcut, config.themeShortcut]
+        // A shortcut another app had taken is tried again, in case that app has quit since.
+        guard wanted != registeredShortcuts || !store.shortcutProblems.isEmpty else { return }
         registeredShortcuts = wanted
         hotKeys.unregisterAll()
-        let shortcuts: [(Shortcut?, PickerModel.Mode)] = [
-            (Shortcut.setting(store.config.wallpaperShortcut, default: PyralisConfig().wallpaperShortcut), .wallpapers),
-            (Shortcut.setting(store.config.themeShortcut, default: PyralisConfig().themeShortcut), .themes),
+        let settings: [(String, String, PickerModel.Mode)] = [
+            (config.wallpaperShortcut, defaults.wallpaperShortcut, .wallpapers),
+            (config.themeShortcut, defaults.themeShortcut, .themes),
         ]
-        for (index, (shortcut, mode)) in shortcuts.enumerated() {
-            guard let shortcut else { continue }
+        var problems: [String] = []
+        for (index, (text, fallback, mode)) in settings.enumerated() {
+            guard let shortcut = Shortcut.setting(text, default: fallback) else { continue } // "" = no shortcut
+            if Shortcut(text) == nil {
+                problems.append("Didn't understand the shortcut \"\(text)\", using \(shortcut.symbols)")
+            }
             let ok = hotKeys.register(id: UInt32(index + 1), keyCode: shortcut.keyCode, modifiers: shortcut.carbonModifiers) {
                 overlay.toggle(mode)
             }
-            if !ok {
-                NSLog("Pyralis: the shortcut \(shortcut.symbols) could not be registered (another app may already use it)")
-            }
+            if !ok { problems.append("\(shortcut.symbols) is already used by another app") }
         }
+        if problems != store.shortcutProblems { problems.forEach { NSLog("Pyralis: \($0)") } }
+        store.shortcutProblems = problems
     }
 
     /// Opening Pyralis again while it's running (from Finder, Spotlight or Launchpad) opens the wallpaper

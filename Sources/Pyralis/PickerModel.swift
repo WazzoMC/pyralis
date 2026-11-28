@@ -25,8 +25,12 @@ final class PickerModel: ObservableObject {
     @Published private(set) var loading = false
     /// True while the starter wallpapers are downloading (first start only).
     @Published var downloading = false
+    /// True if the starter download didn't work last time (it's tried again whenever the picker opens).
+    @Published var downloadFailed = false
     /// False while the picker animates in or out, true once it's fully open.
     @Published var presented = false
+    /// A typo in config.json or a shortcut that didn't work, shown above the key hints.
+    @Published private(set) var problem: String?
 
     let store: Store
     var onClose: (() -> Void)?
@@ -61,9 +65,11 @@ final class PickerModel: ObservableObject {
     func prepare(_ mode: Mode) {
         self.mode = mode
         store.reloadConfig()
+        problem = ([store.configProblem].compactMap { $0 } + store.shortcutProblems).first
         themeIndex = ThemeDef.all.firstIndex { $0.id == store.state.theme } ?? 0
         WallpaperLibrary.setUp(store: store) // re-creates missing theme folders, retries a failed download
         downloading = WallpaperLibrary.downloading
+        downloadFailed = WallpaperLibrary.downloadFailed
         rescan()
     }
 

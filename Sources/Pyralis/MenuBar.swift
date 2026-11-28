@@ -1,6 +1,6 @@
 // The Pyralis icon in the menu bar and its dropdown menu.
 // Costs nothing while idle: the menu is built once, and macOS only wakes Pyralis when you click the icon
-// (then `menuNeedsUpdate` re-reads config.json and refreshes the shortcuts and "Launch at Login").
+// (then `menuNeedsUpdate` re-reads config.json and refreshes the shortcuts, any warnings and "Launch at Login").
 // Hide the icon with `"showMenuBarIcon": false` in config.json (used the next time Pyralis starts).
 
 import AppKit
@@ -15,6 +15,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
     private lazy var themeItem = item("Theme Picker", #selector(openThemes))
+    /// Warnings at the top of the menu (a typo in config.json, a shortcut that didn't work).
+    private var problemItems: [NSMenuItem] = []
 
     init(store: Store, overlay: OverlayController, showWelcome: @escaping () -> Void) {
         self.store = store
@@ -67,6 +69,23 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         show(Shortcut.setting(store.config.wallpaperShortcut, default: PyralisConfig().wallpaperShortcut), on: wallpaperItem)
         show(Shortcut.setting(store.config.themeShortcut, default: PyralisConfig().themeShortcut), on: themeItem)
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        showProblems(in: menu)
+    }
+
+    /// Puts the current warnings under the title, each opening config.json when clicked.
+    private func showProblems(in menu: NSMenu) {
+        problemItems.forEach(menu.removeItem)
+        problemItems = []
+        let problems = [store.configProblem].compactMap { $0 } + store.shortcutProblems
+        guard !problems.isEmpty else { return }
+        for problem in problems {
+            let warning = item(problem, #selector(openConfig))
+            warning.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Warning")
+            warning.toolTip = "Click to open config.json"
+            problemItems.append(warning)
+        }
+        problemItems.append(.separator())
+        for (offset, item) in problemItems.enumerated() { menu.insertItem(item, at: 2 + offset) } // below the title
     }
 
     private func show(_ shortcut: Shortcut?, on item: NSMenuItem) {

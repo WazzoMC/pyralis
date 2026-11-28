@@ -44,6 +44,7 @@ extension Applier {
     // MARK: fzf
 
     static func setFzf(_ theme: ThemeDef) {
+        guard isInstalled("fzf") || FileManager.default.fileExists(atPath: Paths.fzfColors.path) else { return }
         let p = theme.palette
         // bg:-1 keeps the terminal's own background (so Ghostty's transparency still shows).
         let options = """
@@ -220,7 +221,7 @@ extension Applier {
             // `gui: {...}` written on one line: leave it alone rather than risk breaking the file.
             guard out[gui].split(separator: "#", maxSplits: 1, omittingEmptySubsequences: false)[0]
                     .trimmingCharacters(in: .whitespaces) == "gui:" else {
-                NSLog("Pyralis: lazygit's config has `gui:` on one line, not changing it")
+                logOnce("lazygit's config has `gui:` on one line, not changing it")
                 return lines
             }
             // The gui block ends at the next line that isn't indented.
@@ -247,7 +248,7 @@ extension Applier {
     /// tmux: a colours file Pyralis owns, loaded once from your tmux.conf with `source-file`.
     /// A running tmux loads it straight away.
     static func setTmux(_ theme: ThemeDef) {
-        guard let tmux = ["/opt/homebrew/bin/tmux", "/usr/local/bin/tmux"].first(where: FileManager.default.isExecutableFile) else { return }
+        guard let tmux = commandPath("tmux") else { return }
         let p = theme.palette, accent = theme.mac.tint
         let colours = [
             "# Written by Pyralis when you switch theme (changes here get replaced).",
@@ -273,7 +274,7 @@ extension Applier {
         // over the status bar. If there is one (and Pyralis isn't set up yet), leave tmux alone.
         if let text = try? String(contentsOf: config, encoding: .utf8), !text.contains("pyralis-theme.conf"),
            let plugin = tmuxThemePlugin(in: text) {
-            NSLog("Pyralis: tmux already uses the \(plugin) theme plugin, leaving tmux's colours to it")
+            logOnce("tmux already uses the \(plugin) theme plugin, leaving tmux's colours to it")
             return
         }
         addOnce(["# Pyralis: colours follow your theme", "source-file ~/.config/tmux/pyralis-theme.conf"],
@@ -281,7 +282,7 @@ extension Applier {
         guard themeChanged else { return }
         // Ask a running tmux to load the new colours (does nothing if tmux isn't running).
         let reload = Process()
-        reload.executableURL = URL(fileURLWithPath: tmux)
+        reload.executableURL = tmux
         reload.arguments = ["source-file", themeFile.path]
         reload.standardOutput = FileHandle.nullDevice
         reload.standardError = FileHandle.nullDevice

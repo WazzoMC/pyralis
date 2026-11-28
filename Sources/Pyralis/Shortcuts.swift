@@ -28,12 +28,11 @@ struct Shortcut: Equatable {
 
     private static let names = [" ": "Space", "\r": "↩", "\t": "⇥"]
 
-    /// A shortcut setting from config.json: "" means none; a typo falls back to the default (and says so in the log).
+    /// A shortcut setting from config.json: "" means none; a typo falls back to the default
+    /// (registerShortcuts in PyralisApp.swift reports it).
     static func setting(_ text: String, default fallback: String) -> Shortcut? {
         if text.trimmingCharacters(in: .whitespaces).isEmpty { return nil }
-        if let shortcut = Shortcut(text) { return shortcut }
-        NSLog("Pyralis: didn't understand the shortcut \"\(text)\" in config.json, using \"\(fallback)\"")
-        return Shortcut(fallback)
+        return Shortcut(text) ?? Shortcut(fallback)
     }
 
     /// Reads "hyper+shift+b". Returns nil for "" and for anything it doesn't understand.

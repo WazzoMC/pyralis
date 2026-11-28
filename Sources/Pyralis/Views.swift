@@ -45,6 +45,10 @@ struct OverlayRoot: View {
                 .padding(.bottom, 4)
                 content
                 Spacer(minLength: 16)
+                if let problem = model.problem {
+                    ProblemPill(text: problem)
+                        .padding(.bottom, 10)
+                }
                 HintBar(model: model)
                     .padding(.bottom, 56)
             }
@@ -82,6 +86,11 @@ struct OverlayRoot: View {
                         Text("Drop some pictures into \(model.currentFolder)")
                             .font(.system(size: 12))
                             .foregroundStyle(.secondary)
+                        if model.downloadFailed {
+                            Text("The starter wallpapers couldn't be downloaded (no internet?). Pyralis tries again next time you open this.")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.secondary)
+                        }
                     }
                 }
             } else {
@@ -420,6 +429,26 @@ struct HintBar: View {
             ForEach(keys, id: \.self) { KeyCap($0, pill) }
             Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(pill.text)
         }
+    }
+}
+
+/// A typo in config.json (or a shortcut that didn't work), so it doesn't go unnoticed.
+struct ProblemPill: View {
+    let text: String
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let pill = PillColors(scheme)
+        HStack(spacing: 7) {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
+            Text(text).foregroundStyle(pill.text)
+            Text("· flame menu › Open Config File").foregroundStyle(pill.secondary)
+        }
+        .font(.system(size: 12, weight: .medium))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 7)
+        .background(Capsule().fill(pill.fill))
+        .overlay(Capsule().strokeBorder(pill.stroke))
     }
 }
 

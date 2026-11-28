@@ -226,10 +226,9 @@ enum Applier {
 
     private static func ghosttyThemeName(for theme: ThemeDef) -> String? {
         let folders = [
-            URL(fileURLWithPath: "/Applications/Ghostty.app/Contents/Resources/ghostty/themes"),
-            Paths.home.appendingPathComponent("Applications/Ghostty.app/Contents/Resources/ghostty/themes"),
+            appURL("Ghostty")?.appendingPathComponent("Contents/Resources/ghostty/themes"),
             Paths.home.appendingPathComponent(".config/ghostty/themes"),
-        ]
+        ].compactMap { $0 }
         for name in theme.ghostty {
             for folder in folders where FileManager.default.fileExists(atPath: folder.appendingPathComponent(name).path) {
                 return name
@@ -251,13 +250,15 @@ enum Applier {
     }
 
     private static func setGhostty(_ theme: ThemeDef) {
+        let existing = ghosttyConfigs.filter { FileManager.default.fileExists(atPath: $0.path) }
+        guard appInstalled("Ghostty") || !existing.isEmpty else { return } // no Ghostty on this Mac
         guard let name = ghosttyThemeName(for: theme) else {
-            NSLog("Pyralis: no matching Ghostty theme for \(theme.name), leaving Ghostty as it is")
+            logOnce("no matching Ghostty theme for \(theme.name), leaving Ghostty as it is")
             return
         }
         var changed = false
         var hasThemeLine = false
-        for file in ghosttyConfigs where FileManager.default.fileExists(atPath: file.path) {
+        for file in existing {
             changed = editLines(of: file) { lines in
                 lines.map { line in
                     guard isKey(line.trimmingCharacters(in: .whitespaces), "theme") else { return line }
@@ -266,9 +267,15 @@ enum Applier {
                 }
             } || changed
         }
-        // No theme line anywhere yet: add one to the main config.
+        // No theme line anywhere yet: add one to the first config, or start a config if there's none.
         if !hasThemeLine {
-            changed = editLines(of: Paths.ghosttyConfig) { ["theme = \(name)"] + $0 } || changed
+            if let first = existing.first {
+                changed = editLines(of: first) { ["theme = \(name)"] + $0 } || changed
+            } else {
+                try? FileManager.default.createDirectory(at: Paths.ghosttyConfig.deletingLastPathComponent(),
+                                                         withIntermediateDirectories: true)
+                changed = writeIfChanged("theme = \(name)\n", to: Paths.ghosttyConfig) || changed
+            }
         }
         guard changed else { return }
         // Ghostty reloads its config when it receives SIGUSR2 (same as Cmd+Shift+,).

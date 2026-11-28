@@ -129,7 +129,7 @@ extension Applier {
             return out
         }
         if !changed, let text = try? String(contentsOf: config, encoding: .utf8), !text.contains("pyralis-theme.lua") {
-            NSLog("Pyralis: couldn't add the colours to \(config.path) (it doesn't end with `return config`), see the README")
+            logOnce("couldn't add the colours to \(config.path) (it doesn't end with `return config`), see the README")
         }
     }
 }

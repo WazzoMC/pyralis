@@ -101,9 +101,18 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       launch option opens it for testing.
       Tried a borderless always-on-top panel (so tiling WMs can't put it on another workspace) but Alex
       preferred a normal window, like other apps' welcome screens.
-- [ ] Works on any Mac setup: no errors or log spam without OmniWM, OmniShell, Ghostty, etc.
+- [x] Works on any Mac setup: no errors or log spam without OmniWM, OmniShell, Ghostty, etc.
+  Missing apps are skipped quietly (a normal start logs nothing). Apps are found anywhere (bundle id,
+  not only /Applications); tools in Homebrew, MacPorts, Nix, ~/.local/bin, ~/.cargo/bin, mise.
+  Ghostty without a config file gets one. Warnings that repeated on every theme change are logged
+  once. A typo in config.json or a shortcut that didn't work shows as a warning at the top of the
+  flame menu and in the picker (most people never read the log). An empty picker says if the
+  starter download failed.
 
 ## v0.5 — installing and updates
+- [ ] Universal build (Apple silicon + Intel): build.sh only builds for this Mac's chip.
+- [ ] Offer to move to /Applications when started from elsewhere (Downloads, the DMG): macOS runs
+  quarantined apps from a hidden copy there, which breaks Launch at Login.
 - [ ] One version number (in one place), shown in the menu's About.
 - [ ] GitHub Actions builds the app on every version tag (`v0.5.0`, …) and attaches it to a GitHub Release,
       so users never need Xcode or the developer tools.

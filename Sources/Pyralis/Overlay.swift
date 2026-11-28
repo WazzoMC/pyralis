@@ -47,6 +47,7 @@ final class OverlayController {
         WallpaperLibrary.onFinished = { [weak self] _ in
             guard let self else { return }
             model.downloading = false
+            model.downloadFailed = WallpaperLibrary.downloadFailed
             if panel != nil { model.rescan() }
         }
     }

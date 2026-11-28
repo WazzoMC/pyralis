@@ -10,24 +10,17 @@ extension Applier {
         let name: String
         let settings: String    // settings.json, relative to your home folder
         let extensions: String  // where its extensions are installed, relative to your home folder
-        let cli: [String]       // its command-line tool, used to install a missing theme
+        let app: String         // the app's name in /Applications
+        let tool: String        // its command-line tool (inside the app), used to install a missing theme
     }
 
     private static let editors = [
         Editor(name: "VS Code", settings: "Library/Application Support/Code/User/settings.json",
-               extensions: ".vscode/extensions",
-               cli: ["/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
-                     "~/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
-                     "/opt/homebrew/bin/code", "/usr/local/bin/code"]),
+               extensions: ".vscode/extensions", app: "Visual Studio Code", tool: "code"),
         Editor(name: "VSCodium", settings: "Library/Application Support/VSCodium/User/settings.json",
-               extensions: ".vscode-oss/extensions",
-               cli: ["/Applications/VSCodium.app/Contents/Resources/app/bin/codium",
-                     "~/Applications/VSCodium.app/Contents/Resources/app/bin/codium",
-                     "/opt/homebrew/bin/codium", "/usr/local/bin/codium"]),
+               extensions: ".vscode-oss/extensions", app: "VSCodium", tool: "codium"),
         Editor(name: "Cursor", settings: "Library/Application Support/Cursor/User/settings.json",
-               extensions: ".cursor/extensions",
-               cli: ["/Applications/Cursor.app/Contents/Resources/app/bin/cursor",
-                     "~/Applications/Cursor.app/Contents/Resources/app/bin/cursor"]),
+               extensions: ".cursor/extensions", app: "Cursor", tool: "cursor"),
     ]
 
     /// The theme most recently applied, so a slow extension install can't switch back to an older theme.
@@ -75,7 +68,11 @@ extension Applier {
 
     /// The first command-line tool of this editor that exists, or nil if the editor isn't installed.
     private static func cli(of editor: Editor) -> URL? {
-        editor.cli.map(Paths.expand).first { FileManager.default.isExecutableFile(atPath: $0.path) }
+        if let tool = appURL(editor.app)?.appendingPathComponent("Contents/Resources/app/bin/\(editor.tool)"),
+           FileManager.default.isExecutableFile(atPath: tool.path) {
+            return tool
+        }
+        return commandPath(editor.tool)
     }
 
     /// Installs extensions with the editor's own tool (one process for all of them, works even when the
@@ -210,8 +207,7 @@ extension Applier {
 
         """
         guard writeIfChanged(themeFile, to: config.appendingPathComponent("pyralis-theme.lua")),
-              let nvim = ["/opt/homebrew/bin/nvim", "/usr/local/bin/nvim"].first(where: FileManager.default.isExecutableFile)
-        else { return }
+              let nvim = commandPath("nvim") else { return }
         // Every running Neovim listens on a socket in $TMPDIR/nvim.<user>/. Ask each one to load the new theme.
         // (A Neovim that was opened before Pyralis first added its theme plugins needs a restart once.)
         let sockets = Paths.expand(NSTemporaryDirectory()).appendingPathComponent("nvim.\(NSUserName())", isDirectory: true)
@@ -220,7 +216,7 @@ extension Applier {
             let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
             for socket in files where socket.lastPathComponent.hasPrefix("nvim.") {
                 let reload = Process()
-                reload.executableURL = URL(fileURLWithPath: nvim)
+                reload.executableURL = nvim
                 reload.arguments = ["--server", socket.path, "--remote-expr",
                                     "luaeval('dofile(vim.fn.stdpath(\"config\") .. \"/pyralis-theme.lua\")')"]
                 reload.standardOutput = FileHandle.nullDevice
