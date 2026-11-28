@@ -34,7 +34,8 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
 - `TerminalColors.swift` — 16 ANSI colours + bg/fg/cursor/selection per theme (generated from Ghostty themes)
   for Kitty, WezTerm and Alacritty.
-- `AppThemes.swift` — Kitty / WezTerm / Alacritty colours, Starship palette, fzf colours file, bat config, btop theme, VS Code/VSCodium/Cursor theme
+- `AppThemes.swift` — Kitty / WezTerm / Alacritty colours, Starship palette, fzf colours file, bat config, btop theme,
+  eza theme.yml, lazygit gui.theme block, tmux colours, VS Code/VSCodium/Cursor theme
   (all theme extensions once per editor on start, on demand as backup), Neovim/LazyVim colorscheme,
   Obsidian (community themes per vault, same hybrid install).
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.

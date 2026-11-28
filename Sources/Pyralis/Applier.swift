@@ -145,6 +145,9 @@ enum Applier {
         if config.applyFzf { setFzf(theme) }
         if config.applyBat { setBat(theme) }
         if config.applyBtop { setBtop(theme) }
+        if config.applyEza { setEza(theme) }
+        if config.applyLazygit { setLazygit(theme) }
+        if config.applyTmux { setTmux(theme) }
         if config.applyVSCode { setVSCode(theme) }
         if config.applyNeovim { setNeovim(theme) }
         if config.applyObsidian { setObsidian(theme, config: config) }

@@ -129,6 +129,19 @@ Source of truth for what's done and what's next. Tick things off as they land.
       line is added once (Kitty `include` + SIGUSR1, Alacritty `[general] import` (live reload),
       WezTerm three lines before `return config` + `add_to_config_reload_watch_list`). Tested on fake
       configs only; Kitty to be tested for real once Alex installs it.
+- [x] eza (`~/.config/eza/theme.yml`, read on every run), lazygit (only the `gui:` → `theme:` block in
+      `~/Library/Application Support/lazygit/config.yml`, used on next start), tmux (`pyralis-theme.conf`
+      + `source-file` once, `tmux source-file` reloads a running server). eza + lazygit tested for real
+      (eza drew the theme colours; lazygit YAML valid, keys checked against `lazygit --config`); tmux only
+      against a fake tmux (not installed).
+- [x] Clash check: tmux is skipped when tmux.conf loads a theme plugin (`@plugin` with catppuccin/dracula/
+      nord/…/theme in it), so they don't fight over the status bar. README explains eza/lazygit/tmux mostly
+      follow the terminal anyway, that turning one off leaves the last colours, and a full Uninstall list.
+      Alex turned eza/lazygit/tmux off for himself (28 Nov 2026) and the files they had written were removed.
+- [ ] yazi: wait until it's installed so it can be tested. Its theme format changed a lot between versions,
+      so use ready-made flavors (`[flavor] dark/light` in theme.toml + `flavors/<name>.yazi/`). Official
+      ones exist only for Catppuccin (mocha/latte) and Dracula (yazi-rs/flavors); others are small community
+      repos (e.g. BennyOe/tokyo-night.yazi, bennyyip/gruvbox-dark.yazi, AdithyanA2005/nord.yazi).
 - [x] README: new intro (every app a theme changes) and a measured "Resource use" section
       (28 Nov 2026, MacBook Air M5: 0.0% CPU, 0 energy, no wakeups, ~54 MB while idle).
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)

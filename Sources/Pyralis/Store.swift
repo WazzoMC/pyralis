@@ -35,6 +35,9 @@ struct PyralisConfig: Codable {
     var applyFzf = true
     var applyBat = true
     var applyBtop = true
+    var applyEza = true
+    var applyLazygit = true
+    var applyTmux = true
     var applyVSCode = true
     var applyNeovim = true
     var applyObsidian = true
@@ -78,6 +81,9 @@ struct PyralisConfig: Codable {
         applyFzf = try c.decodeIfPresent(Bool.self, forKey: .applyFzf) ?? applyFzf
         applyBat = try c.decodeIfPresent(Bool.self, forKey: .applyBat) ?? applyBat
         applyBtop = try c.decodeIfPresent(Bool.self, forKey: .applyBtop) ?? applyBtop
+        applyEza = try c.decodeIfPresent(Bool.self, forKey: .applyEza) ?? applyEza
+        applyLazygit = try c.decodeIfPresent(Bool.self, forKey: .applyLazygit) ?? applyLazygit
+        applyTmux = try c.decodeIfPresent(Bool.self, forKey: .applyTmux) ?? applyTmux
         applyVSCode = try c.decodeIfPresent(Bool.self, forKey: .applyVSCode) ?? applyVSCode
         applyNeovim = try c.decodeIfPresent(Bool.self, forKey: .applyNeovim) ?? applyNeovim
         applyObsidian = try c.decodeIfPresent(Bool.self, forKey: .applyObsidian) ?? applyObsidian

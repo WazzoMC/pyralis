@@ -9,7 +9,7 @@ flick through your wallpapers in a 3D cover-flow picker, press Return, and the n
 in with a smooth transition.
 
 Pick a theme and **your whole Mac follows**: wallpaper, light/dark mode, macOS's accent, highlight and
-icon colours, the OmniShell bar and OmniWM borders, Ghostty, Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, Neovim,
+icon colours, the OmniShell bar and OmniWM borders, Ghostty, Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, eza, lazygit, tmux, Neovim,
 VS Code / VSCodium / Cursor and Obsidian. Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
 Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
 
@@ -114,6 +114,9 @@ Applying a theme changes:
 | fzf | Writes its colours to `~/.config/pyralis/fzf-colors` (see [the shell setup](#terminal-apps-shell-setup)) | `"applyFzf": false` |
 | bat | Sets `--theme=` in `~/.config/bat/config`. Themes bat doesn't ship use `ansi`, which takes Ghostty's colours | `"applyBat": false` |
 | btop | Writes `~/.config/btop/themes/pyralis.theme`, sets `color_theme = "pyralis"`, and a running btop reloads | `"applyBtop": false` |
+| eza | Writes `~/.config/eza/theme.yml` (yours, if you had one, is kept as `theme.yml.pyralis-backup`). eza reads it every time, so `ls` changes straight away | `"applyEza": false` |
+| lazygit | Replaces only the `theme:` block under `gui:` in lazygit's `config.yml` (adds it the first time). Used the next time lazygit starts | `"applyLazygit": false` |
+| tmux | Writes `~/.config/tmux/pyralis-theme.conf` and adds `source-file` for it to your `tmux.conf` once. A running tmux loads it straight away. Skipped if your tmux already uses a theme plugin (Catppuccin, Dracula, Nord, …), so the two don't fight | `"applyTmux": false` |
 | VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches | `"applyVSCode": false` |
 | Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
@@ -124,6 +127,12 @@ Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours 
 Kanagawa Lotus) so everything matches macOS's light mode.
 
 Any app that isn't installed is skipped.
+
+**Do I need eza, lazygit and tmux on?** Those tools use your terminal's 16 colours by default, so if
+your terminal follows the theme (Ghostty, Kitty, WezTerm, Alacritty), they already change with it.
+Pyralis's theme files only pick exact shades on top. They're most useful in a terminal that doesn't
+switch themes. Turning a setting off stops updates but leaves that app on the last theme's colours:
+delete the file listed under [Files Pyralis changes](#files-pyralis-changes) to go back to its defaults.
 
 ### Terminal apps: shell setup
 
@@ -256,6 +265,9 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyBat" : true,
   "applyBorders" : true,
   "applyBtop" : true,
+  "applyEza" : true,
+  "applyLazygit" : true,
+  "applyTmux" : true,
   "applyFzf" : true,
   "applyGhostty" : true,
   "applyKitty" : true,
@@ -293,6 +305,9 @@ default value. Your own values are never overwritten.
 | `applyFzf` | `true` | Whether applying a theme changes the fzf colours. |
 | `applyBat` | `true` | Whether applying a theme changes the bat theme. |
 | `applyBtop` | `true` | Whether applying a theme changes the btop theme. |
+| `applyEza` | `true` | Whether applying a theme changes eza's colours (`ls`). |
+| `applyLazygit` | `true` | Whether applying a theme changes lazygit's colours. |
+| `applyTmux` | `true` | Whether applying a theme changes tmux's colours. |
 | `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme (installing its extension if needed). |
 | `applyNeovim` | `true` | Whether applying a theme changes the Neovim (LazyVim) colour scheme. |
 | `applyObsidian` | `true` | Whether applying a theme changes the Obsidian theme in your vaults (installing the community themes if needed). |
@@ -401,6 +416,9 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyFzf" : false,
 "applyBat" : false,
 "applyBtop" : false,
+"applyEza" : false,
+"applyLazygit" : false,
+"applyTmux" : false,
 "applyVSCode" : false,
 "applyNeovim" : false,
 "applyObsidian" : false,
@@ -426,6 +444,9 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.config/bat/config` | Applying a theme | The `--theme=` line (the file is created if bat is installed and it's missing) |
 | `~/.config/btop/btop.conf` | Applying a theme | The `color_theme = ...` line |
 | `~/.config/btop/themes/pyralis.theme` | Applying a theme | Written by Pyralis (btop colours) |
+| `~/.config/eza/theme.yml` | Applying a theme (if eza is installed) | Written by Pyralis (an existing one is backed up once first) |
+| `~/Library/Application Support/lazygit/config.yml` | Applying a theme (if lazygit is installed) | Only the `gui:` → `theme:` block |
+| `~/.tmux.conf` (or `~/.config/tmux/tmux.conf`), `~/.config/tmux/pyralis-theme.conf` | Applying a theme (if tmux is installed) | One `source-file` line added once; the colours file is written by Pyralis |
 | `~/Library/Application Support/{Code,VSCodium,Cursor}/User/settings.json` | Applying a theme | The `"workbench.colorTheme"` line (added if it's missing) |
 | `~/.vscode/extensions`, `~/.vscode-oss/extensions`, `~/.cursor/extensions` | Once per editor on start, or applying a theme whose extension is missing | The theme extensions are installed by the editor's own `code` / `codium` / `cursor` tool |
 | `<vault>/.obsidian/appearance.json` | Applying a theme | `cssTheme` (and `theme`, light/dark, unless it's `system`) |
@@ -537,7 +558,18 @@ log stream --predicate 'process == "Pyralis"'
 2. Delete `/Applications/Pyralis.app`.
 3. Optional: delete `~/.config/pyralis` (settings) and `~/Library/Caches/Pyralis` (previews).
    Your wallpapers in `~/Pictures/pyralis-wallpapers` are yours to keep or delete.
-4. Optional: restore any `*.pyralis-backup` files if you want your old app configs back.
+4. Optional: put your apps back the way they were.
+   - Restore any `*.pyralis-backup` file by copying it over the file next to it.
+   - Delete the files Pyralis wrote: `pyralis-theme.*` in `~/.config/kitty`, `~/.config/wezterm`,
+     `~/.config/alacritty` and `~/.config/tmux`; `~/.config/btop/themes/pyralis.theme`;
+     `~/.config/eza/theme.yml`; `~/.config/nvim/lua/plugins/pyralis.lua` and `~/.config/nvim/pyralis-theme.lua`.
+   - Remove the lines Pyralis added (each is marked with a `Pyralis` comment): `include` in `kitty.conf`,
+     `source-file` in `tmux.conf`, three lines in `wezterm.lua`, the `import` entry in `alacritty.toml`,
+     and in `starship.toml` set `palette` back and delete `[palettes.pyralis]`.
+   - VS Code and Obsidian themes are normal extensions and themes: remove them in those apps if you like.
+   - macOS colours and light/dark mode: pick your own in System Settings › Appearance.
+   - If you followed the shell setup, `FZF_DEFAULT_OPTS_FILE` can stay or go; fzf just uses its defaults
+     once the file is gone.
 
 ---
 
