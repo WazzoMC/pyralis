@@ -10,7 +10,7 @@ in with a smooth transition.
 
 Pick a theme and **your whole Mac follows**: wallpaper, light/dark mode, macOS's accent, highlight and
 icon colours, the OmniShell bar and OmniWM borders, Ghostty, Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, eza, lazygit, tmux, Neovim,
-VS Code / VSCodium / Cursor and Obsidian. Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
+VS Code / VSCodium / Cursor and Obsidian (plus Zen's accent colour, off by default). Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
 Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
 
 **Light as a feather:** 0% CPU and no background activity while it waits for your shortcut, about
@@ -119,6 +119,7 @@ Applying a theme changes:
 | tmux | Writes `~/.config/tmux/pyralis-theme.conf` and adds `source-file` for it to your `tmux.conf` once. A running tmux loads it straight away. Skipped if your tmux already uses a theme plugin (Catppuccin, Dracula, Nord, …), so the two don't fight | `"applyTmux": false` |
 | VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches | `"applyVSCode": false` |
 | Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
+| Zen browser (**off by default**) | Sets Zen's **accent colour** (selected tab, highlights, buttons) with one line in each profile's `user.js`. Shows up the **next time Zen starts**. Your spaces and their gradients are never touched, so custom spaces and mods like Transparent Zen keep working. While this is on, Zen's own accent setting is reset to the theme's at every start | Off already; turn on with `"applyZen": true` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
 | Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
 | macOS colours | System Settings › Appearance: **Color** (the closest of Apple's 8), **Text highlight color** (the theme's colour mixed into its background) and **Icon, widget & folder color** (the theme's exact colour). Your icon style (Default, Dark, Clear, Tinted) is kept, set to Auto so it follows light/dark mode. Open apps recolour straight away | `"applyMacColors": false` |
@@ -274,6 +275,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyStarship" : true,
   "applyNeovim" : true,
   "applyObsidian" : true,
+  "applyZen" : false,
   "applyVSCode" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
@@ -311,6 +313,7 @@ default value. Your own values are never overwritten.
 | `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme (installing its extension if needed). |
 | `applyNeovim` | `true` | Whether applying a theme changes the Neovim (LazyVim) colour scheme. |
 | `applyObsidian` | `true` | Whether applying a theme changes the Obsidian theme in your vaults (installing the community themes if needed). |
+| `applyZen` | `false` | Whether applying a theme changes Zen browser's accent colour (seen the next time Zen starts). Off by default; set it to `true` to turn it on. |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
 | `applyMacColors` | `true` | Whether applying a theme changes macOS's accent colour, text highlight colour and icon, widget & folder colour. |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
@@ -422,6 +425,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyVSCode" : false,
 "applyNeovim" : false,
 "applyObsidian" : false,
+"applyZen" : false,
 ```
 
 ---
@@ -449,6 +453,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.tmux.conf` (or `~/.config/tmux/tmux.conf`), `~/.config/tmux/pyralis-theme.conf` | Applying a theme (if tmux is installed) | One `source-file` line added once; the colours file is written by Pyralis |
 | `~/Library/Application Support/{Code,VSCodium,Cursor}/User/settings.json` | Applying a theme | The `"workbench.colorTheme"` line (added if it's missing) |
 | `~/.vscode/extensions`, `~/.vscode-oss/extensions`, `~/.cursor/extensions` | Once per editor on start, or applying a theme whose extension is missing | The theme extensions are installed by the editor's own `code` / `codium` / `cursor` tool |
+| `~/Library/Application Support/zen/Profiles/<profile>/user.js` | Applying a theme (only with `"applyZen": true` and Zen installed) | One `zen.theme.accent-color` line (added once, then updated) |
 | `<vault>/.obsidian/appearance.json` | Applying a theme | `cssTheme` (and `theme`, light/dark, unless it's `system`) |
 | `<vault>/.obsidian/themes/<theme>/` | Once per vault on start, or applying a theme that's missing | The community theme is added (`manifest.json`, `theme.css`); existing themes are never replaced |
 | `~/.config/nvim/lua/plugins/pyralis.lua` | Applying a theme | Written by Pyralis (theme plugins for LazyVim) |
@@ -507,6 +512,17 @@ help, there's probably a typo in `config.json` (a missing comma or quote). Check
 **Ghostty didn't change theme.**
 Pyralis only uses Ghostty themes that are installed. The log will say "no matching Ghostty
 theme". Run `ghostty +list-themes` to see which ones you have.
+
+**Zen's accent colour didn't change.**
+It's off by default: set `"applyZen": true` in `config.json` first. Then quit Zen completely (⌘Q) and
+open it again: Zen only reads the new colour when it starts.
+
+**What about browsers?** There isn't much browser theming yet: only that small, optional Zen accent
+colour. Browser theming may grow in the future, but it isn't high on the to-do list right now.
+Firefox and Zen can only be changed in a way that needs a restart, Firefox's profile is locked by
+macOS (Pyralis would need extra permission), Chrome's only outside theme setting makes it say
+"Managed by your organization", and Safari has no themes. All of them follow light/dark mode, which
+Pyralis switches, and so do websites.
 
 **WezTerm didn't change.**
 Pyralis adds its three lines just before the last `return config` in your `wezterm.lua`. If your
@@ -567,6 +583,8 @@ log stream --predicate 'process == "Pyralis"'
      `source-file` in `tmux.conf`, three lines in `wezterm.lua`, the `import` entry in `alacritty.toml`,
      and in `starship.toml` set `palette` back and delete `[palettes.pyralis]`.
    - VS Code and Obsidian themes are normal extensions and themes: remove them in those apps if you like.
+   - Zen: delete the `zen.theme.accent-color` line (and its `Pyralis` comment) from `user.js` in your Zen
+     profile, then pick an accent colour in Zen's settings.
    - macOS colours and light/dark mode: pick your own in System Settings › Appearance. Your original
      colours are saved in `~/.config/pyralis/macos-colors.pyralis-backup.json` (saved once, before
      Pyralis first changed them; `null` means macOS's default). A custom text highlight colour is the

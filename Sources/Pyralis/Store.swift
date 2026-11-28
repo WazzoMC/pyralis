@@ -41,6 +41,9 @@ struct PyralisConfig: Codable {
     var applyVSCode = true
     var applyNeovim = true
     var applyObsidian = true
+    /// Zen browser's accent colour (shows up the next time Zen starts; spaces are never touched).
+    /// Off by default: browser theming is small for now, so it's opt-in.
+    var applyZen = false
     /// macOS accent colour, text highlight colour and icon, widget & folder colour (System Settings › Appearance).
     var applyMacColors = true
     /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
@@ -87,6 +90,7 @@ struct PyralisConfig: Codable {
         applyVSCode = try c.decodeIfPresent(Bool.self, forKey: .applyVSCode) ?? applyVSCode
         applyNeovim = try c.decodeIfPresent(Bool.self, forKey: .applyNeovim) ?? applyNeovim
         applyObsidian = try c.decodeIfPresent(Bool.self, forKey: .applyObsidian) ?? applyObsidian
+        applyZen = try c.decodeIfPresent(Bool.self, forKey: .applyZen) ?? applyZen
         applyMacColors = try c.decodeIfPresent(Bool.self, forKey: .applyMacColors) ?? applyMacColors
         applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces

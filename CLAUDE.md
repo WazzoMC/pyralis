@@ -41,6 +41,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Editors.swift` — VS Code/VSCodium/Cursor theme (all theme extensions once per editor on start, on demand
   as backup), Neovim/LazyVim colorscheme, `prepareEditorThemes` (first-start installs).
 - `Obsidian.swift` — community themes per vault (same hybrid install), `appearance.json`.
+- `Browsers.swift` — Zen accent colour via `user.js` (off by default; next start; spaces never touched). No Firefox/Chrome on purpose.
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
 
 ## The rest of Alex's setup (things Pyralis touches)

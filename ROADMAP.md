@@ -144,6 +144,16 @@ Source of truth for what's done and what's next. Tick things off as they land.
       matching what the apps switch to.
 - [x] AppThemes.swift split by kind of app: AppThemes (overview + shared helpers), Terminals, TerminalTools,
       Editors, Obsidian. No behaviour change (same 41 functions/properties).
+- [x] Browsers, decided 28 Nov 2026: Zen gets only its accent colour (`zen.theme.accent-color` in each
+      profile's user.js, read at start; Browsers.swift). Zen spaces are never touched: they live in
+      `zen-sessions.jsonlz4`, which Zen rewrites while running, so outside edits get lost, and users may have
+      custom gradients/mods (Alex uses Transparent Zen). Skipped: Firefox (restart-only userChrome.css, macOS
+      blocks its profile folder → extra permission popup, Alex doesn't use it daily), Chrome (only the
+      BrowserThemeColor policy, which shows "Managed by your organization"), Safari (no themes). A live
+      option would be a small browser extension + native messaging; not worth it for now.
+      Same day: `applyZen` is **off by default** (opt-in), for new installs and Alex's own config. Browser
+      theming isn't a priority; the README says so ("What about browsers?").
+- [ ] Later, low priority: more browser theming (maybe the live extension idea above). Not planned yet.
 - [ ] yazi: wait until it's installed so it can be tested. Its theme format changed a lot between versions,
       so use ready-made flavors (`[flavor] dark/light` in theme.toml + `flavors/<name>.yazi/`). Official
       ones exist only for Catppuccin (mocha/latte) and Dracula (yazi-rs/flavors); others are small community

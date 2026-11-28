@@ -151,6 +151,7 @@ enum Applier {
         if config.applyVSCode { setVSCode(theme) }
         if config.applyNeovim { setNeovim(theme) }
         if config.applyObsidian { setObsidian(theme, config: config) }
+        if config.applyZen { setZen(theme) }
         if config.applyAppearance { Appearance.set(dark: !theme.light) }
         if config.applyMacColors { Appearance.setColors(theme) }
     }
