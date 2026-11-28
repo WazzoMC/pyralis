@@ -4,9 +4,17 @@
 
 # Pyralis
 
-A small macOS app that switches **themes** and **wallpapers** for a riced Mac
-(OmniWM + an OmniShell bar + Ghostty). Press a shortcut, flick through your wallpapers in a 3D
-cover-flow picker, press Return, and the new wallpaper sweeps in with a smooth transition.
+A small macOS app that switches **themes** and **wallpapers** for a riced Mac. Press a shortcut,
+flick through your wallpapers in a 3D cover-flow picker, press Return, and the new wallpaper sweeps
+in with a smooth transition.
+
+Pick a theme and **your whole Mac follows**: wallpaper, light/dark mode, macOS's accent, highlight and
+icon colours, the OmniShell bar and OmniWM borders, Ghostty, Starship, fzf, bat, btop, Neovim,
+VS Code / VSCodium / Cursor and Obsidian. Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
+Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
+
+**Light as a feather:** 0% CPU and no background activity while it waits for your shortcut, about
+54 MB of memory. [How that works](#resource-use).
 
 It's the companion app for [WazzoMC/macos-dotfiles](https://github.com/WazzoMC/macos-dotfiles),
 but it works on its own too.
@@ -16,7 +24,7 @@ but it works on its own too.
 **Contents:** [Install](#install) · [Using Pyralis](#using-pyralis) · [Themes](#themes) ·
 [Wallpapers](#wallpapers) · [Transitions](#transitions) · [Settings](#settings-configjson) ·
 [Recipes](#recipes) · [Files Pyralis changes](#files-pyralis-changes) ·
-[Troubleshooting](#troubleshooting) · [Uninstall](#uninstall)
+[Resource use](#resource-use) · [Troubleshooting](#troubleshooting) · [Uninstall](#uninstall)
 
 ---
 
@@ -422,8 +430,32 @@ to it** as `<file>.pyralis-backup`. To undo everything, copy the backup over the
 
 ### Resource use
 
-Pyralis uses no CPU while you're not using it: no timers, nothing running in the background. The
-picker window only exists while it's open, and each transition cleans up after itself.
+Pyralis is built to disappear when you're not using it. There are no timers, no file watching and
+nothing running in the background: it sleeps until you press its shortcut. The picker window only
+exists while it's open, and each transition cleans up after itself.
+
+Measured on a MacBook Air (M5) with Activity Monitor's tools (`top`), while Pyralis waits:
+
+| | Idle |
+| --- | --- |
+| CPU | **0.0%** |
+| Energy impact | **0** |
+| Wakeups | **none** (it isn't doing anything until you press the shortcut) |
+| Memory | **about 54 MB**, mostly Apple's own app frameworks that every Mac app loads |
+
+When it does do something:
+
+| When | What happens | How long |
+| --- | --- | --- |
+| Pyralis starts | A few "is this app installed?" checks | Milliseconds |
+| You pick a theme | About 15 small files edited, Ghostty / btop / Neovim told to reload, macOS redraws its colours | Under a second, then idle again |
+| Once per app, ever | Theme downloads for VS Code / VSCodium / Cursor and Obsidian, in the background | About 10 seconds, never again |
+
+Check it yourself while Pyralis is idle (press `q` to quit):
+
+```bash
+top -pid $(pgrep -x Pyralis) -stats pid,cpu,mem,idlew,power
+```
 
 ---
 
