@@ -104,8 +104,10 @@ Applying a theme changes:
 | bat | Sets `--theme=` in `~/.config/bat/config`. Themes bat doesn't ship use `ansi`, which takes Ghostty's colours | `"applyBat": false` |
 | btop | Writes `~/.config/btop/themes/pyralis.theme`, sets `color_theme = "pyralis"`, and a running btop reloads | `"applyBtop": false` |
 | VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches | `"applyVSCode": false` |
+| Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
 | Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
+| macOS colours | System Settings › Appearance: **Color** (the closest of Apple's 8), **Text highlight color** (the theme's colour mixed into its background) and **Icon, widget & folder color** (the theme's exact colour). Your icon style (Default, Dark, Clear, Tinted) is kept, set to Auto so it follows light/dark mode. Open apps recolour straight away | `"applyMacColors": false` |
 
 Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours (Rose Pine Dawn and
 Kanagawa Lotus) so everything matches macOS's light mode.
@@ -135,6 +137,12 @@ so the editor doesn't need to be open. It's remembered per editor in `state.json
 - An editor you install **later** gets its themes the next time Pyralis starts (log in, or restart
   Pyralis). Until then, picking a theme installs just that one on the spot.
 - If you were **offline**, it tries again at the next start, and picking a theme installs it on the spot.
+
+**Obsidian** works the same way: on first start, every vault gets the 9 matching community themes
+(Catppuccin, Tokyo Night, Obsidian gruvbox, Everforest Enchanted, Obsidian Nord, Rose Pine, Kanagawa,
+Dracula Official, Minimal), downloaded from their GitHub pages like Obsidian's own theme browser does.
+Themes you already have are never replaced, and your notes are never touched. A vault you add later
+gets them the next time Pyralis starts (or the one theme you pick, on the spot).
 
 **Neovim:** on first start (or once you set up LazyVim), Pyralis adds its plugin file so lazy.nvim
 downloads the theme plugins (a few small ones) the next time Neovim starts. Your colour scheme stays
@@ -232,6 +240,7 @@ This is what the file looks like with every setting at its default (plus two exa
 ```json
 {
   "applyAppearance" : true,
+  "applyMacColors" : true,
   "applyBar" : true,
   "applyBat" : true,
   "applyBorders" : true,
@@ -240,6 +249,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyGhostty" : true,
   "applyStarship" : true,
   "applyNeovim" : true,
+  "applyObsidian" : true,
   "applyVSCode" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
@@ -270,7 +280,9 @@ default value. Your own values are never overwritten.
 | `applyBtop` | `true` | Whether applying a theme changes the btop theme. |
 | `applyVSCode` | `true` | Whether applying a theme changes the VS Code / VSCodium / Cursor colour theme (installing its extension if needed). |
 | `applyNeovim` | `true` | Whether applying a theme changes the Neovim (LazyVim) colour scheme. |
+| `applyObsidian` | `true` | Whether applying a theme changes the Obsidian theme in your vaults (installing the community themes if needed). |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
+| `applyMacColors` | `true` | Whether applying a theme changes macOS's accent colour, text highlight colour and icon, widget & folder colour. |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
@@ -363,6 +375,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 
 ```json
 "applyAppearance" : false,
+"applyMacColors" : false,
 "applyBar" : false,
 "applyBorders" : false,
 "applyGhostty" : false,
@@ -372,6 +385,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyBtop" : false,
 "applyVSCode" : false,
 "applyNeovim" : false,
+"applyObsidian" : false,
 ```
 
 ---
@@ -393,8 +407,11 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 | `~/.config/btop/themes/pyralis.theme` | Applying a theme | Written by Pyralis (btop colours) |
 | `~/Library/Application Support/{Code,VSCodium,Cursor}/User/settings.json` | Applying a theme | The `"workbench.colorTheme"` line (added if it's missing) |
 | `~/.vscode/extensions`, `~/.vscode-oss/extensions`, `~/.cursor/extensions` | Once per editor on start, or applying a theme whose extension is missing | The theme extensions are installed by the editor's own `code` / `codium` / `cursor` tool |
+| `<vault>/.obsidian/appearance.json` | Applying a theme | `cssTheme` (and `theme`, light/dark, unless it's `system`) |
+| `<vault>/.obsidian/themes/<theme>/` | Once per vault on start, or applying a theme that's missing | The community theme is added (`manifest.json`, `theme.css`); existing themes are never replaced |
 | `~/.config/nvim/lua/plugins/pyralis.lua` | Applying a theme | Written by Pyralis (theme plugins for LazyVim) |
 | `~/.config/nvim/pyralis-theme.lua` | Applying a theme | Written by Pyralis (the current Neovim colour scheme) |
+| macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor` |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |

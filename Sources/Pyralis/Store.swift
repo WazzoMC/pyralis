@@ -34,6 +34,9 @@ struct PyralisConfig: Codable {
     var applyBtop = true
     var applyVSCode = true
     var applyNeovim = true
+    var applyObsidian = true
+    /// macOS accent colour, text highlight colour and icon, widget & folder colour (System Settings › Appearance).
+    var applyMacColors = true
     /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
     var applyAppearance = true
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
@@ -71,6 +74,8 @@ struct PyralisConfig: Codable {
         applyBtop = try c.decodeIfPresent(Bool.self, forKey: .applyBtop) ?? applyBtop
         applyVSCode = try c.decodeIfPresent(Bool.self, forKey: .applyVSCode) ?? applyVSCode
         applyNeovim = try c.decodeIfPresent(Bool.self, forKey: .applyNeovim) ?? applyNeovim
+        applyObsidian = try c.decodeIfPresent(Bool.self, forKey: .applyObsidian) ?? applyObsidian
+        applyMacColors = try c.decodeIfPresent(Bool.self, forKey: .applyMacColors) ?? applyMacColors
         applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur

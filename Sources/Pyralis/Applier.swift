@@ -144,7 +144,9 @@ enum Applier {
         if config.applyBtop { setBtop(theme) }
         if config.applyVSCode { setVSCode(theme) }
         if config.applyNeovim { setNeovim(theme) }
+        if config.applyObsidian { setObsidian(theme, config: config) }
         if config.applyAppearance { Appearance.set(dark: !theme.light) }
+        if config.applyMacColors { Appearance.setColors(theme) }
     }
 
     // MARK: Bar (OmniShell)
@@ -328,5 +330,76 @@ enum Appearance {
         guard let functions, functions.get() != dark else { return }
         functions.set(dark)
         NSLog("Pyralis: switched to \(dark ? "dark" : "light") mode")
+    }
+
+    // MARK: Colours (System Settings › Appearance)
+
+    /// Accent colour ("Color"), text highlight colour, and the icon, widget & folder colour.
+    /// Accent and highlight are ordinary settings; after changing them Pyralis sends the same
+    /// "colours changed" notice System Settings sends, so open apps recolour straight away.
+    static func setColors(_ theme: ThemeDef) {
+        let global = kCFPreferencesAnyApplication // the same place as `defaults write -g`
+        func write(_ key: String, _ value: CFPropertyList) {
+            CFPreferencesSetValue(key as CFString, value, global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        }
+        write("AppleAccentColor", theme.mac.accent.rawValue as CFNumber)
+        write("AppleAquaColorVariant", (theme.mac.accent == .graphite ? 6 : 1) as CFNumber) // grey or coloured controls
+        // Highlight: the tint mixed into the background, so selected text stays readable in light and dark themes.
+        let tint = rgbComponents(theme.mac.tint), base = rgbComponents(theme.palette.base)
+        func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * 0.35 }
+        let highlight = String(format: "%.6f %.6f %.6f Other",
+                               mix(base.red, tint.red), mix(base.green, tint.green), mix(base.blue, tint.blue))
+        write("AppleHighlightColor", highlight as CFString)
+        CFPreferencesSynchronize(global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        for name in ["AppleColorPreferencesChangedNotification", "AppleAquaColorVariantChanged"] {
+            DistributedNotificationCenter.default().postNotificationName(
+                NSNotification.Name(name), object: nil, userInfo: nil, deliverImmediately: true)
+        }
+        setIconTint(theme.mac.tint)
+    }
+
+    /// "Icon & widget style" and "Icon, widget & folder color" live in macOS's window server
+    /// (SkyLight), in its hidden SLSIconAppearanceConfiguration class, the one System Settings uses.
+    /// Looked up at runtime: if a macOS update removes it, this is simply skipped.
+    /// Your style (Default, Dark, Clear or Tinted) is kept; its light/dark is set to Auto so it follows
+    /// the mode Pyralis switches, and the colour becomes the theme's own (macOS's "Other" colour).
+    private static func setIconTint(_ hex: String) {
+        dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
+        let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
+        let selectors = ["iconAppearanceTheme", "iconTintColorName", "otherIconTintColor", "setIconAppearanceTheme:",
+                         "setIconTintColorName:", "setOtherIconTintColor:", "save"].map(NSSelectorFromString)
+        guard let type = NSClassFromString("SLSIconAppearanceConfiguration") as AnyObject?,
+              type.responds(to: fetch),
+              let config = type.perform(fetch)?.takeUnretainedValue() as? NSObject,
+              selectors.allSatisfy({ config.responds(to: $0) }) else {
+            NSLog("Pyralis: changing the icon colour isn't available on this macOS")
+            return
+        }
+        typealias GetNumber = @convention(c) (AnyObject, Selector) -> UInt32
+        typealias SetNumber = @convention(c) (AnyObject, Selector, UInt32) -> Void
+        typealias GetColor = @convention(c) (AnyObject, Selector) -> Unmanaged<CGColor>?
+        typealias SetColor = @convention(c) (AnyObject, Selector, CGColor) -> Void
+        func get(_ name: String) -> UInt32 {
+            let s = NSSelectorFromString(name)
+            return unsafeBitCast(config.method(for: s), to: GetNumber.self)(config, s)
+        }
+        func set(_ name: String, _ value: UInt32) {
+            let s = NSSelectorFromString(name)
+            unsafeBitCast(config.method(for: s), to: SetNumber.self)(config, s, value)
+        }
+        // Styles come in threes: 0–2 Default, 3–5 Clear, 6–8 Tinted, each Auto/Light/Dark. Tint 10 = "Other".
+        let current = get("iconAppearanceTheme")
+        let style = current <= 8 ? current / 3 * 3 : 6 // Auto version of your style (Tinted if unknown)
+        let otherColorName: UInt32 = 10
+        let c = rgbComponents(hex)
+        let color = CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
+        let getColor = NSSelectorFromString("otherIconTintColor")
+        let currentColor = unsafeBitCast(config.method(for: getColor), to: GetColor.self)(config, getColor)?.takeUnretainedValue()
+        if current == style, get("iconTintColorName") == otherColorName, currentColor == color { return }
+        set("setIconAppearanceTheme:", style)
+        set("setIconTintColorName:", otherColorName)
+        let setColor = NSSelectorFromString("setOtherIconTintColor:")
+        unsafeBitCast(config.method(for: setColor), to: SetColor.self)(config, setColor, color)
+        config.perform(NSSelectorFromString("save"))
     }
 }

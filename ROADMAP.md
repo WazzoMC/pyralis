@@ -113,7 +113,17 @@ Source of truth for what's done and what's next. Tick things off as they land.
       their socket (`nvim --server … --remote-expr`). First start only adds the plugin file (downloads
       early); the colour scheme is only taken over once `pyralis-theme.lua` exists, i.e. after you pick a
       theme, so a new user's own Neovim theme isn't replaced behind their back.
-- [ ] macOS accent colour per theme
+- [x] Obsidian: per vault (vault list from Obsidian's `obsidian.json`), community themes downloaded once
+      on start (`raw.githubusercontent.com/<repo>/HEAD/{manifest.json,theme.css}`, never replacing a theme
+      folder), `cssTheme` set in `appearance.json`; Obsidian reloads that file live. Everforest uses
+      "Everforest Enchanted" (the plain "Everforest" repo has no theme.css), Monolith uses "Minimal".
+- [x] macOS colours per theme (`MacColors` in Themes.swift, `Appearance.setColors` in Applier.swift):
+      accent = `AppleAccentColor` (-1 graphite, 0 red … 6 pink, Apple's 8 only), highlight =
+      `AppleHighlightColor` "r g b Other" (tint mixed 35% into the theme background), then the
+      `AppleColorPreferencesChangedNotification` + `AppleAquaColorVariantChanged` distributed notifications
+      so open apps update. Icons: SkyLight's `SLSIconAppearanceConfiguration` (fetchCurrent…, set…, save):
+      style 0–2 Default / 3–5 Clear / 6–8 Tinted (Auto/Light/Dark each), tint name 10 = "Other" + exact CGColor.
+      Pyralis keeps the user's style and sets it to Auto.
 - [ ] Live theme preview while browsing the theme picker (idk if I wanna do this tbh?)
 - [ ] A way to make custom themes by getting the color palette from other places like the same way you do with a waybar in hyprland!
 - [ ] Companion modules: power menu (Hyprland-style full-screen lock/sleep/restart/shut down),

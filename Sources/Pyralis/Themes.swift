@@ -18,6 +18,8 @@ struct ThemeDef: Identifiable, Hashable {
     let vscode: [String]    // VS Code theme names to try, first one that's installed wins
     let vscodeExtension: String? // the extension with those themes, installed the first time it's needed
     let nvim: String        // Neovim colour scheme
+    let obsidian: ObsidianTheme // Obsidian community theme (it follows light/dark mode by itself)
+    let mac: MacColors      // macOS accent colour, icon & folder tint, text highlight
     let palette: Palette    // colours for Starship, fzf and btop
     var light = false       // light theme: macOS light mode, and the light flavour in Ghostty and the other apps
 
@@ -31,6 +33,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#F38BA8", "#FAB387", "#F9E2AF", "#A6E3A1", "#89B4FA", "#CBA6F7"],
                  bat: "Catppuccin Mocha", vscode: ["Catppuccin Mocha"],
                  vscodeExtension: "catppuccin.catppuccin-vsc", nvim: "catppuccin-mocha",
+                 obsidian: ObsidianTheme(name: "Catppuccin", repo: "catppuccin/obsidian"),
+                 mac: MacColors(accent: .purple, tint: "#CBA6F7"),
                  palette: Palette(base: "#1E1E2E", crust: "#11111B", surface: "#313244", overlay: "#6C7086", text: "#CDD6F4",
                                   red: "#F38BA8", peach: "#FAB387", yellow: "#F9E2AF", green: "#A6E3A1", sapphire: "#74C7EC",
                                   blue: "#89B4FA", lavender: "#B4BEFE", mauve: "#CBA6F7")),
@@ -39,6 +43,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#F7768E", "#FF9E64", "#E0AF68", "#9ECE6A", "#7AA2F7", "#BB9AF7"],
                  bat: "ansi", vscode: ["Tokyo Night"],
                  vscodeExtension: "enkia.tokyo-night", nvim: "tokyonight-night",
+                 obsidian: ObsidianTheme(name: "Tokyo Night", repo: "tcmmichaelb139/obsidian-tokyonight"),
+                 mac: MacColors(accent: .blue, tint: "#7AA2F7"),
                  palette: Palette(base: "#1A1B26", crust: "#16161E", surface: "#292E42", overlay: "#565F89", text: "#C0CAF5",
                                   red: "#F7768E", peach: "#FF9E64", yellow: "#E0AF68", green: "#9ECE6A", sapphire: "#7DCFFF",
                                   blue: "#7AA2F7", lavender: "#BB9AF7", mauve: "#9D7CD8")),
@@ -47,6 +53,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#FB4934", "#FE8019", "#FABD2F", "#B8BB26", "#83A598", "#D3869B"],
                  bat: "gruvbox-dark", vscode: ["Gruvbox Dark Medium", "Gruvbox Dark Hard", "Gruvbox Material Dark"],
                  vscodeExtension: "jdinhlife.gruvbox", nvim: "gruvbox",
+                 obsidian: ObsidianTheme(name: "Obsidian gruvbox", repo: "insanum/obsidian_gruvbox"),
+                 mac: MacColors(accent: .orange, tint: "#FE8019"),
                  palette: Palette(base: "#282828", crust: "#1D2021", surface: "#3C3836", overlay: "#665C54", text: "#EBDBB2",
                                   red: "#FB4934", peach: "#FE8019", yellow: "#FABD2F", green: "#B8BB26", sapphire: "#8EC07C",
                                   blue: "#83A598", lavender: "#D3869B", mauve: "#D3869B")),
@@ -55,6 +63,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#E67E80", "#E69875", "#DBBC7F", "#A7C080", "#7FBBB3", "#D699B6"],
                  bat: "ansi", vscode: ["Everforest Dark"],
                  vscodeExtension: "sainnhe.everforest", nvim: "everforest",
+                 obsidian: ObsidianTheme(name: "Everforest Enchanted", repo: "fireisgood/obsidian-everforest-enchanted"),
+                 mac: MacColors(accent: .green, tint: "#A7C080"),
                  palette: Palette(base: "#272E33", crust: "#1E2326", surface: "#374145", overlay: "#7A8478", text: "#D3C6AA",
                                   red: "#E67E80", peach: "#E69875", yellow: "#DBBC7F", green: "#A7C080", sapphire: "#83C092",
                                   blue: "#7FBBB3", lavender: "#D699B6", mauve: "#D699B6")),
@@ -63,6 +73,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#BF616A", "#D08770", "#EBCB8B", "#A3BE8C", "#88C0D0", "#B48EAD"],
                  bat: "Nord", vscode: ["Nord"],
                  vscodeExtension: "arcticicestudio.nord-visual-studio-code", nvim: "nord",
+                 obsidian: ObsidianTheme(name: "Obsidian Nord", repo: "insanum/obsidian_nord"),
+                 mac: MacColors(accent: .blue, tint: "#88C0D0"),
                  palette: Palette(base: "#2E3440", crust: "#242933", surface: "#3B4252", overlay: "#4C566A", text: "#ECEFF4",
                                   red: "#BF616A", peach: "#D08770", yellow: "#EBCB8B", green: "#A3BE8C", sapphire: "#88C0D0",
                                   blue: "#81A1C1", lavender: "#B48EAD", mauve: "#B48EAD")),
@@ -72,6 +84,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#EB6F92", "#F6C177", "#EBBCBA", "#31748F", "#9CCFD8", "#C4A7E7"],
                  bat: "ansi", vscode: ["Rosé Pine Dawn", "Rose Pine Dawn"],
                  vscodeExtension: "mvllow.rose-pine", nvim: "rose-pine-dawn",
+                 obsidian: ObsidianTheme(name: "Rose Pine", repo: "rose-pine/obsidian"),
+                 mac: MacColors(accent: .pink, tint: "#D7827E"),
                  palette: Palette(base: "#FAF4ED", crust: "#FFFAF3", surface: "#F2E9E1", overlay: "#9893A5", text: "#575279",
                                   red: "#B4637A", peach: "#D7827E", yellow: "#EA9D34", green: "#286983", sapphire: "#56949F",
                                   blue: "#56949F", lavender: "#907AA9", mauve: "#907AA9"),
@@ -82,6 +96,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#C34043", "#FFA066", "#E6C384", "#98BB6C", "#7E9CD8", "#957FB8"],
                  bat: "ansi", vscode: ["Kanagawa Lotus"],
                  vscodeExtension: "metaphore.kanagawa-vscode-color-theme", nvim: "kanagawa-lotus",
+                 obsidian: ObsidianTheme(name: "Kanagawa", repo: "sspaeti/obsidian_kanagawa"),
+                 mac: MacColors(accent: .blue, tint: "#4D699B"),
                  palette: Palette(base: "#F2ECBC", crust: "#F2ECBC", surface: "#E5DDB0", overlay: "#8A8980", text: "#545464",
                                   red: "#C84053", peach: "#CC6D00", yellow: "#77713F", green: "#6F894E", sapphire: "#597B75",
                                   blue: "#4D699B", lavender: "#766B90", mauve: "#624C83"),
@@ -91,6 +107,8 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#FF5555", "#FFB86C", "#F1FA8C", "#50FA7B", "#8BE9FD", "#BD93F9"],
                  bat: "Dracula", vscode: ["Dracula Theme", "Dracula"],
                  vscodeExtension: "dracula-theme.theme-dracula", nvim: "dracula",
+                 obsidian: ObsidianTheme(name: "Dracula Official", repo: "dracula/obsidian"),
+                 mac: MacColors(accent: .purple, tint: "#BD93F9"),
                  palette: Palette(base: "#282A36", crust: "#21222C", surface: "#44475A", overlay: "#6272A4", text: "#F8F8F2",
                                   red: "#FF5555", peach: "#FFB86C", yellow: "#F1FA8C", green: "#50FA7B", sapphire: "#8BE9FD",
                                   blue: "#BD93F9", lavender: "#BD93F9", mauve: "#FF79C6")),
@@ -99,10 +117,31 @@ struct ThemeDef: Identifiable, Hashable {
                  swatches: ["#FFFFFF", "#D4D4D4", "#A3A3A3", "#737373", "#525252", "#2E2E2E"],
                  bat: "ansi", vscode: [],
                  vscodeExtension: nil, nvim: "quiet", // Neovim's own black-and-white scheme
+                 obsidian: ObsidianTheme(name: "Minimal", repo: "kepano/obsidian-minimal"),
+                 mac: MacColors(accent: .graphite, tint: "#8A8A8A"),
                  palette: Palette(base: "#101010", crust: "#0A0A0A", surface: "#262626", overlay: "#525252", text: "#E5E5E5",
                                   red: "#E5E5E5", peach: "#D4D4D4", yellow: "#BDBDBD", green: "#A3A3A3", sapphire: "#8A8A8A",
                                   blue: "#8A8A8A", lavender: "#C4C4C4", mauve: "#E5E5E5")),
     ]
+}
+
+/// macOS colours for a theme (System Settings › Appearance).
+struct MacColors: Hashable {
+    /// "Color": macOS only offers these, so it's the closest one. The numbers are what macOS saves.
+    enum Accent: Int {
+        case graphite = -1, red, orange, yellow, green, blue, purple, pink
+    }
+    let accent: Accent
+    /// "Icon, widget & folder color": any colour works here, so it's the theme's own.
+    /// The text highlight colour is mixed from it and the theme's background.
+    let tint: String
+}
+
+/// An Obsidian community theme: its name (also its folder name in <vault>/.obsidian/themes/) and the
+/// GitHub repo its manifest.json and theme.css come from.
+struct ObsidianTheme: Hashable {
+    let name: String
+    let repo: String
 }
 
 /// The colours Pyralis hands to terminal apps (Starship, fzf, btop). They're named after
