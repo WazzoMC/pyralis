@@ -1,6 +1,7 @@
 # Builds Pyralis on one of GitHub's Macs, so nobody needs Xcode to install it.
 #   • Push a version tag (git tag v0.5.0 && git push origin v0.5.0) → builds the app and publishes
-#     a GitHub Release with Pyralis-0.5.0.dmg and Pyralis-0.5.0.zip attached. The tag must match VERSION.
+#     a GitHub Release with Pyralis-0.5.0.dmg and Pyralis-0.5.0.zip attached, then updates the Homebrew
+#     cask in WazzoMC/homebrew-tap. The tag must match VERSION.
 #   • "Run workflow" on the Actions tab (or `gh workflow run release.yml`) → only builds, to test;
 #     the DMG and zip are attached to that run (Artifacts), nothing is published.
 name: Release
@@ -62,3 +63,36 @@ jobs:
             --title "Pyralis $VERSION" \
             --notes-file .github/release-notes.md \
             --generate-notes
+
+      # On a test run this does everything except the push: it checks the token works and shows the cask.
+      - name: Update the Homebrew cask (WazzoMC/homebrew-tap)
+        env:
+          # A token that may push to WazzoMC/homebrew-tap, saved as the TAP_TOKEN secret of this repo.
+          TAP_TOKEN: ${{ secrets.TAP_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::No TAP_TOKEN secret, so the Homebrew cask wasn't updated (see ROADMAP.md)."
+            exit 0
+          fi
+          SHA="$(shasum -a 256 "Pyralis-$VERSION.dmg" | cut -d' ' -f1)"
+          git clone --depth 1 "https://x-access-token:$TAP_TOKEN@github.com/WazzoMC/homebrew-tap.git" tap
+          mkdir -p tap/Casks
+          # The master copy lives in this repo; the tap gets it with this release's version and checksum.
+          sed -e "s/^  version \".*\"/  version \"$VERSION\"/" -e "s/^  sha256 \".*\"/  sha256 \"$SHA\"/" \
+            packaging/homebrew/pyralis.rb > tap/Casks/pyralis.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks/pyralis.rb
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "Test run: the token works. This is the cask a release would publish (not pushed):"
+            cat Casks/pyralis.rb
+            exit 0
+          fi
+          if git diff --cached --quiet; then
+            echo "The cask was already up to date."
+          else
+            git commit -m "Pyralis $VERSION"
+            git push
+          fi

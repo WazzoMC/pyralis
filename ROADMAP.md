@@ -132,15 +132,26 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       build only (zip as artifact). First test run passed 29 Nov 2026 (macos-latest, Swift 6.3.3; the
       downloaded app: valid signature, arm64 + x86_64, macOS 14+). The tag-triggered publish runs for
       real with the v0.5.0 release.
-- [ ] DMG ("drag Pyralis to Applications") on the release page.
+- [x] DMG ("drag Pyralis to Applications") on the release page.
       Made (29 Nov 2026): `scripts/make-dmg.sh` with dmgbuild 1.6.5 (pinned, installed into
       .build/dmgbuild-venv, Alex OK'd the download) + `scripts/dmg-settings.py` (layout) +
       `assets/dmg/background.tiff` (drawn by `scripts/dmg-background.swift`). Light Catppuccin Latte
       background because Finder writes icon names in dark grey over a picture even in dark mode; the
       picture is 1920×1200 so tiled/resized windows stay filled. The release build attaches the DMG next
-      to the zip. Tested locally; tick after the next test run on GitHub passes.
+      to the zip. Test run on GitHub passed 29 Nov 2026: DMG 1.9 MB, checksum valid, same window layout,
+      the app inside signed with arm64 + x86_64.
 - [ ] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
       (check how Homebrew handles unsigned apps by then).
+      Checked 29 Nov 2026 (Homebrew 7): homebrew/cask refuses casks that fail Gatekeeper since 1 Sep 2026
+      and `--no-quarantine` is gone, so a own tap it is. Taps must be trusted (`brew trust`), but
+      `brew install --cask wazzomc/tap/pyralis` (fully qualified) trusts that cask by itself. We do NOT
+      strip the quarantine flag in a postflight (bypasses the user's Gatekeeper approval; Homebrew calls
+      it out): the cask's caveats explain Open Anyway instead. Notarization later removes that step.
+      Done: master cask `packaging/homebrew/pyralis.rb` (passes `brew style`; installed + uninstalled
+      fine from a temporary local tap with the local DMG); the release build copies it into the tap
+      with the new version + sha256 (needs the `TAP_TOKEN` secret; without it, it just warns).
+      To do: create the public repo WazzoMC/homebrew-tap, add TAP_TOKEN. Works for other people only
+      once WazzoMC/pyralis is public (Homebrew downloads the DMG from its release page).
 - [ ] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when
       clicked, never on a background timer. Homebrew users can also `brew upgrade`.
 - [ ] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes

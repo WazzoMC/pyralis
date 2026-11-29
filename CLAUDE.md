@@ -83,7 +83,11 @@ Work through its items **in the order they're listed**; if one is skipped, say s
   The tag is `v` + exactly what's in `VERSION` (`v0.4.0`, not `v0.4`). Pushing the tag publishes the
   release: `.github/workflows/release.yml` builds the app on GitHub (`scripts/make-app.sh`), zips it and
   creates the GitHub Release (install steps from `.github/release-notes.md` + the commits since the last
-  tag). It refuses a tag that doesn't match `VERSION`. To test the build without publishing:
+  tag), then copies `packaging/homebrew/pyralis.rb` (the master cask; edit it there, never in the tap)
+  into WazzoMC/homebrew-tap with the new version and sha256 (needs the `TAP_TOKEN` secret).
+  `TAP_TOKEN` is a fine-grained token (Contents: read and write on homebrew-tap only) that expires on
+  29 Nov 2027. If the "Update the Homebrew cask" step fails with an authentication error, it has expired:
+  Alex makes a new one the same way and runs `gh secret set TAP_TOKEN -R WazzoMC/pyralis`. It refuses a tag that doesn't match `VERSION`. To test the build without publishing:
   `gh workflow run release.yml` (the zip ends up under that run's Artifacts).
 - A bug-fix release between milestones bumps the last number (`0.5.0` → `0.5.1`), same steps.
 - Released so far: v0.4.0 (28 Nov 2026).
