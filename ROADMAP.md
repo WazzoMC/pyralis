@@ -187,8 +187,16 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       GitHub test run passed 29 Nov 2026: DMG + zip + appcast.xml; the zip's EdDSA signature verifies with
       the public key (`sign_update --verify`); the app inside has the feed, the key,
       SUAllowsAutomaticUpdates and Sparkle.framework, and passes `codesign --deep --strict`.
-- [ ] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes
+- [x] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes
       and how to undo it, updates.
+      Done 29 Nov 2026: README is now ~200 lines for regular users (what it is, install via DMG or
+      Homebrew incl. the Open Anyway steps, first start, everyday use, what a theme changes, updates,
+      resource use, privacy, settings, help, uninstall). Details moved to `docs/`: settings.md (every
+      setting + recipes), what-pyralis-changes.md (per app, shell setup, every file, full undo),
+      troubleshooting.md (+ Open Anyway, updates, Homebrew, checking resources), building.md (from
+      source, scripts, how a release happens). All internal links checked. Fixed the old claim that the
+      wallpaper download was the only time Pyralis goes online (Privacy section lists all three).
+      Still to add: screenshots / a short GIF of the picker and a theme switch (Alex, with ⌘⇧5).
 - [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
 - [ ] **Shell setup for fzf and bat in the installer.** Pyralis itself never edits shell config (trust:
       an app silently changing `.zshrc` is bad, and every setup is different). Until this exists, new users

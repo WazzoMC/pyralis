@@ -1,0 +1,103 @@
+# Troubleshooting
+
+[← Back to the README](../README.md)
+
+**macOS says Pyralis "can't be opened" or "Apple could not verify" it.**
+That's expected the first time: Pyralis is free and open source, and not notarized by Apple yet.
+Click **Done**, then open **System Settings › Privacy & Security**, scroll down and click
+**Open Anyway** next to Pyralis. You only do this once per download; updates installed by Pyralis
+itself don't ask again.
+
+**The shortcut does nothing.**
+Check that Pyralis is running: `pgrep Pyralis` in Terminal should print a number. If it doesn't,
+open `/Applications/Pyralis.app`. If it is running, open the flame menu: a warning at the top says
+if another app already uses that shortcut ([pick a different one](settings.md#use-different-shortcuts)) or if
+Pyralis didn't understand how it's written in `config.json`.
+
+**I can't see the flame icon in the menu bar.**
+If your menu bar hides itself (or a custom bar like OmniShell sits on top of it), move the mouse to
+the very top of the screen to show it. On a crowded menu bar, macOS may hide icons that don't fit
+behind the notch. Also check that `"showMenuBarIcon"` isn't `false`.
+
+**My settings change didn't apply.**
+Close the picker and open it again, because settings are read each time it opens. If that doesn't
+help, there's probably a typo in `config.json` (a missing comma or quote). The flame menu and the
+picker show a warning with the line number.
+
+**Ghostty didn't change theme.**
+Pyralis only uses Ghostty themes that are installed. [The log](#reading-the-log) will say "no matching
+Ghostty theme". Run `ghostty +list-themes` to see which ones you have.
+
+**Zen's accent colour didn't change.**
+It's off by default: set `"applyZen": true` in `config.json` first. Then quit Zen completely (⌘Q) and
+open it again: Zen only reads the new colour when it starts.
+
+**What about browsers?** There isn't much browser theming yet: only that small, optional Zen accent
+colour. Browser theming may grow in the future, but it isn't high on the to-do list right now.
+Firefox and Zen can only be changed in a way that needs a restart, Firefox's profile is locked by
+macOS (Pyralis would need extra permission), Chrome's only outside theme setting makes it say
+"Managed by your organization", and Safari has no themes. All of them follow light/dark mode, which
+Pyralis switches, and so do websites.
+
+**WezTerm didn't change.**
+Pyralis adds its three lines just before the last `return config` in your `wezterm.lua`. If your
+config ends differently (for example `return { ... }`), add this yourself before it, using your own
+config's name instead of `config`:
+
+```lua
+local pyralis_ok, pyralis = pcall(dofile, os.getenv("HOME") .. "/.config/wezterm/pyralis-theme.lua")
+if pyralis_ok then pyralis(config) end
+```
+
+**Alacritty or Kitty kept some of my old colours.**
+For Alacritty, imported files load first, so colours set in `alacritty.toml` itself win: remove them.
+For Kitty, colours set *after* the `include pyralis-theme.conf` line win: move the include to the end.
+
+**fzf or bat didn't change.**
+Check [the shell setup](what-pyralis-changes.md#terminal-apps-shell-setup), then open a new tab once (tabs opened before
+the change still have the old settings).
+
+**VS Code stayed on the plain default theme.**
+The theme's extension couldn't be installed (usually because you were offline). The log says
+"couldn't install". Apply the theme again once you're online.
+
+**Neovim didn't change.**
+Restart Neovim once after the first theme switch, so lazy.nvim can download the theme plugins.
+Pyralis only does this for setups with a `~/.config/nvim/lua/plugins/` folder (LazyVim or lazy.nvim).
+
+**I don't see the transition.**
+It plays on the desktop, behind app windows, so try it on an empty workspace. Also check that
+Reduce motion is off and that `transition` isn't `"none"`.
+
+**The theme folders are empty.**
+The starter wallpapers download the first time Pyralis starts. If you were offline, open the picker
+once you're online and they'll download (the empty picker says so if the last try didn't work). You can also grab them yourself from
+[pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (Code → Download ZIP).
+
+**An update didn't install.**
+Updates install quietly when none of Pyralis's windows (or the picker) are open; if something was
+open, it happens after your Mac next wakes up, or when Pyralis quits. Flame menu → **Check for
+Updates…** shows what's going on. With `"installUpdatesAutomatically": false`, nothing installs by
+itself: the flame menu says **Update to Pyralis x.y.z…** instead.
+
+**Homebrew says Pyralis is up to date, but it isn't.**
+Pyralis updates itself, so `brew upgrade` leaves it alone on purpose. Use the flame menu, or
+`brew upgrade --cask --greedy pyralis`.
+
+## Reading the log
+
+Pyralis writes what it does (and anything that went wrong) to macOS's log. Run this in Terminal, then
+use Pyralis. Press Ctrl+C to stop.
+
+```bash
+log stream --predicate 'process == "Pyralis"'
+```
+
+## Check how light Pyralis is yourself
+
+While Pyralis is idle, run this in Terminal (press `q` to quit). CPU should be `0.0`, the wakeups
+(`IDLEW`) shouldn't climb, and memory (`MEM`) should be around 12 MB:
+
+```bash
+top -pid $(pgrep -x Pyralis) -stats pid,cpu,mem,idlew,power
+```
