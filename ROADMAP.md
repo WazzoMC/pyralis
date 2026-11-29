@@ -133,6 +133,12 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       downloaded app: valid signature, arm64 + x86_64, macOS 14+). The tag-triggered publish runs for
       real with the v0.5.0 release.
 - [ ] DMG ("drag Pyralis to Applications") on the release page.
+      Made (29 Nov 2026): `scripts/make-dmg.sh` with dmgbuild 1.6.5 (pinned, installed into
+      .build/dmgbuild-venv, Alex OK'd the download) + `scripts/dmg-settings.py` (layout) +
+      `assets/dmg/background.tiff` (drawn by `scripts/dmg-background.swift`). Light Catppuccin Latte
+      background because Finder writes icon names in dark grey over a picture even in dark mode; the
+      picture is 1920×1200 so tiled/resized windows stay filled. The release build attaches the DMG next
+      to the zip. Tested locally; tick after the next test run on GitHub passes.
 - [ ] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
       (check how Homebrew handles unsigned apps by then).
 - [ ] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when

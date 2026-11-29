@@ -1,7 +1,8 @@
 ## Install
 
-1. Download **Pyralis-x.y.z.zip** below and open it (Safari unzips it for you).
-2. Drag **Pyralis** into your **Applications** folder.
+1. Download **Pyralis-x.y.z.dmg** below and open it.
+2. Drag **Pyralis** onto the **Applications** folder in the window that opens, then eject the disk.
+   (Or download the **.zip**, open it and drag Pyralis into Applications yourself.)
 3. Open it. macOS says it can't check Pyralis for malware, because Pyralis isn't paid-signed by Apple
    (it's a free, open-source app). Click **Done**, then go to **System Settings › Privacy & Security**,
    scroll down and click **Open Anyway** next to Pyralis. You only do this once.

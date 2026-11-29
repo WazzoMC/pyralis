@@ -20,6 +20,9 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
   `.build/Pyralis.app` (Info.plist with the version from `VERSION`, LSUIElement, icon, ad-hoc signed,
   bundle id `io.github.wazzomc.pyralis`). Doesn't install anything: the GitHub release build uses it too.
 - `./build.sh` → runs `scripts/make-app.sh`, copies the app into `/Applications/Pyralis.app` and opens it.
+- `scripts/make-dmg.sh` → `.build/Pyralis-<version>.dmg` from `.build/Pyralis.app` (dmgbuild 1.6.5 in
+  `.build/dmgbuild-venv`; layout `scripts/dmg-settings.py`; background `assets/dmg/background.tiff`, redraw
+  with `swift scripts/dmg-background.swift`).
 - Always run `swift build` after changes and fix every error and warning you introduce.
 - Logs: `log stream --predicate 'process == "Pyralis"'` (the app uses NSLog).
 
