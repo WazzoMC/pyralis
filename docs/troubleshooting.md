@@ -69,6 +69,12 @@ Pyralis only does this for setups with a `~/.config/nvim/lua/plugins/` folder (L
 It plays on the desktop, behind app windows, so try it on an empty workspace. Also check that
 Reduce motion is off and that `transition` isn't `"none"`.
 
+**"Downloading the starter wallpapers…" and then "couldn't be downloaded".**
+Pyralis gives up if nothing at all arrives within 45 seconds, and tries again the next time you open
+the picker. Usually there's no internet, or a **VPN with a kill switch** (or a firewall app) is holding
+every connection back: then Safari won't load pages either. Connect the VPN (or allow Pyralis in the
+firewall) and open the picker again. Flame → **Check for Updates…** waits the same way; press Cancel.
+
 **The theme folders are empty.**
 The starter wallpapers download the first time Pyralis starts. If you were offline, open the picker
 once you're online and they'll download (the empty picker says so if the last try didn't work). You can also grab them yourself from

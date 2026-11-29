@@ -81,7 +81,7 @@ enum WallpaperLibrary {
         defer { try? files.removeItem(at: work) }
         do {
             NSLog("Pyralis: downloading the starter wallpapers…")
-            let (zip, response) = try await URLSession.shared.download(from: starterURL)
+            let (zip, response) = try await downloadOrGiveUp(starterURL)
             defer { try? files.removeItem(at: zip) }
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
 
@@ -103,6 +103,36 @@ enum WallpaperLibrary {
         } catch {
             NSLog("Pyralis: couldn't download the starter wallpapers, will try again next time (\(error))")
             return false
+        }
+    }
+
+    /// Downloads a file, but gives up if nothing at all has arrived after 45 seconds: no internet, a hotel
+    /// Wi-Fi login page, or a VPN/firewall holding every connection back (macOS would otherwise let it
+    /// wait for ever, and the picker would say "Downloading…" for ever). A slow download that's making
+    /// progress is never cut off. One delayed check, not a timer.
+    nonisolated private static func downloadOrGiveUp(_ url: URL) async throws -> (URL, URLResponse) {
+        try await withCheckedThrowingContinuation { continuation in
+            let task = URLSession.shared.downloadTask(with: url) { file, response, error in
+                guard let file, let response else {
+                    continuation.resume(throwing: error ?? URLError(.unknown))
+                    return
+                }
+                // The downloaded file is deleted as soon as this returns, so keep it somewhere first.
+                let kept = FileManager.default.temporaryDirectory.appendingPathComponent("pyralis-\(UUID().uuidString).zip")
+                do {
+                    try FileManager.default.moveItem(at: file, to: kept)
+                    continuation.resume(returning: (kept, response))
+                } catch {
+                    continuation.resume(throwing: error)
+                }
+            }
+            task.resume()
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 45) {
+                if task.state == .running, task.countOfBytesReceived == 0 {
+                    NSLog("Pyralis: no data after 45 seconds (no internet, or a VPN/firewall is holding it back), giving up for now")
+                    task.cancel()
+                }
+            }
         }
     }
 

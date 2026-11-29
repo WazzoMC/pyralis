@@ -217,6 +217,14 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 
 ## v1.0 — public release 🎉
 - [ ] Everything above done, tested on a fresh macOS user account, release notes written.
+  Fresh-account test, 29 Nov 2026 (user "Alex2", real v0.5.0 DMG from /Users/Shared with a Safari
+  quarantine flag): DMG window, drag to Applications, Open Anyway, welcome window, flame menu, both
+  pickers, themes (light/dark + colours), About and Launch at Login all worked. Starter download and
+  Check for Updates hung for ever: the log said the connections were waiting for NordVPN ("VPN is
+  inactive", kill switch; Safari failed too), so not a Pyralis bug. Fixed anyway: the starter download
+  gives up when nothing has arrived after 45 s, and the picker says it couldn't download (tested on a
+  dead address + a real download). The window-focus glitches in that account happened with Pyralis quit
+  too (something else on the Mac). Still to try on a plain Mac: Sparkle's windows coming to the front.
 - [ ] Release page: "What's new" came out empty for v0.5.0 (GitHub only lists pull requests; Alex commits
   straight to main) → have the release build list the commit messages since the last tag, or write a
   few lines per release. Also put the real version in the install steps instead of "x.y.z".
