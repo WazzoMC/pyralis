@@ -28,6 +28,7 @@ and starts it. Run it again after every change. Pull the latest code with `git p
 | `scripts/make-app.sh` | Builds `.build/Pyralis.app` without installing it (`build.sh` and the release build use it). The version comes from the `VERSION` file. |
 | `scripts/make-dmg.sh` | Makes `.build/Pyralis-<version>.dmg`, the "drag to Applications" disk image (installs the small `dmgbuild` tool into `.build/` the first time). |
 | `scripts/make-appcast.sh` | Signs an update zip and writes `appcast.xml`, the file Pyralis reads to find updates. Needs the project's private signing key. |
+| `scripts/release-notes.sh [version]` | Prints the text of a release page: install steps, "What's new" (from `.github/release-notes/v<version>.md`, if written) and every commit since the previous release. Run it to preview before releasing. |
 | `swift scripts/dmg-background.swift` | Redraws the DMG window's background picture. |
 
 A build made without `packaging/sparkle-public-key.txt` simply has no update checks.

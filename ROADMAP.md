@@ -227,9 +227,15 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   gives up when nothing has arrived after 45 s, and the picker says it couldn't download (tested on a
   dead address + a real download). The window-focus glitches in that account happened with Pyralis quit
   too (something else on the Mac). Still to try on a plain Mac: Sparkle's windows coming to the front.
-- [ ] Release page: "What's new" came out empty for v0.5.0 (GitHub only lists pull requests; Alex commits
+- [x] Release page: "What's new" came out empty for v0.5.0 (GitHub only lists pull requests; Alex commits
   straight to main) → have the release build list the commit messages since the last tag, or write a
   few lines per release. Also put the real version in the install steps instead of "x.y.z".
+  Done 29 Nov 2026: `scripts/release-notes.sh [version]` prints the page: install steps
+  (`.github/release-notes/install.md`, real version filled in), "What's new" from the optional
+  `.github/release-notes/vX.Y.Z.md`, then every commit message since the previous tag (minus the
+  "Pyralis X.Y.Z" release commit) + a compare link. The workflow checks out the full history
+  (fetch-depth 0), writes the notes on every run (visible in test runs' logs) and publishes with them.
+  Tested locally for 0.5.0 and a pretend 0.5.1, with and without a handwritten file.
 - [ ] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
 - [ ] **Bug (found in the fresh-account test, 29 Nov 2026):** applying a theme changed the accent colour
   (Orange) and the folder colour, but **Icon & widget style stayed on "Dark" (Auto)** instead of going to

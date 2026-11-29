@@ -84,6 +84,8 @@ Work through its items **in the order they're listed**; if one is skipped, say s
   and the release build and updates read the same file.
 - Every milestone in ROADMAP.md (v0.5, v1.0, …) is a release. When its last item is ticked:
   1. Set `VERSION` to the milestone's version (e.g. `0.5.0`), run `./build.sh`, check About shows it.
+     Offer to help write `.github/release-notes/vX.Y.Z.md` (a few friendly lines on what's new; optional),
+     and show the maintainer the preview from `scripts/release-notes.sh`.
   2. Mark the milestone done in ROADMAP.md, with the date.
   3. Tell the maintainer it's ready to release and give them these commands to run (never run them):
      ```
@@ -95,8 +97,9 @@ Work through its items **in the order they're listed**; if one is skipped, say s
      ```
   The tag is `v` + exactly what's in `VERSION` (`v0.4.0`, not `v0.4`). Pushing the tag publishes the
   release: `.github/workflows/release.yml` builds the app on GitHub (`scripts/make-app.sh`), zips it and
-  creates the GitHub Release (install steps from `.github/release-notes.md` + the commits since the last
-  tag), then copies `packaging/homebrew/pyralis.rb` (the master cask; edit it there, never in the tap)
+  creates the GitHub Release with the text from `scripts/release-notes.sh` (install steps from
+  `.github/release-notes/install.md`, the optional handwritten `.github/release-notes/vX.Y.Z.md`, and the
+  commit messages since the last tag; preview it with `scripts/release-notes.sh X.Y.Z`), then copies `packaging/homebrew/pyralis.rb` (the master cask; edit it there, never in the tap)
   into WazzoMC/homebrew-tap with the new version and sha256 (needs the `TAP_TOKEN` secret).
   Updates: the release build signs the zip with the `SPARKLE_PRIVATE_KEY` secret (`scripts/make-appcast.sh`)
   and attaches `appcast.xml`; Pyralis reads `releases/latest/download/appcast.xml`. The same private key

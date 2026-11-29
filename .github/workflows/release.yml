@@ -20,6 +20,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all commits and tags, so the release notes can list what changed since the last release
 
       - name: Read the version
         id: version
@@ -66,6 +68,10 @@ jobs:
             Pyralis-${{ steps.version.outputs.version }}.zip
             appcast.xml
 
+      - name: Write the release notes
+        # Shown in the log on test runs too, so you can read them before a real release.
+        run: scripts/release-notes.sh "${{ steps.version.outputs.version }}" | tee release-notes.md
+
       - name: Publish the release
         if: github.ref_type == 'tag'
         env:
@@ -74,8 +80,7 @@ jobs:
         run: |
           gh release create "v$VERSION" "Pyralis-$VERSION.dmg" "Pyralis-$VERSION.zip" appcast.xml \
             --title "Pyralis $VERSION" \
-            --notes-file .github/release-notes.md \
-            --generate-notes
+            --notes-file release-notes.md
 
       # On a test run this does everything except the push: it checks the token works and shows the cask.
       - name: Update the Homebrew cask (WazzoMC/homebrew-tap)
