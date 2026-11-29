@@ -44,6 +44,9 @@ cd pyralis
 Dock icon. Pyralis runs quietly in the background, with a small flame icon in the menu bar, and
 waits for its shortcuts.
 
+Pyralis belongs in your Applications folder (Launch at Login needs that). If you ever open it from
+somewhere else, like Downloads or a disk image, it offers to move itself there.
+
 **The first time it starts**, a welcome window shows the shortcuts and lists the apps on your Mac
 that a theme will change. Untick any you'd rather keep as they are, choose whether Pyralis starts when
 you log in, and press **Start using Pyralis**. Only then does it download the starter wallpapers

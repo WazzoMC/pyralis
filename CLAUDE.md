@@ -29,6 +29,7 @@ Owner: Alex (beginner programmer, learning as we go). Previously named "Prism".
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
 - `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `Mover.swift` — "Move Pyralis to Applications?" when started from Downloads / a disk image (never for .build/).
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.

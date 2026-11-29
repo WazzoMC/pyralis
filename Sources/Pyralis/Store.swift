@@ -117,6 +117,7 @@ struct PyralisState: Codable {
     var starterWallpapers = false          // true once the starter wallpapers are installed
     var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
     var welcomeShown = false               // true once the welcome window was closed
+    var dontOfferMove = false              // "Don't ask again" on "Move Pyralis to Applications?"
 
     init() {}
 
@@ -127,6 +128,7 @@ struct PyralisState: Codable {
         starterWallpapers = try c.decodeIfPresent(Bool.self, forKey: .starterWallpapers) ?? starterWallpapers
         editorThemes = try c.decodeIfPresent([String].self, forKey: .editorThemes) ?? editorThemes
         welcomeShown = try c.decodeIfPresent(Bool.self, forKey: .welcomeShown) ?? welcomeShown
+        dontOfferMove = try c.decodeIfPresent(Bool.self, forKey: .dontOfferMove) ?? dontOfferMove
     }
 }
 

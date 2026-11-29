@@ -33,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.load()
+        // Started from Downloads or the disk image? Offer to move to Applications first (Mover.swift).
+        if AppMover.offerMove(store: store) { return } // this copy quits, the one in Applications starts
         let overlay = OverlayController(store: store)
         self.overlay = overlay
         if store.config.showMenuBarIcon {

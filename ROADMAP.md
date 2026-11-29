@@ -114,8 +114,13 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   (`swift build --arch arm64 --arch x86_64`, ~8 s extra on a clean build) into `.build/Pyralis.app`
   without installing it, so the release build can use it; `build.sh` runs it, then installs. Both halves
   need macOS 14; the Intel half was tested under Rosetta.
-- [ ] Offer to move to /Applications when started from elsewhere (Downloads, the DMG): macOS runs
+- [x] Offer to move to /Applications when started from elsewhere (Downloads, the DMG): macOS runs
   quarantined apps from a hidden copy there, which breaks Launch at Login.
+  `Mover.swift`: asks once at start (Move / Not Now, "Don't ask again" → `dontOfferMove` in state.json),
+  copies to /Applications (~/Applications if not writable), removes the quarantine mark, restarts from
+  there. Same or newer version already in Applications → opens that one, no question; older → replaced
+  (old one to the Bin). The original isn't deleted (Downloads would trigger a permission popup).
+  Builds inside .build/ are never moved.
 - [x] One version number (in one place), shown in the menu's About.
   The `VERSION` file (now 0.4.0). build.sh writes it into Info.plist (both CFBundleShortVersionString
   and CFBundleVersion); the release build and Sparkle will read the same file. Flame › About Pyralis
@@ -154,6 +159,9 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 
 ## v1.0 — public release 🎉
 - [ ] Everything above done, tested on a fresh macOS user account, release notes written.
+- [ ] Before making the repo public: move the personal parts of CLAUDE.md (how Alex likes to work,
+  his own folders and setup) into a private, git-ignored file and keep the project rules public; scan
+  the files and the git history for secrets (old commits become public too).
 
 ## v1.x — the themes system
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
@@ -240,3 +248,6 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 - [ ] edit keybinds through pyralis menu bar → v0.4 in config.json (menu opens it), recorder in v1.x settings window
 - [ ] how can users receive updates? → v0.5: Sparkle "Check for updates…" + `brew upgrade`
 - [x] ask what else to do for it to be ready to be shipped → welcome window, launch at login, any-setup check
+
+- [ ] make uninstaller / when you put the application app in the trash can does it also delete the plugins/dependencies it installed?
+- [ ] 
