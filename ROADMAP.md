@@ -217,11 +217,16 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 
 ## v1.0 — public release 🎉
 - [ ] Everything above done, tested on a fresh macOS user account, release notes written.
+- [ ] Release page: "What's new" came out empty for v0.5.0 (GitHub only lists pull requests; Alex commits
+  straight to main) → have the release build list the commit messages since the last tag, or write a
+  few lines per release. Also put the real version in the install steps instead of "x.y.z".
+- [ ] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
 - [ ] Before making the repo public: scan the files and the git history for secrets (old commits
   become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
   rules. Older commits still contain the earlier personal lines (nothing secret); decide whether to
   rewrite history before going public.
+- [ ] if people already have their own themes and setups installed, how can they easily back up everything and like when they install pyralis, they try some themes, they dont like it, how can they easily go back to how everything was before?
 
 ## v1.x — the themes system
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
