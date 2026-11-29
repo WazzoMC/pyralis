@@ -109,7 +109,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   flame menu and in the picker (most people never read the log). An empty picker says if the
   starter download failed.
 
-## v0.5 — installing and updates
+## v0.5 — installing and updates ✅ (done 29 Nov 2026, released as v0.5.0)
 - [x] Universal build (Apple silicon + Intel). `scripts/make-app.sh` builds both in one go
   (`swift build --arch arm64 --arch x86_64`, ~8 s extra on a clean build) into `.build/Pyralis.app`
   without installing it, so the release build can use it; `build.sh` runs it, then installs. Both halves
@@ -197,28 +197,23 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       source, scripts, how a release happens). All internal links checked. Fixed the old claim that the
       wallpaper download was the only time Pyralis goes online (Privacy section lists all three).
       Still to add: screenshots / a short GIF of the picker and a theme switch (Alex, with ⌘⇧5).
-- [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
-- [ ] **Shell setup for fzf and bat in the installer.** Pyralis itself never edits shell config (trust:
-      an app silently changing `.zshrc` is bad, and every setup is different). Until this exists, new users
-      have to do it by hand from the README's "Terminal apps: shell setup" section, or fzf and bat won't
-      follow the theme. Alex's own `~/.config/zsh/rice.zsh` is already fixed (27 Nov 2026), and so is
-      the copy in `WazzoMC/macos-dotfiles` (`config/zsh/rice.zsh`, commit 0486889).
-      Why it's needed: fzf and bat read settings from the shell first, so variables there win over the
-      files Pyralis writes.
-      What the installer (Homebrew formula caveats / dotfiles install script) should do:
-      1. Look in `~/.zshrc` (and files it sources) for `export BAT_THEME=...` and `--color` options in
-         `FZF_DEFAULT_OPTS`. If found, show them and ask before changing anything.
-      2. Remove `export BAT_THEME=...` (bat then reads `~/.config/bat/config`, which Pyralis keeps up to date).
-      3. Move fzf colours out of `FZF_DEFAULT_OPTS` and add, once, with a comment saying Pyralis added it:
-         ```bash
-         # Pyralis: fzf colours follow your theme
-         [ -f ~/.config/pyralis/fzf-colors ] && export FZF_DEFAULT_OPTS_FILE=~/.config/pyralis/fzf-colors
-         ```
-         Other fzf options (like `--border=rounded`) stay in `FZF_DEFAULT_OPTS`.
-      4. Never add the line twice (check for `FZF_DEFAULT_OPTS_FILE` first), keep a backup of the file,
-         and tell the user to open a new terminal tab.
-      With a cask instead of a formula, this could also be a step in the welcome window: show the exact
-      change and only do it after the user clicks yes. Decide when we get there.
+- [x] Dotfiles install script installs Pyralis via the tap (always the latest version)
+      Done 29 Nov 2026 in WazzoMC/macos-dotfiles: `install.sh`, run with
+      `curl -fsSL https://raw.githubusercontent.com/WazzoMC/macos-dotfiles/main/install.sh | bash`.
+      Installs Homebrew if missing, clones/updates the dotfiles to ~/.local/share/macos-dotfiles,
+      `brew bundle` (Brewfile = the rice incl. `cask "wazzomc/tap/pyralis", trusted: true` and Raycast;
+      Alex's own tools moved to Brewfile.extras, asked; vorssaint dropped), copies config/* into ~/.config
+      (backs up anything it replaces to ~/.config-backup/<date>/, skips identical ones), asks before:
+      ~/.zshrc line, macos.sh, setup-low-power.sh. Ends with the manual steps and opens Pyralis.
+      Tested twice in a fake home with a pretend brew (copies + backup, then "already the same").
+      install-pyralis.sh (build from source) replaced. Repo cleaned: Pyralis's state.json and generated
+      files, old backups and OmniWM's example profiles untracked; config.json (Alex's settings) stays.
+      Works for strangers once both repos are public and v0.5.0 is released.
+- [x] **Shell setup for fzf and bat in the installer.** Pyralis itself never edits shell config (trust).
+      Solved without touching people's own lines: install.sh asks, then appends
+      `source ~/.config/zsh/rice.zsh` at the END of ~/.zshrc, so rice.zsh runs last and wins: it already
+      sets FZF_DEFAULT_OPTS_FILE (Pyralis's colours) and resets FZF_DEFAULT_OPTS (drops old --color),
+      and now also `unset BAT_THEME` (29 Nov 2026), so bat reads ~/.config/bat/config.
 
 ## v1.0 — public release 🎉
 - [ ] Everything above done, tested on a fresh macOS user account, release notes written.
