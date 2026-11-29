@@ -60,6 +60,8 @@ Source of truth for what's done and what's next. Tick things off as they land.
 - [ ] Experiment: set live/video wallpapers (Sequoia, Macintosh, Tahoe, aerials) straight from Pyralis by
       writing macOS's wallpaper store like System Settings does. Needs Alex to pick Tahoe Day once in
       System Settings so we can see what it writes. Undocumented, may break on macOS updates.
+      Alex, 29 Nov 2026: also the **dynamic** macOS wallpapers (the ones that change with the time of day
+      or with light/dark mode). Later, after v1.0.
 
 - [x] Base wallpapers for each theme: separate public repo `WazzoMC/pyralis-wallpapers`. On first start
       Pyralis creates `~/Pictures/pyralis-wallpapers` + theme folders and downloads the repo zip once
@@ -229,6 +231,18 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   straight to main) → have the release build list the commit messages since the last tag, or write a
   few lines per release. Also put the real version in the install steps instead of "x.y.z".
 - [ ] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
+- [ ] **Bug (found in the fresh-account test, 29 Nov 2026):** applying a theme changed the accent colour
+  (Orange) and the folder colour, but **Icon & widget style stayed on "Dark" (Auto)** instead of going to
+  **Tinted**, so the icons never get the theme's colour. Alex: a theme should set **Tinted + Auto**.
+  Also: this macOS's Appearance page has a new layout (Default / Dark / Clear / Tinted with an
+  Always / Auto switch, and Folder color as its own row), so the style numbers `setIconTint` assumes
+  (0–2 Default, 3–5 Clear, 6–8 Tinted, each Auto/Light/Dark) are probably out of date. Find the real
+  values on this macOS (set each style by hand, read them back), then set Tinted + Auto, keeping the old
+  numbering for older macOS. Screenshot: `/Users/Shared/Screenshot 2026-11-29 at 17.49.26.png`.
+- [ ] **A "macOS" theme: the Mac's own look** (Alex, 29 Nov 2026; nice to have, may move to v1.x):
+  accent Multicolor (or Blue), text highlight Automatic, icon & widget style Default (Auto), folder colour
+  Automatic, light/dark Auto, and macOS's own wallpapers (the picker's macOS tab). Doubles as the easy
+  way back to Apple's colours after trying the other themes.
 - [ ] Before making the repo public: scan the files and the git history for secrets (old commits
   become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
