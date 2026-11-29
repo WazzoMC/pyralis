@@ -22,6 +22,7 @@ final class WelcomeController: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        DockIcon.show("welcome") // a Dock icon while the window is open (DockIcon.swift)
         if let window { // already open (or minimised): bring it to the front
             if window.isMiniaturized { window.deminiaturize(nil) }
             NSApp.activate()
@@ -61,8 +62,10 @@ final class WelcomeController: NSObject, NSWindowDelegate {
         guard let window else { return } // already finished
         self.window = nil
         let choices = model.choices
+        let autoUpdate = model.autoUpdate
         store.updateConfig { config in
             for choice in choices { config[keyPath: choice.setting] = choice.on }
+            config.installUpdatesAutomatically = autoUpdate
         }
         let login = SMAppService.mainApp
         do {
@@ -76,6 +79,7 @@ final class WelcomeController: NSObject, NSWindowDelegate {
         window.delegate = nil
         window.orderOut(nil)
         window.contentView = nil
+        DockIcon.hide("welcome")
         onDone()
     }
 }
@@ -91,6 +95,7 @@ final class WelcomeModel: ObservableObject {
 
     @Published var choices: [Choice] = []
     @Published var launchAtLogin = true
+    @Published var autoUpdate = true
     let theme: ThemeDef
     let wallpaperShortcut: String
     let themeShortcut: String
@@ -106,6 +111,7 @@ final class WelcomeModel: ObservableObject {
         downloadsWallpapers = !store.state.starterWallpapers
         // Ticked the first time; afterwards it shows what's set now.
         launchAtLogin = store.state.welcomeShown ? SMAppService.mainApp.status == .enabled : true
+        autoUpdate = config.installUpdatesAutomatically
 
         let app = Applier.appInstalled
         let tool = Applier.isInstalled
@@ -182,9 +188,13 @@ struct WelcomeView: View {
                 }
                 note(Text(changesNote))
             }
-            Toggle("Start Pyralis when you log in", isOn: $model.launchAtLogin)
-                .toggleStyle(Tick(accent: accent, text: text))
-                .padding(.horizontal, 4)
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle("Start Pyralis when you log in", isOn: $model.launchAtLogin)
+                    .toggleStyle(Tick(accent: accent, text: text))
+                Toggle("Install updates by itself, quietly in the background", isOn: $model.autoUpdate)
+                    .toggleStyle(Tick(accent: accent, text: text))
+            }
+            .padding(.horizontal, 4)
         }
         .padding(.horizontal, 32)
         .padding(.top, 36)

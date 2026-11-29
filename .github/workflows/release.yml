@@ -1,6 +1,7 @@
 # Builds Pyralis on one of GitHub's Macs, so nobody needs Xcode to install it.
 #   • Push a version tag (git tag v0.5.0 && git push origin v0.5.0) → builds the app and publishes
-#     a GitHub Release with Pyralis-0.5.0.dmg and Pyralis-0.5.0.zip attached, then updates the Homebrew
+#     a GitHub Release with Pyralis-0.5.0.dmg, Pyralis-0.5.0.zip and appcast.xml (what Pyralis's
+#     "Check for Updates…" reads, signed with the SPARKLE_PRIVATE_KEY secret) attached, then updates the Homebrew
 #     cask in WazzoMC/homebrew-tap. The tag must match VERSION.
 #   • "Run workflow" on the Actions tab (or `gh workflow run release.yml`) → only builds, to test;
 #     the DMG and zip are attached to that run (Artifacts), nothing is published.
@@ -44,6 +45,17 @@ jobs:
           scripts/make-dmg.sh
           mv ".build/Pyralis-${{ steps.version.outputs.version }}.dmg" .
 
+      - name: Sign the update for Sparkle (appcast.xml)
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$SPARKLE_PRIVATE_KEY" ]; then
+            echo "::error::No SPARKLE_PRIVATE_KEY secret: without it, nobody could update to this release."
+            exit 1
+          fi
+          scripts/make-appcast.sh "Pyralis-${{ steps.version.outputs.version }}.zip"
+          cat appcast.xml
+
       - name: Keep the DMG and zip (test runs)
         if: github.ref_type != 'tag'
         uses: actions/upload-artifact@v4
@@ -52,6 +64,7 @@ jobs:
           path: |
             Pyralis-${{ steps.version.outputs.version }}.dmg
             Pyralis-${{ steps.version.outputs.version }}.zip
+            appcast.xml
 
       - name: Publish the release
         if: github.ref_type == 'tag'
@@ -59,7 +72,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" "Pyralis-$VERSION.dmg" "Pyralis-$VERSION.zip" \
+          gh release create "v$VERSION" "Pyralis-$VERSION.dmg" "Pyralis-$VERSION.zip" appcast.xml \
             --title "Pyralis $VERSION" \
             --notes-file .github/release-notes.md \
             --generate-notes

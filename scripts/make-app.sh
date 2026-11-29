@@ -12,12 +12,25 @@ echo "🔨 Building Pyralis $VERSION (Apple silicon + Intel)..."
 # Apple's build tools warn that Intel is "deprecated" for this Mac's own macOS version. Harmless:
 # Pyralis is built for macOS 14 and up, where Intel is fully supported. So that one line is hidden.
 swift build -c release "${ARCHS[@]}" 2>&1 | { grep -v "x86_64 architecture is deprecated" || true; }
-BIN="$(swift build -c release "${ARCHS[@]}" --show-bin-path)/Pyralis"
+PRODUCTS="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
+
+# Updates (Sparkle, see Sources/Pyralis/Updates.swift): only with the project's public key, so a build
+# without one simply has no "Check for Updates…" instead of an error. Sparkle's own timer checks are off
+# (Pyralis checks at start, on wake and on request); SUAllowsAutomaticUpdates must then be set explicitly,
+# or Sparkle ignores "install updates quietly" (installUpdatesAutomatically in config.json).
+UPDATE_SETTINGS=""
+if [ -s packaging/sparkle-public-key.txt ]; then
+  UPDATE_SETTINGS="<key>SUFeedURL</key><string>https://github.com/WazzoMC/pyralis/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>$(tr -d '[:space:]' < packaging/sparkle-public-key.txt)</string>
+    <key>SUEnableAutomaticChecks</key><false/>
+    <key>SUAllowsAutomaticUpdates</key><true/>"
+fi
 
 APP=".build/Pyralis.app"
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN" "$APP/Contents/MacOS/Pyralis"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
+cp "$PRODUCTS/Pyralis" "$APP/Contents/MacOS/Pyralis"
+ditto "$PRODUCTS/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework" # keeps Sparkle's own signature
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 chmod 644 "$APP/Contents/Resources/AppIcon.icns"   # readable by Finder and the Dock
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -37,6 +50,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>
+    $UPDATE_SETTINGS
 </dict>
 </plist>
 PLIST

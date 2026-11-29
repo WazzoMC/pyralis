@@ -13,8 +13,10 @@ icon colours, the OmniShell bar and OmniWM borders, Ghostty, Kitty, WezTerm, Ala
 VS Code / VSCodium / Cursor and Obsidian (plus Zen's accent colour, off by default). Nine themes: Catppuccin, Tokyo Night, Gruvbox, Everforest,
 Nord, Rosé Pine, Kanagawa, Dracula and Monolith.
 
-**Light as a feather:** 0% CPU and no background activity while it waits for your shortcut, about
-54 MB of memory. [How that works](#resource-use).
+**Light as a feather:** while it waits for your shortcut, Pyralis uses 0% CPU, wakes up 0 times and
+takes about 12 MB of memory, less than a single browser tab. No timers, nothing running in the
+background; the picker only exists while it's open. Even checking for updates (at most once a day)
+costs a fraction of a second. [The measurements](#resource-use).
 
 It's the companion app for [WazzoMC/macos-dotfiles](https://github.com/WazzoMC/macos-dotfiles),
 but it works on its own too, on any Mac: you don't need OmniWM, OmniShell, Ghostty or any of the
@@ -84,6 +86,10 @@ the three keys together, or [pick your own shortcuts](#use-different-shortcuts).
 Click the **flame** in the menu bar for:
 
 - **About Pyralis**: which version you have, and a link to this page
+- **Check for Updates…**: Pyralis also checks by itself when it starts and after your Mac wakes from
+  sleep (at most once a day). Those checks never pop up anything: a new version downloads and installs
+  quietly (Pyralis restarts in about a second while none of its windows are open). Prefer to decide
+  yourself? Set `"installUpdatesAutomatically": false`: the menu then says **Update to Pyralis x.y.z…**.
 - A **warning** at the top if something's wrong (a typo in `config.json`, a shortcut another app
   already uses). Click it to open the file.
 - **Wallpaper Picker** and **Theme Picker** (the same as the shortcuts)
@@ -307,6 +313,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "applyObsidian" : true,
   "applyZen" : false,
   "applyVSCode" : true,
+  "installUpdatesAutomatically" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
   "pickerAnimation" : "pop",
@@ -330,6 +337,7 @@ default value. Your own values are never overwritten.
 | --- | --- | --- |
 | `wallpaperRoot` | `"~/Pictures/pyralis-wallpapers"` | The folder with one folder of wallpapers per theme. `~` means your home folder. |
 | `showMenuBarIcon` | `true` | Whether the flame icon shows in the menu bar. Used the next time Pyralis starts. |
+| `installUpdatesAutomatically` | `true` | New versions download and install by themselves, quietly: Pyralis restarts in about a second while none of its windows are open. `false`: nothing installs or pops up by itself; the flame menu says **Update to Pyralis x.y.z…** until you click it. |
 | `wallpaperShortcut` | `"hyper+b"` | The shortcut for the wallpaper picker. See [Use different shortcuts](#use-different-shortcuts). `""` = no shortcut. |
 | `themeShortcut` | `"hyper+shift+b"` | The shortcut for the theme picker. `""` = no shortcut. |
 | `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
@@ -525,23 +533,27 @@ to it** as `<file>.pyralis-backup`. To undo everything, copy the backup over the
 ### Resource use
 
 Pyralis is built to disappear when you're not using it. There are no timers, no file watching and
-nothing running in the background: it sleeps until you press its shortcut. The picker window only
+nothing running in the background: it sleeps until you press its shortcut (or, once a day at most,
+your Mac wakes up and it asks GitHub for updates). The picker window only
 exists while it's open, and each transition cleans up after itself.
 
-Measured on a MacBook Air (M5) with Activity Monitor's tools (`top`), while Pyralis waits:
+Measured on a MacBook Air (M5) with macOS's own tools (`top`, `vmmap`), while Pyralis waits
+(Pyralis 0.4, 29 Nov 2026):
 
 | | Idle |
 | --- | --- |
 | CPU | **0.0%** |
 | Energy impact | **0** |
 | Wakeups | **none** (it isn't doing anything until you press the shortcut) |
-| Memory | **about 54 MB**, mostly Apple's own app frameworks that every Mac app loads |
+| Memory | **about 12 MB** (its "physical footprint", what macOS counts against your RAM) |
+| CPU time for a whole start-up, including the update check | **0.11 seconds**, then nothing more |
 
 When it does do something:
 
 | When | What happens | How long |
 | --- | --- | --- |
 | Pyralis starts | A few "is this app installed?" checks | Milliseconds |
+| Pyralis starts, and the Mac wakes up (at most once a day) | Asks GitHub whether there's a newer version: one small file, nothing about you is sent | Under a second |
 | You pick a theme | About 15 small files edited, Ghostty / btop / Neovim told to reload, macOS redraws its colours | Under a second, then idle again |
 | Once per app, ever | Theme downloads for VS Code / VSCodium / Cursor and Obsidian, in the background | About 10 seconds, never again |
 
@@ -634,7 +646,10 @@ log stream --predicate 'process == "Pyralis"'
 1. Quit Pyralis: flame icon in the menu bar → **Quit Pyralis** (or open a picker and press ⌘Q).
    If you turned Launch at Login on, turn it off first in the same menu.
 2. Delete `/Applications/Pyralis.app`.
-3. Optional: delete `~/.config/pyralis` (settings) and `~/Library/Caches/Pyralis` (previews).
+3. Optional: delete `~/.config/pyralis` (settings), `~/Library/Caches/Pyralis` (previews) and the
+   update checker's small files: `~/Library/Caches/io.github.wazzomc.pyralis`,
+   `~/Library/HTTPStorages/io.github.wazzomc.pyralis` and `~/Library/Preferences/io.github.wazzomc.pyralis.plist`.
+   (Installed with Homebrew? `brew uninstall --cask --zap pyralis` does steps 2 and 3.)
    Your wallpapers in `~/Pictures/pyralis-wallpapers` are yours to keep or delete.
 4. Optional: put your apps back the way they were.
    - Restore any `*.pyralis-backup` file by copying it over the file next to it.

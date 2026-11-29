@@ -11,6 +11,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let store: Store
     private let overlay: OverlayController
     private let showWelcome: () -> Void
+    private let updates: Updates
+    private lazy var updatesItem = item("Check for Updates…", #selector(checkForUpdates))
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
@@ -18,9 +20,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     /// Warnings at the top of the menu (a typo in config.json, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
-    init(store: Store, overlay: OverlayController, showWelcome: @escaping () -> Void) {
+    init(store: Store, overlay: OverlayController, updates: Updates, showWelcome: @escaping () -> Void) {
         self.store = store
         self.overlay = overlay
+        self.updates = updates
         self.showWelcome = showWelcome
         super.init()
         if let button = statusItem.button {
@@ -36,6 +39,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.delegate = self
 
         menu.addItem(item("About Pyralis", #selector(openAbout)))
+        menu.addItem(updatesItem)
         menu.addItem(.separator())
 
         // The shortcuts are shown next to these two (filled in by menuNeedsUpdate).
@@ -66,6 +70,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         show(Shortcut.setting(store.config.wallpaperShortcut, default: PyralisConfig().wallpaperShortcut), on: wallpaperItem)
         show(Shortcut.setting(store.config.themeShortcut, default: PyralisConfig().themeShortcut), on: themeItem)
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        updatesItem.isHidden = !updates.available // builds without update settings (see Updates.swift)
+        // Found by an automatic check while installing automatically is off: say so here, never in a popup.
+        updatesItem.title = updates.waitingVersion.map { "Update to Pyralis \($0)…" } ?? "Check for Updates…"
         showProblems(in: menu)
     }
 
@@ -130,21 +137,10 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         }
     }
 
-    /// The standard Mac About window: icon, name, version (from the VERSION file, via Info.plist), a link
-    /// to the project page and the licence line. Like every window, it only exists while it's open.
-    @objc private func openAbout() {
-        let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = .center
-        let style: [NSAttributedString.Key: Any] = [.font: NSFont.systemFont(ofSize: 11),
-                                                    .foregroundColor: NSColor.secondaryLabelColor,
-                                                    .paragraphStyle: paragraph]
-        let credits = NSMutableAttributedString(string: "Pick a theme and your whole Mac follows.\n", attributes: style)
-        var link = style
-        link[.link] = URL(string: "https://github.com/WazzoMC/pyralis")!
-        credits.append(NSAttributedString(string: "github.com/WazzoMC/pyralis", attributes: link))
-        NSApp.activate()
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
-    }
+    @objc private func checkForUpdates() { updates.checkNow() }
+
+    /// The standard Mac About window (DockIcon.swift): version, GitHub link, licence line.
+    @objc private func openAbout() { AboutPanel.show() }
 
     @objc private func quit() {
         NSApp.terminate(nil)

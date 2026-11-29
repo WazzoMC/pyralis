@@ -37,6 +37,8 @@ final class OverlayPanel: NSPanel {
 final class OverlayController {
     private let model: PickerModel
     private var panel: OverlayPanel?
+    /// True while the picker is on screen.
+    var isOpen: Bool { panel != nil }
     private var keyMonitor: Any?
     private var previousApp: NSRunningApplication?
 

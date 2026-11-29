@@ -29,6 +29,9 @@ struct PyralisConfig: Codable {
     /// Shortcuts, like "hyper+b" (hyper = ctrl+option+cmd). "" = no shortcut. See Shortcuts.swift.
     var wallpaperShortcut = "hyper+b"
     var themeShortcut = "hyper+shift+b"
+    /// Updates found by the automatic checks (start, waking up) download and install quietly, with no window.
+    /// false: nothing pops up either; the flame menu shows "Update to …" until you choose to install it.
+    var installUpdatesAutomatically = true
     var applyBar = true
     var applyBorders = true
     var applyGhostty = true
@@ -82,6 +85,8 @@ struct PyralisConfig: Codable {
         showMenuBarIcon = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? showMenuBarIcon
         wallpaperShortcut = try c.decodeIfPresent(String.self, forKey: .wallpaperShortcut) ?? wallpaperShortcut
         themeShortcut = try c.decodeIfPresent(String.self, forKey: .themeShortcut) ?? themeShortcut
+        installUpdatesAutomatically = try c.decodeIfPresent(Bool.self, forKey: .installUpdatesAutomatically)
+            ?? installUpdatesAutomatically
         applyBar = try c.decodeIfPresent(Bool.self, forKey: .applyBar) ?? applyBar
         applyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyBorders) ?? applyBorders
         applyGhostty = try c.decodeIfPresent(Bool.self, forKey: .applyGhostty) ?? applyGhostty

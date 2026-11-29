@@ -140,7 +140,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       picture is 1920×1200 so tiled/resized windows stay filled. The release build attaches the DMG next
       to the zip. Test run on GitHub passed 29 Nov 2026: DMG 1.9 MB, checksum valid, same window layout,
       the app inside signed with arm64 + x86_64.
-- [ ] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
+- [x] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
       (check how Homebrew handles unsigned apps by then).
       Checked 29 Nov 2026 (Homebrew 7): homebrew/cask refuses casks that fail Gatekeeper since 1 Sep 2026
       and `--no-quarantine` is gone, so a own tap it is. Taps must be trusted (`brew trust`), but
@@ -150,10 +150,41 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       Done: master cask `packaging/homebrew/pyralis.rb` (passes `brew style`; installed + uninstalled
       fine from a temporary local tap with the local DMG); the release build copies it into the tap
       with the new version + sha256 (needs the `TAP_TOKEN` secret; without it, it just warns).
-      To do: create the public repo WazzoMC/homebrew-tap, add TAP_TOKEN. Works for other people only
+      Public repo WazzoMC/homebrew-tap created (README with install/update/uninstall), TAP_TOKEN added
+      (expires 29 Nov 2027). Test run 29 Nov 2026: the token works and the generated cask is right (test
+      runs show it but don't push). First real push: the v0.5.0 release. Works for other people only
       once WazzoMC/pyralis is public (Homebrew downloads the DMG from its release page).
 - [ ] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when
       clicked, never on a background timer. Homebrew users can also `brew upgrade`.
+      Built 29 Nov 2026: Sparkle 2.10.1 (exact pin, SwiftPM) → `Updates.swift`, menu item, framework
+      embedded by make-app.sh (verified `codesign --deep --strict`; runs, 11 MB footprint). Feed:
+      `releases/latest/download/appcast.xml`, written + EdDSA-signed by `scripts/make-appcast.sh` in the
+      release build (secret SPARKLE_PRIVATE_KEY). Cask: `auto_updates true` (so `brew upgrade` skips it;
+      `brew upgrade --greedy` still works). Updates installed by Sparkle carry no quarantine, so no
+      Open Anyway after the first install. Cask now passes `brew style` (desc without "Mac",
+      `depends_on macos: :sonoma`). Signing key made by Alex (private: login Keychain + his backup +
+      secret SPARKLE_PRIVATE_KEY; public: packaging/sparkle-public-key.txt).
+      End-to-end test on this Mac (local feed via `defaults write … SUFeedURL`): 0.4.0 found a pretend
+      0.4.1, showed it in front, downloaded it, "EdDSA signature is correct", installed, restarted as
+      0.4.1 with no quarantine flag. Sparkle logs that the ad-hoc code signatures differ (they always do
+      between ad-hoc builds) and relies on EdDSA; Developer ID signing later makes both match.
+      Seen with OmniWM: after the download, the "Install and Relaunch" window stayed behind until the
+      flame was clicked. Fixed for everyone: DockIcon.swift shows a Dock icon + app menu (About, Check for
+      Updates…, Hide, Quit, ⌘M/⌘W) while any Pyralis window is open (welcome, Sparkle's, About), so ⌘Tab,
+      the Dock and window managers find it; clicking it brings the window back. Verified: app type
+      "UIElement" → "Foreground" while the welcome window is open.
+      Alex: Macs mostly sleep, so start-only checks are too rare → also check after waking from sleep, at
+      most once a day (didWakeNotification, 60 s later so Wi-Fi is back; no repeating timer).
+      Uninstall/zap now also removes Sparkle's files (Caches + HTTPStorages + Preferences for the bundle id).
+      Alex: no popups out of nowhere → automatic checks are silent. `installUpdatesAutomatically` (config +
+      welcome tick, default true): Sparkle downloads quietly and Pyralis installs + restarts while nothing
+      is on screen (tested: 0.4.0 → 0.4.1 in ~2 s, no window). Needed `SUAllowsAutomaticUpdates = true` in
+      Info.plist (Sparkle disallows quiet downloads when its own timer checks are off). Off: only
+      `checkForUpdateInformation` + "Update to Pyralis x.y.z…" in the menu (first try let Sparkle prepare a
+      hidden window with WebKit: 12 → 23 MB; fixed, back to 12 MB).
+      Measured idle (29 Nov 2026): 0.0% CPU, 0 energy impact, ~0 wakeups, 12 MB footprint; start-up incl.
+      the update check: 0.11 s CPU in total.
+      Tick after the next GitHub test run signs the update with the secret.
 - [ ] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes
       and how to undo it, updates.
 - [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
@@ -181,9 +212,11 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 
 ## v1.0 — public release 🎉
 - [ ] Everything above done, tested on a fresh macOS user account, release notes written.
-- [ ] Before making the repo public: move the personal parts of CLAUDE.md (how Alex likes to work,
-  his own folders and setup) into a private, git-ignored file and keep the project rules public; scan
-  the files and the git history for secrets (old commits become public too).
+- [ ] Before making the repo public: scan the files and the git history for secrets (old commits
+  become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
+  voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
+  rules. Older commits still contain the earlier personal lines (nothing secret); decide whether to
+  rewrite history before going public.
 
 ## v1.x — the themes system
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).

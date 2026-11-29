@@ -29,6 +29,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKeys: HotKeyCenter?
     private var menuBar: MenuBarController?
     private var welcome: WelcomeController?
+    private let updates = Updates()
     private var registeredShortcuts: [String] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -38,13 +39,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let overlay = OverlayController(store: store)
         self.overlay = overlay
         if store.config.showMenuBarIcon {
-            menuBar = MenuBarController(store: store, overlay: overlay) { [weak self] in self?.showWelcome() }
+            menuBar = MenuBarController(store: store, overlay: overlay, updates: updates) { [weak self] in self?.showWelcome() }
         }
         hotKeys = HotKeyCenter()
         registerShortcuts()
         // Changed shortcuts in config.json work as soon as Pyralis reads the file again
         // (when a picker or the menu opens).
-        store.onConfigReload = { [weak self] in self?.registerShortcuts() }
+        store.onConfigReload = { [weak self] in
+            guard let self else { return }
+            registerShortcuts()
+            updates.setInstallAutomatically(store.config.installUpdatesAutomatically)
+        }
+        // A quiet update check now, then after waking from sleep (at most daily) and on request (Updates.swift).
+        // A downloaded update only installs while nothing of Pyralis is on screen.
+        updates.isBusy = { overlay.isOpen || DockIcon.isShown }
+        updates.start(installAutomatically: store.config.installUpdatesAutomatically)
+        if updates.available { DockIcon.checkForUpdates = { [weak self] in self?.updates.checkNow() } }
 
         if store.state.welcomeShown {
             startSetup()
@@ -114,8 +124,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Opening Pyralis again while it's running (from Finder, Spotlight or Launchpad) opens the wallpaper
-    /// picker, so there's always a way in, even with the menu bar icon hidden.
+    /// picker, so there's always a way in, even with the menu bar icon hidden. While a window has the Dock
+    /// icon showing (DockIcon.swift), clicking it brings that window back instead (also when minimised).
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if DockIcon.isShown { return true }
         overlay?.toggle(.wallpapers)
         return false
     }
