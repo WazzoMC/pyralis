@@ -127,6 +127,10 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   opens the standard Mac About window (icon, version, GitHub link, MIT licence line).
 - [ ] GitHub Actions builds the app on every version tag (`v0.5.0`, …) and attaches it to a GitHub Release,
       so users never need Xcode or the developer tools.
+      Written (29 Nov 2026): `.github/workflows/release.yml` + `.github/release-notes.md` (install steps
+      incl. Open Anyway). Tag → build with scripts/make-app.sh, zip with ditto, `gh release create`;
+      manual "Run workflow" → build only (zip as artifact). Steps tested locally; waiting for the first
+      test run on GitHub before ticking.
 - [ ] DMG ("drag Pyralis to Applications") on the release page.
 - [ ] Homebrew tap `WazzoMC/homebrew-tap` with a cask: `brew install --cask wazzomc/tap/pyralis`
       (check how Homebrew handles unsigned apps by then).

@@ -1,0 +1,57 @@
+# Builds Pyralis on one of GitHub's Macs, so nobody needs Xcode to install it.
+#   • Push a version tag (git tag v0.5.0 && git push origin v0.5.0) → builds the app and publishes
+#     a GitHub Release with Pyralis-0.5.0.zip attached. The tag must match the VERSION file.
+#   • "Run workflow" on the Actions tab (or `gh workflow run release.yml`) → only builds, to test;
+#     the zip is attached to that run (Artifacts), nothing is published.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to create the release
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version
+        id: version
+        run: |
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          swift --version
+          # A tag that doesn't match VERSION would publish the wrong number, so stop here.
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME but VERSION says $VERSION. Change one so they match (v$VERSION)."
+            exit 1
+          fi
+
+      - name: Build Pyralis.app (Apple silicon + Intel)
+        run: scripts/make-app.sh
+
+      - name: Zip it
+        # ditto keeps the app's signature and permissions intact (plain zip can break them).
+        run: ditto -c -k --keepParent .build/Pyralis.app "Pyralis-${{ steps.version.outputs.version }}.zip"
+
+      - name: Keep the zip (test runs)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pyralis-${{ steps.version.outputs.version }}
+          path: Pyralis-${{ steps.version.outputs.version }}.zip
+
+      - name: Publish the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "Pyralis-$VERSION.zip" \
+            --title "Pyralis $VERSION" \
+            --notes-file .github/release-notes.md \
+            --generate-notes

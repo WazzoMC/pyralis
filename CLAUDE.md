@@ -77,7 +77,10 @@ Work through its items **in the order they're listed**; if one is skipped, say s
      git tag vX.Y.Z
      git push origin vX.Y.Z
      ```
-  The tag is `v` + exactly what's in `VERSION` (`v0.4.0`, not `v0.4`). Once the GitHub release build
-  exists, pushing the tag is what publishes a release.
+  The tag is `v` + exactly what's in `VERSION` (`v0.4.0`, not `v0.4`). Pushing the tag publishes the
+  release: `.github/workflows/release.yml` builds the app on GitHub (`scripts/make-app.sh`), zips it and
+  creates the GitHub Release (install steps from `.github/release-notes.md` + the commits since the last
+  tag). It refuses a tag that doesn't match `VERSION`. To test the build without publishing:
+  `gh workflow run release.yml` (the zip ends up under that run's Artifacts).
 - A bug-fix release between milestones bumps the last number (`0.5.0` → `0.5.1`), same steps.
 - Released so far: v0.4.0 (28 Nov 2026).
