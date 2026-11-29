@@ -154,7 +154,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       (expires 29 Nov 2027). Test run 29 Nov 2026: the token works and the generated cask is right (test
       runs show it but don't push). First real push: the v0.5.0 release. Works for other people only
       once WazzoMC/pyralis is public (Homebrew downloads the DMG from its release page).
-- [ ] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when
+- [x] Updates: Sparkle, with "Check for updates…" in the menu. Checks only when Pyralis starts and when
       clicked, never on a background timer. Homebrew users can also `brew upgrade`.
       Built 29 Nov 2026: Sparkle 2.10.1 (exact pin, SwiftPM) → `Updates.swift`, menu item, framework
       embedded by make-app.sh (verified `codesign --deep --strict`; runs, 11 MB footprint). Feed:
@@ -184,7 +184,9 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       hidden window with WebKit: 12 → 23 MB; fixed, back to 12 MB).
       Measured idle (29 Nov 2026): 0.0% CPU, 0 energy impact, ~0 wakeups, 12 MB footprint; start-up incl.
       the update check: 0.11 s CPU in total.
-      Tick after the next GitHub test run signs the update with the secret.
+      GitHub test run passed 29 Nov 2026: DMG + zip + appcast.xml; the zip's EdDSA signature verifies with
+      the public key (`sign_update --verify`); the app inside has the feed, the key,
+      SUAllowsAutomaticUpdates and Sparkle.framework, and passes `codesign --deep --strict`.
 - [ ] README rewritten for regular users: install (incl. "Open Anyway"), first start, what Pyralis changes
       and how to undo it, updates.
 - [ ] Dotfiles install script installs Pyralis via the tap (always the latest version)
