@@ -6,10 +6,18 @@ import SwiftUI
 
 struct OverlayRoot: View {
     @ObservedObject var model: PickerModel
+    /// The folder tabs and the key hints stay out of the way: the hints show when the mouse comes near
+    /// the bottom, the tabs when it comes near them or for a moment after ↑/↓ (`model.tabsFlash`).
+    @State private var mouseNearTabs = false
+    @State private var mouseNearHints = false
+    @State private var tabsFrame: CGRect = .zero
+    @State private var hintsFrame: CGRect = .zero
 
     private var accent: Color {
         Color(hex: model.mode == .themes ? model.highlightedTheme.accent : model.theme.accent)
     }
+
+    private var tabsVisible: Bool { mouseNearTabs || model.tabsFlash }
 
     var body: some View {
         ZStack {
@@ -42,20 +50,40 @@ struct OverlayRoot: View {
                 }
                 .frame(height: 30)
                 .padding(.horizontal, 56)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("overlay")) } action: { tabsFrame = $0 }
+                .revealed(tabsVisible, from: -6)
                 .padding(.bottom, 4)
                 content
                 Spacer(minLength: 16)
                 if let problem = model.problem {
-                    ProblemPill(text: problem)
+                    ProblemPill(text: problem) // a problem always shows: it shouldn't go unnoticed
                         .padding(.bottom, 10)
                 }
                 HintBar(model: model)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("overlay")) } action: { hintsFrame = $0 }
+                    .revealed(mouseNearHints, from: 6)
                     .padding(.bottom, 56)
             }
             // Opening: "pop" grows the picker in from 92% with a little spring (like Hyprland's popin),
             // "fade" only fades it in, "none" shows it straight away. Closing plays it backwards.
             .scaleEffect(model.presented || model.openStyle != "pop" ? 1 : 0.92)
             .opacity(model.presented || model.openStyle == "none" ? 1 : 0)
+        }
+        .coordinateSpace(.named("overlay"))
+        // Only called while the picker is open and the mouse moves: nothing runs while it's still.
+        .onContinuousHover(coordinateSpace: .named("overlay")) { phase in
+            var nearTabs = false
+            var nearHints = false
+            if case .active(let point) = phase {
+                // "Near" = a band around the tab row (down to the top of the cards), and the area
+                // around and below the hint bar.
+                nearTabs = point.y > tabsFrame.minY - 60 && point.y < tabsFrame.maxY + 4
+                nearHints = point.y > hintsFrame.minY - 80
+                    && point.x > hintsFrame.minX - 120 && point.x < hintsFrame.maxX + 120
+            }
+            // Only touch the state when it changes, so moving the mouse doesn't redraw the picker.
+            if nearTabs != mouseNearTabs { mouseNearTabs = nearTabs }
+            if nearHints != mouseNearHints { mouseNearHints = nearHints }
         }
         .animation(.easeOut(duration: 0.2), value: model.mode)
         .onAppear {
@@ -115,6 +143,19 @@ struct OverlayRoot: View {
                           isActive: theme.id == model.store.state.theme)
             }
         }
+    }
+}
+
+extension View {
+    /// Fades the view in and out (sliding a few points from `offset`; just a fade with Reduce motion).
+    /// It keeps its space while hidden, so nothing else moves, and can't be clicked.
+    func revealed(_ visible: Bool, from offset: CGFloat) -> some View {
+        let slide = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : offset
+        return self
+            .opacity(visible ? 1 : 0)
+            .offset(y: visible ? 0 : slide)
+            .allowsHitTesting(visible)
+            .animation(.easeInOut(duration: visible ? 0.2 : 0.35), value: visible)
     }
 }
 

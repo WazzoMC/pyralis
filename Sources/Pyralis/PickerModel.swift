@@ -31,6 +31,10 @@ final class PickerModel: ObservableObject {
     @Published var presented = false
     /// A typo in config.json or a shortcut that didn't work, shown above the key hints.
     @Published private(set) var problem: String?
+    /// True for a moment after ↑/↓, so you see which folder you're in. The tabs stay hidden otherwise,
+    /// unless the mouse is near them (OverlayRoot).
+    @Published private(set) var tabsFlash = false
+    private var tabsHide: Task<Void, Never>?
 
     let store: Store
     var onClose: (() -> Void)?
@@ -64,6 +68,8 @@ final class PickerModel: ObservableObject {
 
     func prepare(_ mode: Mode) {
         self.mode = mode
+        tabsHide?.cancel()
+        tabsFlash = false
         store.reloadConfig()
         problem = ([store.configProblem].compactMap { $0 } + store.shortcutProblems).first
         themeIndex = ThemeDef.all.firstIndex { $0.id == store.state.theme } ?? 0
@@ -120,6 +126,19 @@ final class PickerModel: ObservableObject {
     func nextScope(_ step: Int) {
         guard mode == .wallpapers, !scopes.isEmpty else { return }
         selectScope((scopeIndex + step + scopes.count) % scopes.count)
+        flashTabs()
+    }
+
+    /// Shows the folder tabs, then hides them 2.5 s after the last ↑/↓. One sleeping task, no timer:
+    /// each press cancels the previous one and starts the countdown again.
+    private func flashTabs() {
+        tabsFlash = true
+        tabsHide?.cancel()
+        tabsHide = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            guard !Task.isCancelled else { return }
+            self?.tabsFlash = false
+        }
     }
 
     func selectScope(_ index: Int) {

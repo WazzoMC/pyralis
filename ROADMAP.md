@@ -237,6 +237,21 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   (fetch-depth 0), writes the notes on every run (visible in test runs' logs) and publishes with them.
   Tested locally for 0.5.0 and a pretend 0.5.1, with and without a handwritten file.
 - [ ] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
+  29 Nov 2026: README top now has shields.io badges (release, downloads, stars: live once the repo is
+  public; macOS 14+, Apple silicon + Intel, MIT: static), the theme picker as the big picture, and a
+  Showcase section with the wallpaper picker (`assets/screenshots/`, 1600 px JPEGs, ~300 KB each).
+  Still to do: a 10–15 s video of a theme switch (re-record with a neutral desktop: no GitHub profile,
+  no Finder with project names; shrink under 10 MB, upload through GitHub's web editor so it plays
+  inline) and "whole Mac follows" shots. The first rice shots showed Alex's profile/location, kept out.
+- [ ] Starter wallpapers: check they're OK to share before going public (some are anime/fan art by
+  other people). Keep free-to-use ones, credit artists, or swap the rest (WazzoMC/pyralis-wallpapers).
+  30 Nov 2026: README has a "Wallpaper credits" note (not Alex's; artists can ask for credit or
+  removal through an issue on pyralis-wallpapers). Checking each picture is still to do.
+- [x] **Calmer picker** (30 Nov 2026): the key hints at the bottom only fade in when the mouse comes
+  near them; the folder tabs only when you press ↑/↓ (gone 2.5 s after the last press, one sleeping
+  Task, no timer) or move the mouse near them. Both keep their space, so the cards never move. Mouse
+  tracking is `onContinuousHover` (only runs while the picker is open and the mouse moves). A config
+  problem pill always shows.
 - [ ] **Bug (found in the fresh-account test, 29 Nov 2026):** applying a theme changed the accent colour
   (Orange) and the folder colour, but **Icon & widget style stayed on "Dark" (Auto)** instead of going to
   **Tinted**, so the icons never get the theme's colour. Alex: a theme should set **Tinted + Auto**.
@@ -262,6 +277,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
 - [ ] Community themes.
 - [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.
+- [ ] Alex go and make more themes!! I want to make flexoki light, etc.. :)
 
 ## Later ideas
 - [x] Theme more apps: Starship palette, btop, bat, fzf AND VS CODE!! (`AppThemes.swift`, one

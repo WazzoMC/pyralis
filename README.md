@@ -13,6 +13,19 @@
   <a href="docs/troubleshooting.md">Help</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/WazzoMC/pyralis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/WazzoMC/pyralis?style=for-the-badge&labelColor=1e1e2e&color=fab387&label=release"></a>
+  <a href="https://github.com/WazzoMC/pyralis/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/WazzoMC/pyralis/total?style=for-the-badge&labelColor=1e1e2e&color=f38ba8"></a>
+  <a href="https://github.com/WazzoMC/pyralis/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/WazzoMC/pyralis?style=for-the-badge&labelColor=1e1e2e&color=f9e2af"></a>
+  <img alt="macOS 14 or newer" src="https://img.shields.io/badge/macOS-14%2B-cba6f7?style=for-the-badge&labelColor=1e1e2e&logo=apple&logoColor=cdd6f4">
+  <img alt="Apple silicon and Intel" src="https://img.shields.io/badge/Apple_silicon_%2B_Intel-89b4fa?style=for-the-badge&labelColor=1e1e2e">
+  <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-a6e3a1?style=for-the-badge&labelColor=1e1e2e"></a>
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/theme-picker.jpg" alt="The Pyralis theme picker: theme cards in a 3D cover flow, each with its wallpaper and colours" width="100%">
+</p>
+
 Press a shortcut and your wallpapers fly in as a 3D cover-flow picker. Pick one and it sweeps in with
 a smooth animation. Pick a **theme** instead, and in under a second your wallpaper, light/dark mode,
 macOS's accent and folder colours, your terminal, your code editor and more all switch to match.
@@ -28,6 +41,17 @@ macOS's accent and folder colours, your terminal, your code editor and more all 
 
 > In old stories, the *pyralis* was a tiny winged creature that lived inside fire. This app is the
 > little thing that keeps your setup lit 🔥.
+
+## Showcase
+
+<p align="center">
+  <img src="assets/screenshots/wallpaper-picker.jpg" alt="The wallpaper picker: a tab per theme and the wallpapers in a 3D cover flow" width="100%">
+</p>
+
+<p align="center">
+  <img src="assets/screenshots/theme-picker-monolith.jpg" alt="The theme picker with Monolith selected" width="100%">
+</p>
+<!-- More screenshots and a short video go here. -->
 
 ---
 
@@ -90,6 +114,10 @@ while one of its windows is open.) You can open the welcome window again any tim
 
 **Hyper** means **Control + Option + Command** pressed together. Many people turn Caps Lock into a
 Hyper key, which makes it just Caps Lock + B. You can also [choose your own shortcuts](docs/settings.md#use-different-shortcuts).
+
+To keep the picker clean, these hints hide until you need them: move the mouse to the bottom of the
+picker to see them. The folder tabs appear for a moment when you press ↑ or ↓, or when you move the
+mouse near them.
 
 **The wallpaper picker** has a tab per theme (your current theme first) and a **macOS** tab with
 Apple's own wallpapers. Its last card opens System Settings for the live and video wallpapers.
@@ -193,6 +221,12 @@ All settings: [docs/settings.md](docs/settings.md).
 Your wallpapers stay yours. Pyralis leaves your apps on the last theme. To put everything back the
 way it was (your original macOS colours are saved in `~/.config/pyralis/macos-colors.pyralis-backup.json`),
 follow [undo everything](docs/what-pyralis-changes.md#undo-everything).
+
+## Wallpaper credits
+
+The starter wallpapers are the work of many talented artists. I didn't make them, I just love them.
+If one of them is yours and you'd like to be credited, or you'd rather it wasn't included, please
+[open an issue](https://github.com/WazzoMC/pyralis-wallpapers/issues) and I'll sort it out right away. 💛
 
 ## License
 
