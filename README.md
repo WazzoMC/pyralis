@@ -51,7 +51,8 @@ macOS's accent and folder colours, your terminal, your code editor and more all 
 <p align="center">
   <img src="assets/screenshots/theme-picker-monolith.jpg" alt="The theme picker with Monolith selected" width="100%">
 </p>
-<!-- More screenshots and a short video go here. -->
+
+https://github.com/user-attachments/assets/3d4acb82-9359-4e71-b8d9-ca36fa98b3d0
 
 ---
 
