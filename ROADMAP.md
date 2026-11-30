@@ -327,6 +327,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   Tested in a fake home (`CFFIXED_USER_HOME`) with the real app: every case as expected.
 
 ## v1.x — the themes system
+- [ ] Fix the glitch that happens when I use OPT instead of HYPR
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
 - [ ] Docs: "how to make your own theme".
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
