@@ -33,7 +33,7 @@ Applying a theme changes:
 | eza | Writes `~/.config/eza/theme.yml` (yours, if you had one, is kept as `theme.yml.pyralis-backup`). eza reads it every time, so `ls` changes straight away | `"applyEza": false` |
 | lazygit | Replaces only the `theme:` block under `gui:` in lazygit's `config.yml` (adds it the first time). Used the next time lazygit starts | `"applyLazygit": false` |
 | tmux | Writes `~/.config/tmux/pyralis-theme.conf` and adds `source-file` for it to your `tmux.conf` once. A running tmux loads it straight away. Skipped if your tmux already uses a theme plugin (Catppuccin, Dracula, Nord, …), so the two don't fight | `"applyTmux": false` |
-| VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches | `"applyVSCode": false` |
+| VS Code, VSCodium, Cursor | Sets `"workbench.colorTheme"` in `settings.json`. The themes are installed on first start (see below); if one is still missing, it uses VS Code's default light or dark theme for a moment, installs it and then switches. The macOS theme uses VS Code's own Auto instead (`window.autoDetectColorScheme` + `workbench.preferredLight/DarkColorTheme`) | `"applyVSCode": false` |
 | Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
 | Zen browser (**off by default**) | Sets Zen's **accent colour** (selected tab, highlights, buttons) with one line in each profile's `user.js`. Shows up the **next time Zen starts**. Your spaces and their gradients are never touched, so custom spaces and mods like Transparent Zen keep working. While this is on, Zen's own accent setting is reset to the theme's at every start | Off already; turn on with `"applyZen": true` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
@@ -100,10 +100,12 @@ The Mac's own look, and the easy way back to Apple's colours after trying the ot
 - **Terminals in Apple's system colours:** Ghostty gets `theme = light:Apple System Colors Light,dark:Apple System Colors`,
   so it switches by itself. Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, eza, lazygit and tmux
   only take one set of colours, so Pyralis writes the light or the dark one, and the other one when
-  macOS switches (macOS tells Pyralis; nothing runs in between).
-
-For now it leaves your code editors, Neovim, Obsidian and Zen on the theme they had. Making them follow
-is the next step.
+  macOS switches (macOS tells Pyralis; nothing runs in between). Neovim too: the built-in `default`
+  colour scheme, and open windows switch live.
+- **VS Code, VSCodium, Cursor:** their own Auto (`"window.autoDetectColorScheme": true`) with the built-in
+  **Default Light Modern** / **Default Dark Modern**. Picking another theme sets it back to `false`.
+- **Obsidian:** its own default theme, set to **Adapt to system**.
+- **Zen** (if on): Apple blue as the accent.
 
 ## Light/dark mode and wallpapers per theme
 

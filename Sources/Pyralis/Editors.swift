@@ -34,6 +34,14 @@ extension Applier {
             let settings = Paths.home.appendingPathComponent(editor.settings)
             // Skip editors you don't have.
             guard cli(of: editor) != nil || FileManager.default.fileExists(atPath: settings.path) else { continue }
+            // The macOS theme: the editor's own Auto, switching between its built-in light and dark theme
+            // with the Mac. Any other theme turns that off again, or the editor would ignore it.
+            setSetting("window.autoDetectColorScheme", theme.auto ? "true" : "false", in: settings, add: theme.auto)
+            if theme.auto {
+                setSetting("workbench.preferredLightColorTheme", "\"Default Light Modern\"", in: settings)
+                setSetting("workbench.preferredDarkColorTheme", "\"Default Dark Modern\"", in: settings)
+                continue
+            }
             if let value = installedTheme(theme, in: editor) {
                 setColorTheme(value, in: settings)
                 continue
@@ -128,25 +136,31 @@ extension Applier {
         return theme.vscode.lazy.compactMap { installed[$0] }.first
     }
 
-    /// settings.json may contain comments, so edit the one line instead of rewriting it as JSON.
-    /// VS Code notices the change and switches by itself.
     private static func setColorTheme(_ value: String, in settings: URL) {
+        setSetting("workbench.colorTheme", "\"\(value)\"", in: settings)
+    }
+
+    /// settings.json may contain comments, so edit the one line instead of rewriting it as JSON.
+    /// VS Code notices the change and switches by itself. `value` is written as it is: a quoted string
+    /// or true/false. With `add` false, a setting that isn't there yet is left out.
+    private static func setSetting(_ name: String, _ value: String, in settings: URL, add: Bool = true) {
+        let key = "\"\(name)\""
         // An editor that's installed but has never saved a setting has no settings.json yet.
         if !FileManager.default.fileExists(atPath: settings.path) {
+            guard add else { return }
             try? FileManager.default.createDirectory(at: settings.deletingLastPathComponent(), withIntermediateDirectories: true)
-            writeIfChanged("{\n    \"workbench.colorTheme\": \"\(value)\"\n}\n", to: settings)
+            writeIfChanged("{\n    \(key): \(value)\n}\n", to: settings)
             return
         }
         editLines(of: settings) { lines in
             var out = lines
-            let key = "\"workbench.colorTheme\""
             if let index = out.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix(key) }) {
                 let line = out[index]
                 let indent = line.prefix { $0 == " " || $0 == "\t" }
                 let comma = line.trimmingCharacters(in: .whitespaces).hasSuffix(",") ? "," : ""
-                out[index] = "\(indent)\(key): \"\(value)\"\(comma)"
-            } else if let brace = out.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "{" }) {
-                out.insert("    \(key): \"\(value)\",", at: brace + 1)
+                out[index] = "\(indent)\(key): \(value)\(comma)"
+            } else if add, let brace = out.firstIndex(where: { $0.trimmingCharacters(in: .whitespaces) == "{" }) {
+                out.insert("    \(key): \(value),", at: brace + 1)
             }
             return out
         }

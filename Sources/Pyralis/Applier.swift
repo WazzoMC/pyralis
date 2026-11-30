@@ -143,12 +143,9 @@ enum Applier {
         // These follow the macOS theme's light/dark Auto by themselves.
         if config.applyBar { setBarTheme(theme) }
         if config.applyGhostty { setGhostty(theme) }
-        applyFixedColors(theme.flavour(dark: Appearance.isDark), config: config)
-        // The macOS theme's editors come next (ROADMAP).
-        guard !theme.auto else { return }
         if config.applyVSCode { setVSCode(theme) }
-        if config.applyNeovim { setNeovim(theme) }
         if config.applyObsidian { setObsidian(theme, config: config) }
+        applyFixedColors(theme.flavour(dark: Appearance.isDark), config: config)
         if config.applyZen { setZen(theme) }
     }
 
@@ -171,6 +168,7 @@ enum Applier {
         if config.applyEza { setEza(theme) }
         if config.applyLazygit { setLazygit(theme) }
         if config.applyTmux { setTmux(theme) }
+        if config.applyNeovim { setNeovim(theme) } // open Neovim windows switch live
     }
 
     // MARK: Bar (OmniShell)

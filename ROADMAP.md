@@ -270,7 +270,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   and "Dark" buttons are both Regular), and Alex's Tinted + Auto read back as 6 = `TintedAutomatic`.
   The real bug: `setIconTint` kept your style family (Regular stayed Regular). It now always sets 6
   (Tinted + Auto), which means the same on older macOS. docs/what-pyralis-changes.md updated.
-- [ ] **A "macOS" theme: the Mac's own look** (Alex, 29 Nov 2026; nice to have, may move to v1.x):
+- [x] **A "macOS" theme: the Mac's own look** (Alex, 29 Nov 2026; done 30 Nov 2026):
   accent Multicolor (or Blue), text highlight Automatic, icon & widget style Default (Auto), folder colour
   Automatic, light/dark Auto, and macOS's own wallpapers (the picker's macOS tab). Doubles as the easy
   way back to Apple's colours after trying the other themes.
@@ -287,9 +287,11 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     the other when macOS switches: PyralisApp listens for `AppleInterfaceThemeChangedNotification`
     → `Applier.followAppearance` (only while the macOS theme is on; no timer). OmniShell bar: its own
     `native` theme.
-  - [ ] Step 3, editors: VS Code/Cursor `Default Light Modern`/`Default Dark Modern` with
-    `window.autoDetectColorScheme`; Neovim `default`; Obsidian's own theme + "Adapt to system"
-    (code ready in Obsidian.swift, just not called yet); Zen accent Apple blue.
+  - [x] Step 3, editors: VS Code/VSCodium/Cursor `window.autoDetectColorScheme: true` +
+    `workbench.preferredLight/DarkColorTheme` = Default Light/Dark Modern (any other theme sets it back to
+    false; `Editors.setSetting` edits one line of settings.json). Neovim `default`, now in the fixed-colours
+    group (follows each switch, open windows reload). Obsidian: own theme (`cssTheme` "") + "system".
+    Zen accent Apple blue.
 - [ ] Before making the repo public: scan the files and the git history for secrets (old commits
   become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
