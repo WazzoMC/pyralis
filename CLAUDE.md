@@ -112,4 +112,5 @@ Work through its items **in the order they're listed**; if one is skipped, say s
   make a new one the same way and run `gh secret set TAP_TOKEN -R WazzoMC/pyralis`. It refuses a tag that doesn't match `VERSION`. To test the build without publishing:
   `gh workflow run release.yml` (the zip ends up under that run's Artifacts).
 - A bug-fix release between milestones bumps the last number (`0.5.0` → `0.5.1`), same steps.
-- Released so far: v0.4.0 (28 Nov 2026), v0.5.0 (29 Nov 2026, the first release built and published by GitHub).
+- Released so far: v0.4.0 (28 Nov 2026), v0.5.0 (29 Nov 2026, the first release built and published by GitHub),
+  v1.0.0 (30 Nov 2026, the public release: macOS theme, Restore Original Setup, Option+B).

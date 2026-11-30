@@ -217,8 +217,14 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
       sets FZF_DEFAULT_OPTS_FILE (Pyralis's colours) and resets FZF_DEFAULT_OPTS (drops old --color),
       and now also `unset BAT_THEME` (29 Nov 2026), so bat reads ~/.config/bat/config.
 
-## v1.0 — public release 🎉
-- [ ] Everything above done, tested on a fresh macOS user account, release notes written.
+## v1.0 — public release 🎉 ✅ (done 30 Nov 2026, released as v1.0.0)
+- [x] Everything above done, tested on a fresh macOS user account, release notes written.
+  Second fresh-account test, 30 Nov 2026 ("Pyralis Test", the 1.0.0 DMG from /Users/Shared with a
+  quarantine flag): install + Open Anyway, welcome (mentions Restore), starter download, ⌥B/⌥⇧B, themes
+  (icon style Tinted ✓), macOS theme, Restore twice with a theme in between, About 1.0.0, Launch at Login:
+  all worked. Check for Updates said "error retrieving update information": the repo was still private,
+  so releases/latest/download/appcast.xml gave anonymous users a 404. Fixed by making the repo public.
+  Release notes: .github/release-notes/v1.0.0.md.
   Fresh-account test, 29 Nov 2026 (user "Alex2", real v0.5.0 DMG from /Users/Shared with a Safari
   quarantine flag): DMG window, drag to Applications, Open Anyway, welcome window, flame menu, both
   pickers, themes (light/dark + colours), About and Launch at Login all worked. Starter download and
