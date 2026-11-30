@@ -292,7 +292,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     false; `Editors.setSetting` edits one line of settings.json). Neovim `default`, now in the fixed-colours
     group (follows each switch, open windows reload). Obsidian: own theme (`cssTheme` "") + "system".
     Zen accent Apple blue.
-- [ ] Before making the repo public: scan the files and the git history for secrets (old commits
+- [x] Before making the repo public: scan the files and the git history for secrets (old commits
   become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
   rules. Older commits still contain the earlier personal lines (nothing secret); decide whether to
@@ -302,8 +302,23 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   is the public half (45 bytes). Images: only the icon, DMG background and 3 screenshots, no GPS data.
   The old CLAUDE.md lines are harmless ("Owner: Alex (beginner…)", his setup). The two commits with an
   AI credit line exist only in `refs/original/…` (a local filter-branch backup), not on GitHub.
-  **Left to decide:** Alex's personal gmail is the author email on every commit (public once the repo is).
-- [ ] if people already have their own themes and setups installed, how can they easily back up everything and like when they install pyralis, they try some themes, they dont like it, how can they easily go back to how everything was before?
+  Email done 30 Nov 2026: GitHub's "keep my email private" + "block pushes that expose it" on, git's
+  global user.email = the noreply address, and `git filter-repo --mailmap` rewrote all commits (files,
+  messages and dates checked identical to a `--mirror` backup), then force-pushed `main` + both tags with
+  the Release workflow disabled for the moment (no runs started; releases untouched).
+  Old personal lines in CLAUDE.md kept (harmless). Delete `../pyralis-backup.git` once happy (it still
+  has the old history with the gmail).
+- [x] if people already have their own themes and setups installed, how can they easily back up everything and like when they install pyralis, they try some themes, they dont like it, how can they easily go back to how everything was before?
+  Done 30 Nov 2026: **flame › Restore Original Setup…** (also `open -a Pyralis --args --restore`), `Restore.swift`.
+  Confirms first, then: files Pyralis created (`created-files.json`, noted by `writeIfChanged`) are removed
+  (Pyralis-only files) or moved aside (shared ones); every `.pyralis-backup` found in the places Pyralis
+  edits (scanned on click, so older backups count too; symlinked folders followed) is copied back and kept,
+  so restore → theme → restore works any number of times; macOS colours + icon style (names → numbers,
+  order checked on macOS 27) + light/dark (now in the colours backup) and the wallpaper
+  (`original-wallpaper.pyralis-backup.json`, saved before the first wallpaper change) come back. Files
+  that might hold hand edits are saved as `.pyralis-before-restore` first. `state.restored` clears the
+  picker's active mark and stops the Neovim plugin file coming back at start. The welcome window says it.
+  Tested in a fake home (`CFFIXED_USER_HOME`) with the real app: every case as expected.
 
 ## v1.x — the themes system
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).

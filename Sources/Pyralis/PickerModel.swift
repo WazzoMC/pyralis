@@ -192,6 +192,7 @@ final class PickerModel: ObservableObject {
                 store.state.wallpapers[theme.id] = wallpaper.path
             }
             store.state.theme = theme.id
+            store.state.restored = false
             store.saveState()
             rebuildScopes()
         }

@@ -81,6 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             overlay.toggle(.wallpapers)
         } else if CommandLine.arguments.contains("--welcome") {
             showWelcome()
+        } else if CommandLine.arguments.contains("--restore") { // the same as flame › Restore Original Setup…
+            DispatchQueue.main.async { [store] in Restore.confirmAndRun(store: store) }
         }
     }
 

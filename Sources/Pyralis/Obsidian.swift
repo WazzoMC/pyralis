@@ -19,7 +19,7 @@ extension Applier {
     private static var obsidianDownloads: Set<String> = []
 
     /// The .obsidian folder of every vault Obsidian knows about (empty if Obsidian isn't installed).
-    private static func obsidianVaults() -> [URL] {
+    static func obsidianVaults() -> [URL] {
         guard appInstalled("Obsidian"),
               let data = try? Data(contentsOf: obsidianVaultList),
               let list = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],

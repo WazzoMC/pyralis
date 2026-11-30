@@ -144,7 +144,7 @@ struct OverlayRoot: View {
                       onConfirm: { model.themeIndex = $0; model.confirm() }) { index, isCenter in
                 let theme = ThemeDef.all[index]
                 ThemeCard(theme: theme, wallpaper: model.wallpaper(for: theme), isCenter: isCenter,
-                          isActive: theme.id == model.store.state.theme)
+                          isActive: theme.id == model.store.state.theme && !model.store.state.restored)
             }
         }
     }

@@ -63,6 +63,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Obsidian.swift` — community themes per vault (same hybrid install), `appearance.json`.
 - `Browsers.swift` — Zen accent colour via `user.js` (off by default; next start; spaces never touched). No Firefox/Chrome on purpose.
 - `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
+- `Restore.swift` — flame › Restore Original Setup… (and `--restore`): backups back, created files
+  (`created-files.json`) removed, macOS colours/light-dark/wallpaper back; `.pyralis-before-restore` safety copies.
 
 ## Gotchas of the apps Pyralis edits
 - OmniWM 0.8: `~/.config/omniwm/settings.toml` is strict TOML. Edit values in place, line by line.

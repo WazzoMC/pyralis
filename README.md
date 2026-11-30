@@ -35,8 +35,8 @@ macOS's accent and folder colours, your terminal, your code editor and more all 
 - **Works on any Mac:** Pyralis changes the apps you have and quietly skips the rest.
 - **Light as a feather:** while it waits, it uses 0% CPU and about 12 MB of memory, less than one
   browser tab. [The numbers](#light-as-a-feather).
-- **Safe:** it never touches your own pictures, and keeps a backup before it changes any app's
-  settings, so everything can be undone.
+- **Safe to try:** it never touches your own pictures, and keeps a copy of everything before it changes
+  it. One click on **Restore Original Setup…** puts your Mac back the way it was, any time.
 - **Free and open source** (MIT licence), and it updates itself, quietly.
 
 > In old stories, the *pyralis* was a tiny winged creature that lived inside fire. This app is the
@@ -129,6 +129,7 @@ wallpaper you last picked for that theme.
 
 - **About Pyralis** and **Check for Updates…**
 - **Open Wallpaper Folder** and **Open Config File** (your settings)
+- **Restore Original Setup…** puts back how everything was before Pyralis (see below)
 - **Welcome…** to change which apps a theme changes
 - **Launch at Login** and **Quit Pyralis**
 - A **warning** at the top if something's wrong, like a typo in your settings or a shortcut another
@@ -148,6 +149,12 @@ wallpaper you last picked for that theme.
 
 Only apps that are on your Mac are touched, and you choose which ones in the welcome window. Before
 Pyralis changes an app's settings file the first time, it keeps a copy next to it (`.pyralis-backup`).
+
+**Changed your mind?** Flame → **Restore Original Setup…** puts back your apps' settings, macOS's
+colours, light/dark mode and your wallpaper, the way they were before Pyralis. The copies stay, so you
+can try themes again and restore again as often as you like. (A settings file you edited by hand in
+the meantime is kept next to it as `.pyralis-before-restore`.)
+
 Every detail, file by file: [what Pyralis changes, and how to undo it](docs/what-pyralis-changes.md).
 
 **Your wallpapers** live in `~/Pictures/pyralis-wallpapers`, one folder per theme. Drop a picture into
@@ -214,13 +221,14 @@ All settings: [docs/settings.md](docs/settings.md).
 
 ## Uninstall
 
-1. Flame → turn off **Launch at Login**, then **Quit Pyralis**.
-2. Delete Pyralis from your Applications folder (Homebrew: `brew uninstall --cask --zap pyralis`).
-3. Optional: delete the `~/.config/pyralis` folder (your settings).
+1. Flame → **Restore Original Setup…** first, if you want your apps and colours back the way they were.
+   (Otherwise they stay on the last theme.)
+2. Flame → turn off **Launch at Login**, then **Quit Pyralis**.
+3. Delete Pyralis from your Applications folder (Homebrew: `brew uninstall --cask --zap pyralis`).
+4. Optional: delete the `~/.config/pyralis` folder (your settings).
 
-Your wallpapers stay yours. Pyralis leaves your apps on the last theme. To put everything back the
-way it was (your original macOS colours are saved in `~/.config/pyralis/macos-colors.pyralis-backup.json`),
-follow [undo everything](docs/what-pyralis-changes.md#undo-everything).
+Your wallpapers stay yours. Already deleted Pyralis without restoring? See
+[undo everything](docs/what-pyralis-changes.md#undo-everything) to do it by hand.
 
 ## Wallpaper credits
 

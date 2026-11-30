@@ -129,6 +129,7 @@ struct PyralisState: Codable {
     var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
     var welcomeShown = false               // true once the welcome window was closed
     var dontOfferMove = false              // "Don't ask again" on "Move Pyralis to Applications?"
+    var restored = false                   // true after Restore Original Setup, until a theme is applied again
 
     init() {}
 
@@ -140,6 +141,7 @@ struct PyralisState: Codable {
         editorThemes = try c.decodeIfPresent([String].self, forKey: .editorThemes) ?? editorThemes
         welcomeShown = try c.decodeIfPresent(Bool.self, forKey: .welcomeShown) ?? welcomeShown
         dontOfferMove = try c.decodeIfPresent(Bool.self, forKey: .dontOfferMove) ?? dontOfferMove
+        restored = try c.decodeIfPresent(Bool.self, forKey: .restored) ?? restored
     }
 }
 

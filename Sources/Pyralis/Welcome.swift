@@ -238,8 +238,8 @@ struct WelcomeView: View {
     }
 
     private var changesNote: String {
-        var parts = ["Only apps on this Mac are listed. Before Pyralis changes one of your settings files "
-                     + "for the first time, it keeps a copy next to it (.pyralis-backup)."]
+        var parts = ["Only apps on this Mac are listed. Before Pyralis changes anything for the first time, "
+                     + "it keeps a copy of how it was. Put everything back any time: flame › Restore Original Setup…"]
         if model.installsThemes { parts.append("The editor and Obsidian themes are installed in the background after you start.") }
         if model.hasShellTools { parts.append("fzf and bat also need one line in your shell setup (see the README).") }
         if model.downloadsWallpapers { parts.append("A starter set of wallpapers is downloaded to ~/Pictures/pyralis-wallpapers.") }

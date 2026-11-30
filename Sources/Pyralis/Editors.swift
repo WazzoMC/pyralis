@@ -61,7 +61,7 @@ extension Applier {
     /// downloads the theme plugins the next time Neovim starts. Your colour scheme only changes once
     /// you pick a theme. (Costs one small file read per start when nothing changed.)
     static func prepareEditorThemes(store: Store) {
-        if store.config.applyNeovim { writeNeovimPlugins() }
+        if store.config.applyNeovim && !store.state.restored { writeNeovimPlugins() } // not after a Restore
         prepareObsidian(store: store)
         guard store.config.applyVSCode else { return }
         for editor in editors where !store.state.editorThemes.contains(editor.name) && cli(of: editor) != nil {

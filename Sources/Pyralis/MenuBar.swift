@@ -48,6 +48,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
         menu.addItem(item("Open Config File", #selector(openConfig)))
+        menu.addItem(item("Restore Original Setup…", #selector(restoreOriginal)))
         menu.addItem(.separator())
         menu.addItem(item("Welcome…", #selector(openWelcome)))
         loginItem.target = self
@@ -100,6 +101,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     // The picker opens after the menu has closed, so it gets the keyboard.
     @objc private func openWallpapers() { DispatchQueue.main.async { self.overlay.toggle(.wallpapers) } }
     @objc private func openThemes() { DispatchQueue.main.async { self.overlay.toggle(.themes) } }
+    /// Asks first (Restore.swift). After the menu has closed, so the dialog comes to the front.
+    @objc private func restoreOriginal() { DispatchQueue.main.async { Restore.confirmAndRun(store: self.store) } }
 
     /// The welcome window again: shortcuts, which apps a theme changes, Launch at Login.
     @objc private func openWelcome() { showWelcome() }

@@ -13,6 +13,7 @@ enum Applier {
     /// Sets the wallpaper with the circle-reveal transition (unless it's turned off,
     /// "Reduce motion" is on, or that picture is already the wallpaper).
     static func setWallpaper(_ url: URL, config: PyralisConfig) {
+        Restore.rememberWallpaperOnce()
         let current = NSScreen.screens.compactMap { NSWorkspace.shared.desktopImageURL(for: $0)?.standardizedFileURL }
         let alreadySet = !current.isEmpty && current.allSatisfy { $0 == url.standardizedFileURL }
         guard !alreadySet, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
@@ -135,6 +136,7 @@ enum Applier {
     }
 
     static func apply(_ theme: ThemeDef, config: PyralisConfig) {
+        Appearance.backUpColorsOnce() // before light/dark or any colour changes, for Restore
         if config.applyBorders { setBorders(theme) }
         if config.applyAppearance {
             if theme.auto { Appearance.setAutomatic() } else { Appearance.set(dark: !theme.light) }
@@ -419,24 +421,38 @@ enum Appearance {
                                    mix(base.red, tint.red), mix(base.green, tint.green), mix(base.blue, tint.blue))
             write("AppleHighlightColor", highlight as CFString)
         }
-        CFPreferencesSynchronize(global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        colorsChanged()
+        if let hex = theme.mac.system ? nil : theme.mac.tint {
+            // Tinted + Auto (6), colour "Other" (10) = the theme's own.
+            let c = rgbComponents(hex)
+            setIcons(style: 6, tint: 10, color: CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1))
+        } else {
+            setIcons(style: 0, tint: 0, color: nil) // Default + Auto, colour Automatic
+        }
+    }
+
+    /// Saves the change and sends the same "colours changed" notice System Settings sends.
+    private static func colorsChanged() {
+        CFPreferencesSynchronize(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         for name in ["AppleColorPreferencesChangedNotification", "AppleAquaColorVariantChanged"] {
             DistributedNotificationCenter.default().postNotificationName(
                 NSNotification.Name(name), object: nil, userInfo: nil, deliverImmediately: true)
         }
-        setIcons(theme.mac.system ? nil : theme.mac.tint)
     }
 
     static let colorKeys = ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor",
-                            "AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor"]
+                            "AppleIconAppearanceTheme", "AppleIconAppearanceTintColor", "AppleIconAppearanceCustomTintColor",
+                            "AppleInterfaceStyle", "AppleInterfaceStyleSwitchesAutomatically"]
+    private static let colorsBackup = Paths.configDir.appendingPathComponent("macos-colors.pyralis-backup.json")
 
-    /// Like the backup next to every config file Pyralis edits: before it changes macOS's colours the
-    /// first time, your own settings are saved once to ~/.config/pyralis/macos-colors.pyralis-backup.json.
-    /// A setting that was never changed from macOS's default is saved as null.
-    private static func backUpColorsOnce() {
-        let file = Paths.configDir.appendingPathComponent("macos-colors.pyralis-backup.json")
+    /// Like the backup next to every config file Pyralis edits: before it changes macOS's colours or
+    /// light/dark the first time, your own settings are saved once to
+    /// ~/.config/pyralis/macos-colors.pyralis-backup.json. A setting still on macOS's default is saved as null.
+    static func backUpColorsOnce() {
+        let file = colorsBackup
         guard !FileManager.default.fileExists(atPath: file.path) else { return }
-        var saved: [String: Any] = ["_note": "Your macOS colours before Pyralis changed them. The README (Uninstall) says how to put them back."]
+        try? FileManager.default.createDirectory(at: Paths.configDir, withIntermediateDirectories: true)
+        var saved: [String: Any] = ["_note": "Your macOS colours before Pyralis changed them. Flame › Restore Original Setup… puts them back."]
         for key in colorKeys {
             saved[key] = CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication,
                                                 kCFPreferencesCurrentUser, kCFPreferencesAnyHost) ?? NSNull()
@@ -446,14 +462,45 @@ enum Appearance {
         try? data.write(to: file, options: .atomic)
     }
 
+    /// Restore: puts back the colours, icon style and light/dark saved in the backup.
+    /// Returns false if there is no backup (Pyralis never changed them).
+    static func restoreColors() -> Bool {
+        guard let data = try? Data(contentsOf: colorsBackup),
+              let saved = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
+        for key in ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor"] where saved.keys.contains(key) {
+            let value = saved[key].flatMap { $0 is NSNull ? nil : $0 as CFPropertyList }
+            CFPreferencesSetValue(key as CFString, value, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        }
+        colorsChanged()
+        // The icon settings are saved as names; System Settings lists them in this order (checked on macOS 27).
+        let styles = ["RegularAutomatic", "RegularLight", "RegularDark", "ClearAutomatic", "ClearLight", "ClearDark",
+                      "TintedAutomatic", "TintedLight", "TintedDark"]
+        let tints = ["Automatic", "Hardware", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite", "Other"]
+        let style = (saved["AppleIconAppearanceTheme"] as? String).flatMap { styles.firstIndex(of: $0) } ?? 0
+        let tint = (saved["AppleIconAppearanceTintColor"] as? String).flatMap { tints.firstIndex(of: $0) } ?? 0
+        // "Choose Color…" is saved as "red green blue alpha", each 0–1.
+        let parts = (saved["AppleIconAppearanceCustomTintColor"] as? String)?.split(separator: " ").compactMap { Double($0) } ?? []
+        let color = parts.count == 4 ? CGColor(srgbRed: parts[0], green: parts[1], blue: parts[2], alpha: parts[3]) : nil
+        setIcons(style: UInt32(style), tint: UInt32(tint), color: color)
+        // Light/dark (backups from before the macOS theme don't have it: then it stays as it is).
+        if saved.keys.contains("AppleInterfaceStyle") || saved.keys.contains("AppleInterfaceStyleSwitchesAutomatically") {
+            if saved["AppleInterfaceStyleSwitchesAutomatically"] as? Bool == true {
+                setAutomatic()
+            } else {
+                set(dark: saved["AppleInterfaceStyle"] as? String == "Dark")
+            }
+        }
+        return true
+    }
+
     /// "Icon & widget style" and "Icon, widget & folder color" live in macOS's window server
     /// (SkyLight), in its hidden SLSIconAppearanceConfiguration class, the one System Settings uses.
     /// Looked up at runtime: if a macOS update removes it, this is simply skipped.
-    /// The style becomes Tinted + Auto: only Tinted shows the colour, and Auto follows the light/dark
-    /// mode Pyralis switches. The colour becomes the theme's own (macOS's "Other" colour).
-    /// (A new Mac starts on Default/Dark, where the colour never shows: the fresh-account test, 29 Nov 2026.)
-    /// nil = Apple's defaults instead (the macOS theme): Default style on Auto, folder colour Automatic.
-    private static func setIcons(_ hex: String?) {
+    /// Themes use Tinted + Auto: only Tinted shows the colour, and Auto follows the light/dark mode
+    /// Pyralis switches (a new Mac starts on Default/Dark, where the colour never shows: the
+    /// fresh-account test, 29 Nov 2026). The macOS theme uses Default + Auto with colour Automatic.
+    /// `color` (for "Other") is left as it is when nil.
+    private static func setIcons(style: UInt32, tint: UInt32, color: CGColor?) {
         dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
         let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
         let selectors = ["iconAppearanceTheme", "iconTintColorName", "otherIconTintColor", "setIconAppearanceTheme:",
@@ -481,25 +528,15 @@ enum Appearance {
         // (saved as "RegularAutomatic" … "TintedDark"; System Settings' "Default" and "Dark" are both
         // Regular). Checked on macOS 27: Tinted + Auto = 6 ("TintedAutomatic"), Default + Auto = 0
         // ("RegularAutomatic"). Tint colours: 0 = Automatic, 1 = Hardware, 2–9 Red…Graphite, 10 = "Other".
-        guard let hex else {
-            if get("iconAppearanceTheme") == 0, get("iconTintColorName") == 0 { return }
-            set("setIconAppearanceTheme:", 0)
-            set("setIconTintColorName:", 0)
-            config.perform(NSSelectorFromString("save"))
-            return
-        }
-        let current = get("iconAppearanceTheme")
-        let style: UInt32 = 6
-        let otherColorName: UInt32 = 10
-        let c = rgbComponents(hex)
-        let color = CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
         let getColor = NSSelectorFromString("otherIconTintColor")
         let currentColor = unsafeBitCast(config.method(for: getColor), to: GetColor.self)(config, getColor)?.takeUnretainedValue()
-        if current == style, get("iconTintColorName") == otherColorName, currentColor == color { return }
+        if get("iconAppearanceTheme") == style, get("iconTintColorName") == tint, color == nil || currentColor == color { return }
         set("setIconAppearanceTheme:", style)
-        set("setIconTintColorName:", otherColorName)
-        let setColor = NSSelectorFromString("setOtherIconTintColor:")
-        unsafeBitCast(config.method(for: setColor), to: SetColor.self)(config, setColor, color)
+        set("setIconTintColorName:", tint)
+        if let color {
+            let setColor = NSSelectorFromString("setOtherIconTintColor:")
+            unsafeBitCast(config.method(for: setColor), to: SetColor.self)(config, setColor, color)
+        }
         config.perform(NSSelectorFromString("save"))
     }
 }

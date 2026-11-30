@@ -206,7 +206,10 @@ A few things worth knowing:
 | `<vault>/.obsidian/themes/<theme>/` | Once per vault on start, or applying a theme that's missing | The community theme is added (`manifest.json`, `theme.css`); existing themes are never replaced |
 | `~/.config/nvim/lua/plugins/pyralis.lua` | Applying a theme | Written by Pyralis (theme plugins for LazyVim) |
 | `~/.config/nvim/pyralis-theme.lua` | Applying a theme | Written by Pyralis (the current Neovim colour scheme) |
-| macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor`. Your originals are saved once first to `~/.config/pyralis/macos-colors.pyralis-backup.json` |
+| macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor`. Your originals (and your light/dark setting) are saved once first to `~/.config/pyralis/macos-colors.pyralis-backup.json` |
+| `~/.config/pyralis/original-wallpaper.pyralis-backup.json` | Setting a wallpaper the first time | The wallpaper you had before, for Restore |
+| `~/.config/pyralis/created-files.json` | Creating a file that wasn't there | The list of files Pyralis created, so Restore can remove them again |
+| `<file>.pyralis-before-restore` | Restore Original Setup | The file as it was just before restoring, in case you had edited it by hand |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
 | `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
@@ -217,7 +220,23 @@ to it** as `<file>.pyralis-backup`. To undo everything, copy the backup over the
 
 ## Undo everything
 
-To remove Pyralis completely and put your apps back the way they were:
+**The easy way: flame → Restore Original Setup…** (or `open -a Pyralis --args --restore`). After you
+confirm, Pyralis:
+
+- puts every `.pyralis-backup` copy back over its file (the copies stay, so you can restore again later),
+- removes the files it created that weren't there before (`pyralis-theme.*` and friends; a shared one,
+  like a Ghostty config it started for you, is moved aside instead),
+- puts back macOS's colours, icon style and folder colour, light/dark mode and your wallpaper.
+
+Before it overwrites a file you might have edited by hand since, it saves that version next to it as
+`<file>.pyralis-before-restore`. Not undone, on purpose: the editor and Obsidian themes it installed
+(they're just extra choices in those apps), your wallpaper folder and Pyralis's own settings. Pick a
+theme any time to use Pyralis again.
+
+(Light/dark mode and the wallpaper are only saved since the version that added Restore. If you
+started with an older one, pick those yourself in System Settings.)
+
+**By hand**, for example after deleting Pyralis without restoring first:
 
 1. Quit Pyralis: flame icon in the menu bar → **Quit Pyralis** (or open a picker and press ⌘Q).
    If you turned Launch at Login on, turn it off first in the same menu.

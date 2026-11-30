@@ -16,8 +16,10 @@ extension Applier {
     @discardableResult
     static func writeIfChanged(_ text: String, to url: URL) -> Bool {
         if (try? String(contentsOf: url, encoding: .utf8)) == text { return false }
+        let isNew = !FileManager.default.fileExists(atPath: url.path)
         do {
             try text.write(to: url, atomically: true, encoding: .utf8)
+            if isNew { Restore.noteCreated(url) } // wasn't there before Pyralis: Restore removes it
             return true
         } catch {
             NSLog("Pyralis: could not write \(url.path): \(error)")
