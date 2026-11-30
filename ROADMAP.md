@@ -297,6 +297,12 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project
   rules. Older commits still contain the earlier personal lines (nothing secret); decide whether to
   rewrite history before going public.
+  Scanned 30 Nov 2026 (all 49 commits, every ref, by hand: no gitleaks): **no secrets.** No private keys,
+  tokens or passwords; `SPARKLE_PRIVATE_KEY` / `TAP_TOKEN` only as secret names; `sparkle-public-key.txt`
+  is the public half (45 bytes). Images: only the icon, DMG background and 3 screenshots, no GPS data.
+  The old CLAUDE.md lines are harmless ("Owner: Alex (beginner…)", his setup). The two commits with an
+  AI credit line exist only in `refs/original/…` (a local filter-branch backup), not on GitHub.
+  **Left to decide:** Alex's personal gmail is the author email on every commit (public once the repo is).
 - [ ] if people already have their own themes and setups installed, how can they easily back up everything and like when they install pyralis, they try some themes, they dont like it, how can they easily go back to how everything was before?
 
 ## v1.x — the themes system
