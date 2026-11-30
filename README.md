@@ -116,9 +116,8 @@ while one of its windows is open.) You can open the welcome window again any tim
 **Hyper** means **Control + Option + Command** pressed together. Many people turn Caps Lock into a
 Hyper key, which makes it just Caps Lock + B. You can also [choose your own shortcuts](docs/settings.md#use-different-shortcuts).
 
-To keep the picker clean, these hints hide until you need them: move the mouse to the bottom of the
-picker to see them. The folder tabs appear for a moment when you press ↑ or ↓, or when you move the
-mouse near them.
+Know the keys by heart? Turn on the [minimal picker](docs/settings.md#a-cleaner-minimal-picker) and the
+key hints and folder tabs hide until you need them.
 
 **The wallpaper picker** has a tab per theme (your current theme first) and a **macOS** tab with
 Apple's own wallpapers. Its last card opens System Settings for the live and video wallpapers.

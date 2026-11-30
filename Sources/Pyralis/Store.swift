@@ -64,6 +64,10 @@ struct PyralisConfig: Codable {
     var overlayDim = false
     /// How the picker opens: "pop" (grows in with a little spring), "fade" or "none".
     var pickerAnimation = "pop"
+    /// Hide the key hints and folder tabs until you need them: the hints show when the mouse comes near
+    /// the bottom, the tabs after ↑/↓ or when the mouse comes near them. Off by default, so new people
+    /// see the keys.
+    var minimalPicker = false
     /// Wallpaper transition:
     ///   "shuffle"     → a random one of the three below, never the same twice in a row
     ///   "grow-left"   → circle from the left edge (0.8 s)
@@ -110,6 +114,7 @@ struct PyralisConfig: Codable {
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
         pickerAnimation = try c.decodeIfPresent(String.self, forKey: .pickerAnimation) ?? pickerAnimation
+        minimalPicker = try c.decodeIfPresent(Bool.self, forKey: .minimalPicker) ?? minimalPicker
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
         transitionDuration = try c.decodeIfPresent(Double.self, forKey: .transitionDuration) ?? transitionDuration

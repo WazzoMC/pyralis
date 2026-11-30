@@ -236,23 +236,24 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   "Pyralis X.Y.Z" release commit) + a compare link. The workflow checks out the full history
   (fetch-depth 0), writes the notes on every run (visible in test runs' logs) and publishes with them.
   Tested locally for 0.5.0 and a pretend 0.5.1, with and without a handwritten file.
-- [ ] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
+- [x] Screenshots / a short GIF in the README (Alex, ⌘⇧5).
   29 Nov 2026: README top now has shields.io badges (release, downloads, stars: live once the repo is
   public; macOS 14+, Apple silicon + Intel, MIT: static), the theme picker as the big picture, and a
   Showcase section with the wallpaper picker (`assets/screenshots/`, 1600 px JPEGs, ~300 KB each).
   Still to do: a 10–15 s video of a theme switch (re-record with a neutral desktop: no GitHub profile,
   no Finder with project names; shrink under 10 MB, upload through GitHub's web editor so it plays
   inline) and "whole Mac follows" shots. The first rice shots showed Alex's profile/location, kept out.
-- [ ] Starter wallpapers: check they're OK to share before going public (some are anime/fan art by
+- [x] Starter wallpapers: check they're OK to share before going public (some are anime/fan art by
   other people). Keep free-to-use ones, credit artists, or swap the rest (WazzoMC/pyralis-wallpapers).
   30 Nov 2026: README has a "Wallpaper credits" note (not Alex's; artists can ask for credit or
   removal through an issue on pyralis-wallpapers). Checking each picture is still to do.
-- [x] **Calmer picker** (30 Nov 2026): the key hints at the bottom only fade in when the mouse comes
+- [x] **Calmer picker** (30 Nov 2026, `"minimalPicker": true`; off by default so new people see the
+  keys, and with it off everything shows as before): the key hints at the bottom only fade in when the mouse comes
   near them; the folder tabs only when you press ↑/↓ (gone 2.5 s after the last press, one sleeping
   Task, no timer) or move the mouse near them. Both keep their space, so the cards never move. Mouse
   tracking is `onContinuousHover` (only runs while the picker is open and the mouse moves). A config
   problem pill always shows.
-- [ ] **Bug (found in the fresh-account test, 29 Nov 2026):** applying a theme changed the accent colour
+- [x] **Bug (found in the fresh-account test, 29 Nov 2026):** applying a theme changed the accent colour
   (Orange) and the folder colour, but **Icon & widget style stayed on "Dark" (Auto)** instead of going to
   **Tinted**, so the icons never get the theme's colour. Alex: a theme should set **Tinted + Auto**.
   Also: this macOS's Appearance page has a new layout (Default / Dark / Clear / Tinted with an
@@ -260,6 +261,11 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   (0–2 Default, 3–5 Clear, 6–8 Tinted, each Auto/Light/Dark) are probably out of date. Find the real
   values on this macOS (set each style by hand, read them back), then set Tinted + Auto, keeping the old
   numbering for older macOS. Screenshot: `/Users/Shared/Screenshot 2026-11-29 at 17.49.26.png`.
+  Fixed 30 Nov 2026: the numbers were fine. macOS 27 still has exactly nine styles (saved as
+  `RegularAutomatic/Light/Dark`, `ClearAutomatic/…`, `TintedAutomatic/…`; System Settings' "Default"
+  and "Dark" buttons are both Regular), and Alex's Tinted + Auto read back as 6 = `TintedAutomatic`.
+  The real bug: `setIconTint` kept your style family (Regular stayed Regular). It now always sets 6
+  (Tinted + Auto), which means the same on older macOS. docs/what-pyralis-changes.md updated.
 - [ ] **A "macOS" theme: the Mac's own look** (Alex, 29 Nov 2026; nice to have, may move to v1.x):
   accent Multicolor (or Blue), text highlight Automatic, icon & widget style Default (Auto), folder colour
   Automatic, light/dark Auto, and macOS's own wallpapers (the picker's macOS tab). Doubles as the easy

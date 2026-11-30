@@ -36,6 +36,7 @@ This is what the file looks like with every setting at its default (plus two exa
   "installUpdatesAutomatically" : true,
   "overlayBlur" : 12,
   "overlayDim" : false,
+  "minimalPicker" : false,
   "pickerAnimation" : "pop",
   "showMenuBarIcon" : true,
   "themeShortcut" : "hyper+shift+b",
@@ -82,6 +83,7 @@ default value. Your own values are never overwritten.
 | `applyMacColors` | `true` | Whether applying a theme changes macOS's accent colour, text highlight colour and icon, widget & folder colour. |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
+| `minimalPicker` | `false` | `true` hides the key hints and the folder tabs until you need them: the hints show when you move the mouse to the bottom of the picker, the tabs for a moment after ↑ or ↓, or when the mouse comes near them. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
 | `transitionFrom` | `"left"` | Only for `"circle"`: where the circle starts. `"left"`, `"right"`, `"top"`, `"bottom"`, `"center"` or `"cursor"` (wherever your mouse is). |
@@ -167,6 +169,16 @@ background down while you can still tell what's behind it.
 ```
 
 `"pop"` (default) grows the picker in with a small spring, `"fade"` is calmer, `"none"` is instant.
+
+### A cleaner, minimal picker
+
+```json
+"minimalPicker" : true,
+```
+
+Only the cards stay on screen. The key hints at the bottom fade in when you move the mouse near
+them, and the folder tabs show for a moment when you press ↑ or ↓ (or when the mouse comes near
+them). Off by default, so the keys are easy to learn.
 
 ### Darken the screen behind the picker
 

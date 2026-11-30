@@ -31,8 +31,8 @@ final class PickerModel: ObservableObject {
     @Published var presented = false
     /// A typo in config.json or a shortcut that didn't work, shown above the key hints.
     @Published private(set) var problem: String?
-    /// True for a moment after ↑/↓, so you see which folder you're in. The tabs stay hidden otherwise,
-    /// unless the mouse is near them (OverlayRoot).
+    /// With `minimalPicker` on: true for a moment after ↑/↓, so you see which folder you're in.
+    /// The tabs stay hidden otherwise, unless the mouse is near them (OverlayRoot).
     @Published private(set) var tabsFlash = false
     private var tabsHide: Task<Void, Never>?
 
@@ -126,7 +126,7 @@ final class PickerModel: ObservableObject {
     func nextScope(_ step: Int) {
         guard mode == .wallpapers, !scopes.isEmpty else { return }
         selectScope((scopeIndex + step + scopes.count) % scopes.count)
-        flashTabs()
+        if store.config.minimalPicker { flashTabs() }
     }
 
     /// Shows the folder tabs, then hides them 2.5 s after the last ↑/↓. One sleeping task, no timer:

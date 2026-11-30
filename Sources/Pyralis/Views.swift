@@ -6,8 +6,9 @@ import SwiftUI
 
 struct OverlayRoot: View {
     @ObservedObject var model: PickerModel
-    /// The folder tabs and the key hints stay out of the way: the hints show when the mouse comes near
-    /// the bottom, the tabs when it comes near them or for a moment after ↑/↓ (`model.tabsFlash`).
+    /// With `minimalPicker` on, the folder tabs and the key hints stay out of the way: the hints show
+    /// when the mouse comes near the bottom, the tabs when it comes near them or for a moment after ↑/↓
+    /// (`model.tabsFlash`). Off (the default), both always show.
     @State private var mouseNearTabs = false
     @State private var mouseNearHints = false
     @State private var tabsFrame: CGRect = .zero
@@ -17,7 +18,9 @@ struct OverlayRoot: View {
         Color(hex: model.mode == .themes ? model.highlightedTheme.accent : model.theme.accent)
     }
 
-    private var tabsVisible: Bool { mouseNearTabs || model.tabsFlash }
+    private var minimal: Bool { model.store.config.minimalPicker }
+    private var tabsVisible: Bool { !minimal || mouseNearTabs || model.tabsFlash }
+    private var hintsVisible: Bool { !minimal || mouseNearHints }
 
     var body: some View {
         ZStack {
@@ -61,7 +64,7 @@ struct OverlayRoot: View {
                 }
                 HintBar(model: model)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("overlay")) } action: { hintsFrame = $0 }
-                    .revealed(mouseNearHints, from: 6)
+                    .revealed(hintsVisible, from: 6)
                     .padding(.bottom, 56)
             }
             // Opening: "pop" grows the picker in from 92% with a little spring (like Hyprland's popin),
@@ -72,6 +75,7 @@ struct OverlayRoot: View {
         .coordinateSpace(.named("overlay"))
         // Only called while the picker is open and the mouse moves: nothing runs while it's still.
         .onContinuousHover(coordinateSpace: .named("overlay")) { phase in
+            guard minimal else { return }
             var nearTabs = false
             var nearHints = false
             if case .active(let point) = phase {

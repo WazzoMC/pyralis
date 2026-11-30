@@ -395,8 +395,9 @@ enum Appearance {
     /// "Icon & widget style" and "Icon, widget & folder color" live in macOS's window server
     /// (SkyLight), in its hidden SLSIconAppearanceConfiguration class, the one System Settings uses.
     /// Looked up at runtime: if a macOS update removes it, this is simply skipped.
-    /// Your style (Default, Dark, Clear or Tinted) is kept; its light/dark is set to Auto so it follows
-    /// the mode Pyralis switches, and the colour becomes the theme's own (macOS's "Other" colour).
+    /// The style becomes Tinted + Auto: only Tinted shows the colour, and Auto follows the light/dark
+    /// mode Pyralis switches. The colour becomes the theme's own (macOS's "Other" colour).
+    /// (A new Mac starts on Default/Dark, where the colour never shows: the fresh-account test, 29 Nov 2026.)
     private static func setIconTint(_ hex: String) {
         dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
         let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
@@ -421,9 +422,11 @@ enum Appearance {
             let s = NSSelectorFromString(name)
             unsafeBitCast(config.method(for: s), to: SetNumber.self)(config, s, value)
         }
-        // Styles come in threes: 0–2 Default, 3–5 Clear, 6–8 Tinted, each Auto/Light/Dark. Tint 10 = "Other".
+        // macOS has nine styles, in threes: 0–2 Regular, 3–5 Clear, 6–8 Tinted, each Automatic/Light/Dark
+        // (saved as "RegularAutomatic" … "TintedDark"; System Settings' "Default" and "Dark" are both
+        // Regular). Checked on macOS 27: Tinted + Auto = 6 ("TintedAutomatic"). Tint colour 10 = "Other".
         let current = get("iconAppearanceTheme")
-        let style = current <= 8 ? current / 3 * 3 : 6 // Auto version of your style (Tinted if unknown)
+        let style: UInt32 = 6
         let otherColorName: UInt32 = 10
         let c = rgbComponents(hex)
         let color = CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
