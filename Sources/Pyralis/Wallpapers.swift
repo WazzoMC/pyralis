@@ -61,10 +61,11 @@ enum WallpaperLibrary {
         }
     }
 
-    /// Creates any missing theme folder (catppuccin/, nord/, …).
+    /// Creates any missing theme folder (catppuccin/, nord/, …). Not for the macOS theme: its
+    /// wallpapers are macOS's own.
     nonisolated static func makeFolders(in root: URL) {
         let files = FileManager.default
-        for theme in ThemeDef.all {
+        for theme in ThemeDef.all where !theme.auto {
             let folder = root.appendingPathComponent(theme.id, isDirectory: true)
             if !files.fileExists(atPath: folder.path) {
                 try? files.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -165,6 +166,8 @@ enum MacWallpapers {
     static let downloaded = URL(fileURLWithPath: "/System/Library/AssetsV2/com_apple_MobileAsset_DesktopPicture",
                                 isDirectory: true)
     static let settings = URL(string: "x-apple.systempreferences:com.apple.Wallpaper-Settings.extension")!
+    /// The macOS theme's wallpaper until you pick another: Sonoma is on every Mac Pyralis runs on (14+).
+    static let sonoma = builtIn.appendingPathComponent("Sonoma.heic")
 
     static func scan() -> [Wallpaper] {
         let files = FileManager.default

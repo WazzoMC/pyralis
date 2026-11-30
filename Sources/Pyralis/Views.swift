@@ -407,7 +407,7 @@ struct ScopeTabs: View {
                 HStack(spacing: 6) {
                     ForEach(Array(model.scopes.enumerated()), id: \.element.id) { index, scope in
                         let active = index == model.scopeIndex
-                        if index == 1 || scope.id == PickerModel.macScopeID {
+                        if index == 1 || (scope.id == PickerModel.macScopeID && index > 1) {
                             // Separates your current theme | the other themes | macOS's own wallpapers.
                             Capsule().fill(pill.secondary.opacity(0.5))
                                 .frame(width: 1.5, height: 14)

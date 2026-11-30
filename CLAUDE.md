@@ -49,7 +49,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), macOS's own picture
   wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
-- `Themes.swift` — the 9 themes (ids match OmniShell theme names).
+- `Themes.swift` — the 9 themes (ids match OmniShell theme names) + the macOS theme (`auto`: Apple's look,
+  light/dark Auto, wallpapers from the picker's macOS tab, no folder of its own).
 - `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
 - `TerminalColors.swift` — 16 ANSI colours + bg/fg/cursor/selection per theme (generated from Ghostty themes)
   for Kitty, WezTerm and Alacritty.

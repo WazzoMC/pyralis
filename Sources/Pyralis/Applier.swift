@@ -135,8 +135,14 @@ enum Applier {
     }
 
     static func apply(_ theme: ThemeDef, config: PyralisConfig) {
-        if config.applyBar { setBarTheme(theme) }
         if config.applyBorders { setBorders(theme) }
+        if config.applyAppearance {
+            if theme.auto { Appearance.setAutomatic() } else { Appearance.set(dark: !theme.light) }
+        }
+        if config.applyMacColors { Appearance.setColors(theme) }
+        // The macOS theme only changes the Mac itself so far; its app themes come next (ROADMAP).
+        guard !theme.auto else { return }
+        if config.applyBar { setBarTheme(theme) }
         if config.applyGhostty { setGhostty(theme) }
         if config.applyKitty { setKitty(theme) }
         if config.applyWezTerm { setWezTerm(theme) }
@@ -152,8 +158,6 @@ enum Applier {
         if config.applyNeovim { setNeovim(theme) }
         if config.applyObsidian { setObsidian(theme, config: config) }
         if config.applyZen { setZen(theme) }
-        if config.applyAppearance { Appearance.set(dark: !theme.light) }
-        if config.applyMacColors { Appearance.setColors(theme) }
     }
 
     // MARK: Bar (OmniShell)
@@ -339,11 +343,34 @@ enum Appearance {
         return (unsafeBitCast(get, to: GetFn.self), unsafeBitCast(set, to: SetFn.self))
     }()
 
-    /// Switches only if the Mac isn't in that mode already.
+    /// System Settings' "Auto" (light by day, dark at night). The same hidden function Apple's Shortcuts
+    /// app uses for "Set Appearance → Automatic"; it saves AppleInterfaceStyleSwitchesAutomatically.
+    private static let autoFunctions: (get: GetFn, set: SetFn)? = {
+        guard let get = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "SLSGetAppearanceThemeSwitchesAutomatically"),
+              let set = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "SLSSetAppearanceThemeSwitchesAutomatically") else {
+            NSLog("Pyralis: light/dark Auto isn't available on this macOS")
+            return nil
+        }
+        return (unsafeBitCast(get, to: GetFn.self), unsafeBitCast(set, to: SetFn.self))
+    }()
+
+    /// Switches only if the Mac isn't in that mode already. Turns Auto off first: a theme with its
+    /// own mode should stay that way, not flip back at sunset.
     static func set(dark: Bool) {
+        if let autoFunctions, autoFunctions.get() {
+            autoFunctions.set(false)
+            NSLog("Pyralis: light/dark Auto turned off")
+        }
         guard let functions, functions.get() != dark else { return }
         functions.set(dark)
         NSLog("Pyralis: switched to \(dark ? "dark" : "light") mode")
+    }
+
+    /// Light/dark on Auto (the macOS theme). macOS then picks the right mode itself.
+    static func setAutomatic() {
+        guard let autoFunctions, !autoFunctions.get() else { return }
+        autoFunctions.set(true)
+        NSLog("Pyralis: light/dark set to Auto")
     }
 
     // MARK: Colours (System Settings › Appearance)
@@ -354,23 +381,28 @@ enum Appearance {
     static func setColors(_ theme: ThemeDef) {
         let global = kCFPreferencesAnyApplication // the same place as `defaults write -g`
         backUpColorsOnce()
-        func write(_ key: String, _ value: CFPropertyList) {
+        func write(_ key: String, _ value: CFPropertyList?) { // nil removes it: back to macOS's default
             CFPreferencesSetValue(key as CFString, value, global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         }
-        write("AppleAccentColor", theme.mac.accent.rawValue as CFNumber)
-        write("AppleAquaColorVariant", (theme.mac.accent == .graphite ? 6 : 1) as CFNumber) // grey or coloured controls
-        // Highlight: the tint mixed into the background, so selected text stays readable in light and dark themes.
-        let tint = rgbComponents(theme.mac.tint), base = rgbComponents(theme.palette.base)
-        func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * 0.35 }
-        let highlight = String(format: "%.6f %.6f %.6f Other",
-                               mix(base.red, tint.red), mix(base.green, tint.green), mix(base.blue, tint.blue))
-        write("AppleHighlightColor", highlight as CFString)
+        if theme.mac.system {
+            // Apple's defaults are "no value": Multicolor accent, blue controls, automatic highlight.
+            ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor"].forEach { write($0, nil) }
+        } else {
+            write("AppleAccentColor", theme.mac.accent.rawValue as CFNumber)
+            write("AppleAquaColorVariant", (theme.mac.accent == .graphite ? 6 : 1) as CFNumber) // grey or coloured controls
+            // Highlight: the tint mixed into the background, so selected text stays readable in light and dark themes.
+            let tint = rgbComponents(theme.mac.tint), base = rgbComponents(theme.palette.base)
+            func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * 0.35 }
+            let highlight = String(format: "%.6f %.6f %.6f Other",
+                                   mix(base.red, tint.red), mix(base.green, tint.green), mix(base.blue, tint.blue))
+            write("AppleHighlightColor", highlight as CFString)
+        }
         CFPreferencesSynchronize(global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         for name in ["AppleColorPreferencesChangedNotification", "AppleAquaColorVariantChanged"] {
             DistributedNotificationCenter.default().postNotificationName(
                 NSNotification.Name(name), object: nil, userInfo: nil, deliverImmediately: true)
         }
-        setIconTint(theme.mac.tint)
+        setIcons(theme.mac.system ? nil : theme.mac.tint)
     }
 
     static let colorKeys = ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor",
@@ -398,7 +430,8 @@ enum Appearance {
     /// The style becomes Tinted + Auto: only Tinted shows the colour, and Auto follows the light/dark
     /// mode Pyralis switches. The colour becomes the theme's own (macOS's "Other" colour).
     /// (A new Mac starts on Default/Dark, where the colour never shows: the fresh-account test, 29 Nov 2026.)
-    private static func setIconTint(_ hex: String) {
+    /// nil = Apple's defaults instead (the macOS theme): Default style on Auto, folder colour Automatic.
+    private static func setIcons(_ hex: String?) {
         dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
         let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
         let selectors = ["iconAppearanceTheme", "iconTintColorName", "otherIconTintColor", "setIconAppearanceTheme:",
@@ -424,7 +457,15 @@ enum Appearance {
         }
         // macOS has nine styles, in threes: 0–2 Regular, 3–5 Clear, 6–8 Tinted, each Automatic/Light/Dark
         // (saved as "RegularAutomatic" … "TintedDark"; System Settings' "Default" and "Dark" are both
-        // Regular). Checked on macOS 27: Tinted + Auto = 6 ("TintedAutomatic"). Tint colour 10 = "Other".
+        // Regular). Checked on macOS 27: Tinted + Auto = 6 ("TintedAutomatic"), Default + Auto = 0
+        // ("RegularAutomatic"). Tint colours: 0 = Automatic, 1 = Hardware, 2–9 Red…Graphite, 10 = "Other".
+        guard let hex else {
+            if get("iconAppearanceTheme") == 0, get("iconTintColorName") == 0 { return }
+            set("setIconAppearanceTheme:", 0)
+            set("setIconTintColorName:", 0)
+            config.perform(NSSelectorFromString("save"))
+            return
+        }
         let current = get("iconAppearanceTheme")
         let style: UInt32 = 6
         let otherColorName: UInt32 = 10

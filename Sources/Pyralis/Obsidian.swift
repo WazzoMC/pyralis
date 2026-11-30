@@ -40,12 +40,16 @@ extension Applier {
     static func setObsidian(_ theme: ThemeDef, config: PyralisConfig) {
         latestObsidianTheme = theme.id
         for vault in obsidianVaults() {
-            if isInstalled(theme.obsidian, in: vault) {
+            guard let community = theme.obsidian else { // Obsidian's own theme: nothing to install
+                setObsidianAppearance(theme, in: vault, config: config)
+                continue
+            }
+            if isInstalled(community, in: vault) {
                 setObsidianAppearance(theme, in: vault, config: config)
             } else {
                 // Normally the first-start install already added it; if not, get it now and switch after.
                 Task {
-                    guard await installObsidianTheme(theme.obsidian, into: [vault]),
+                    guard await installObsidianTheme(community, into: [vault]),
                           latestObsidianTheme == theme.id else { return }
                     setObsidianAppearance(theme, in: vault, config: config)
                 }
@@ -61,7 +65,7 @@ extension Applier {
         guard !vaults.isEmpty else { return }
         Task {
             var failed: Set<String> = []
-            for theme in Set(ThemeDef.all.map(\.obsidian)) {
+            for theme in Set(ThemeDef.all.compactMap(\.obsidian)) {
                 let missing = vaults.filter { !isInstalled(theme, in: $0) }
                 if !missing.isEmpty, !(await installObsidianTheme(theme, into: missing)) {
                     missing.forEach { failed.insert($0.path) }
@@ -106,8 +110,10 @@ extension Applier {
         let file = vault.appendingPathComponent("appearance.json")
         let original = try? Data(contentsOf: file)
         var settings = original.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] } ?? [:]
-        settings["cssTheme"] = theme.obsidian.name
-        if !(settings["theme"] as? String == "system" && config.applyAppearance) {
+        settings["cssTheme"] = theme.obsidian?.name ?? "" // "" = Obsidian's own theme
+        if theme.auto && config.applyAppearance {
+            settings["theme"] = "system" // "Adapt to system", like the Mac on Auto
+        } else if !(settings["theme"] as? String == "system" && config.applyAppearance) {
             settings["theme"] = theme.light ? "moonstone" : "obsidian" // Obsidian's names for light and dark
         }
         guard let updated = try? JSONSerialization.data(withJSONObject: settings,

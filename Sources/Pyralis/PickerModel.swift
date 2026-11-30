@@ -15,7 +15,8 @@ final class PickerModel: ObservableObject {
     }
 
     /// The last tab: macOS's own downloaded wallpapers, plus a "More in System Settings" card at the end.
-    static let macScopeID = "macos"
+    /// Also the macOS theme's id (Themes.swift), which is read off the main thread too.
+    nonisolated static let macScopeID = "macos"
 
     @Published var mode: Mode = .wallpapers
     @Published private(set) var scopes: [Scope] = []
@@ -95,13 +96,17 @@ final class PickerModel: ObservableObject {
     }
 
     /// One tab per theme folder: the current theme first, then the other themes A–Z, then macOS.
+    /// The macOS theme's tab is the macOS one, so with that theme on, macOS comes first instead.
     private func rebuildScopes() {
         let current = store.theme
-        let others = ThemeDef.all.filter { $0.id != current.id }
+        let others = ThemeDef.all.filter { $0.id != current.id && !$0.auto }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let byTheme = Dictionary(grouping: library, by: \.themeID)
-        scopes = ([current] + others).map { Scope(id: $0.id, title: $0.name, items: byTheme[$0.id] ?? []) }
-            + [Scope(id: Self.macScopeID, title: "macOS", items: macLibrary)]
+        let mac = Scope(id: Self.macScopeID, title: "macOS", items: macLibrary)
+        let themeTabs = others.map { Scope(id: $0.id, title: $0.name, items: byTheme[$0.id] ?? []) }
+        scopes = current.auto
+            ? [mac] + themeTabs
+            : [Scope(id: current.id, title: current.name, items: byTheme[current.id] ?? [])] + themeTabs + [mac]
         selectScope(0)
     }
 
@@ -200,6 +205,9 @@ final class PickerModel: ObservableObject {
         if let saved = store.state.wallpapers[theme.id], saved.hasPrefix(root) || MacWallpapers.contains(saved),
            FileManager.default.fileExists(atPath: saved) {
             return URL(fileURLWithPath: saved)
+        }
+        if theme.auto { // the macOS theme: Sonoma, or else the first of macOS's own
+            return FileManager.default.fileExists(atPath: MacWallpapers.sonoma.path) ? MacWallpapers.sonoma : macLibrary.first?.url
         }
         return library.first { $0.themeID == theme.id }?.url
     }

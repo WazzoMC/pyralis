@@ -274,6 +274,18 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   accent Multicolor (or Blue), text highlight Automatic, icon & widget style Default (Auto), folder colour
   Automatic, light/dark Auto, and macOS's own wallpapers (the picker's macOS tab). Doubles as the easy
   way back to Apple's colours after trying the other themes.
+  Plan (30 Nov 2026): "looks like Apple made it", following light/dark on its own where an app can.
+  - [x] Step 1, the Mac: `ThemeDef.auto` (id `macos` = the picker's macOS tab, no wallpaper folder; with
+    it on, the macOS tab comes first). Light/dark Auto via `SLSSetAppearanceThemeSwitchesAutomatically`
+    (the function Apple's Shortcuts uses; any other theme turns Auto off again). Accent/highlight keys
+    removed (= Multicolor, Automatic), icon style 0 + folder colour 0 (Default Auto, Automatic).
+    Wallpaper: last pick in the macOS tab, else Sonoma.heic. OmniWM borders Apple blue → purple.
+  - [ ] Step 2, terminals: Ghostty `theme = light:Apple System Colors Light,dark:Apple System Colors`;
+    Kitty/WezTerm/Alacritty the same colours; bat `ansi`; Starship/fzf/btop/eza/lazygit/tmux from the
+    palette (Apple's system colours). OmniShell bar: find a fitting theme.
+  - [ ] Step 3, editors: VS Code/Cursor `Default Light Modern`/`Default Dark Modern` with
+    `window.autoDetectColorScheme`; Neovim `default`; Obsidian's own theme + "Adapt to system"
+    (code ready in Obsidian.swift, just not called yet); Zen accent Apple blue.
 - [ ] Before making the repo public: scan the files and the git history for secrets (old commits
   become public too). Personal notes are already split off (29 Nov 2026): `CLAUDE.local.md` (Alex's
   voice: mentor style, learning, git himself, his setup) is git-ignored; `CLAUDE.md` keeps the project

@@ -18,10 +18,13 @@ struct ThemeDef: Identifiable, Hashable {
     let vscode: [String]    // VS Code theme names to try, first one that's installed wins
     let vscodeExtension: String? // the extension with those themes, installed the first time it's needed
     let nvim: String        // Neovim colour scheme
-    let obsidian: ObsidianTheme // Obsidian community theme (it follows light/dark mode by itself)
+    let obsidian: ObsidianTheme? // Obsidian community theme (it follows light/dark mode by itself); nil = Obsidian's own
     let mac: MacColors      // macOS accent colour, icon & folder tint, text highlight
     let palette: Palette    // colours for Starship, fzf and btop
     var light = false       // light theme: macOS light mode, and the light flavour in Ghostty and the other apps
+    /// The macOS theme: Apple's own look, and light/dark on Auto (follows the Mac all day) instead of
+    /// a fixed mode. Its wallpapers are macOS's own (the picker's macOS tab), so it has no folder.
+    var auto = false
 
     static func named(_ id: String) -> ThemeDef {
         all.first { $0.id == id } ?? all[0]
@@ -122,6 +125,20 @@ struct ThemeDef: Identifiable, Hashable {
                  palette: Palette(base: "#101010", crust: "#0A0A0A", surface: "#262626", overlay: "#525252", text: "#E5E5E5",
                                   red: "#E5E5E5", peach: "#D4D4D4", yellow: "#BDBDBD", green: "#A3A3A3", sapphire: "#8A8A8A",
                                   blue: "#8A8A8A", lavender: "#C4C4C4", mauve: "#E5E5E5")),
+        // macOS: the Mac's own look. Light/dark on Auto, Multicolor accent, Default icons, automatic
+        // highlight and folder colour, and macOS's own wallpapers (id = the picker's macOS tab).
+        // Colours: Apple's system colours, as in Ghostty's "Apple System Colors" theme.
+        ThemeDef(id: PickerModel.macScopeID, name: "macOS", ghostty: ["Apple System Colors"],
+                 background: "#1E1E1E", surface: "#323232", text: "#FFFFFF", accent: "#0A84FF", accent2: "#BF5AF2",
+                 swatches: ["#FF453A", "#FF9F0A", "#FFD60A", "#32D74B", "#0A84FF", "#BF5AF2"],
+                 bat: "ansi", vscode: ["Default Dark Modern"],
+                 vscodeExtension: nil, nvim: "default",
+                 obsidian: nil,
+                 mac: MacColors(accent: .blue, tint: "#0A84FF", system: true),
+                 palette: Palette(base: "#1E1E1E", crust: "#1A1A1A", surface: "#323232", overlay: "#98989D", text: "#FFFFFF",
+                                  red: "#FF453A", peach: "#FF9F0A", yellow: "#FFD60A", green: "#32D74B", sapphire: "#76D6FF",
+                                  blue: "#0A84FF", lavender: "#5E5CE6", mauve: "#BF5AF2"),
+                 auto: true),
     ]
 }
 
@@ -134,7 +151,11 @@ struct MacColors: Hashable {
     let accent: Accent
     /// "Icon, widget & folder color": any colour works here, so it's the theme's own.
     /// The text highlight colour is mixed from it and the theme's background.
+    /// Apps that take one accent colour (Zen, lazygit, eza) use it too.
     let tint: String
+    /// Apple's defaults instead: Multicolor accent, automatic highlight, Default icon style and
+    /// automatic folder colour (the macOS theme). `accent` and `tint` then only matter for the apps.
+    var system = false
 }
 
 /// An Obsidian community theme: its name (also its folder name in <vault>/.obsidian/themes/) and the

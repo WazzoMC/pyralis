@@ -31,7 +31,7 @@ a smooth animation. Pick a **theme** instead, and in under a second your wallpap
 macOS's accent and folder colours, your terminal, your code editor and more all switch to match.
 
 - **Nine themes:** Catppuccin, Tokyo Night, Gruvbox, Everforest, Nord, Rosé Pine, Kanagawa, Dracula
-  and Monolith, each with its own wallpapers.
+  and Monolith, each with its own wallpapers. Plus **macOS**, the Mac's own look, to go back any time.
 - **Works on any Mac:** Pyralis changes the apps you have and quietly skips the rest.
 - **Light as a feather:** while it waits, it uses 0% CPU and about 12 MB of memory, less than one
   browser tab. [The numbers](#light-as-a-feather).

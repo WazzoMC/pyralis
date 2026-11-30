@@ -13,7 +13,7 @@ changes one of your config files for the first time, it saves a copy of the orig
 
 ## What a theme changes
 
-Catppuccin · Tokyo Night · Gruvbox · Everforest · Nord · Rosé Pine · Kanagawa · Dracula · Monolith
+Catppuccin · Tokyo Night · Gruvbox · Everforest · Nord · Rosé Pine · Kanagawa · Dracula · Monolith · [macOS](#the-macos-theme)
 
 Applying a theme changes:
 
@@ -37,7 +37,7 @@ Applying a theme changes:
 | Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
 | Zen browser (**off by default**) | Sets Zen's **accent colour** (selected tab, highlights, buttons) with one line in each profile's `user.js`. Shows up the **next time Zen starts**. Your spaces and their gradients are never touched, so custom spaces and mods like Transparent Zen keep working. While this is on, Zen's own accent setting is reset to the theme's at every start | Off already; turn on with `"applyZen": true` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
-| Light / dark mode | **Light** for Rosé Pine and Kanagawa, **dark** for all the others, like System Settings › Appearance | `"applyAppearance": false` |
+| Light / dark mode | **Light** for Rosé Pine and Kanagawa, **Auto** for macOS, **dark** for all the others, like System Settings › Appearance. A light or dark theme turns Auto off, so it doesn't flip back at sunset | `"applyAppearance": false` |
 | macOS colours | System Settings › Appearance: **Color** (the closest of Apple's 8), **Text highlight color** (the theme's colour mixed into its background) and **Icon, widget & folder color** (the theme's exact colour). **Icon & widget style** becomes **Tinted** + **Auto**, because only Tinted shows the colour and Auto follows light/dark mode (your old style is in the backup). Open apps recolour straight away | `"applyMacColors": false` |
 
 Rosé Pine and Kanagawa are **light themes**: the apps get their light flavours (Rose Pine Dawn and
@@ -87,6 +87,19 @@ gets them the next time Pyralis starts (or the one theme you pick, on the spot).
 **Neovim:** on first start (or once you set up LazyVim), Pyralis adds its plugin file so lazy.nvim
 downloads the theme plugins (a few small ones) the next time Neovim starts. Your colour scheme stays
 your own until you pick a theme in Pyralis; from then on, open Neovim windows switch live.
+
+## The macOS theme
+
+The Mac's own look, and the easy way back to Apple's colours after trying the other themes:
+
+- **Light / dark: Auto**, so the Mac switches by itself during the day.
+- **Color: Multicolor**, **text highlight: Automatic**, **icon & widget style: Default** (Auto) and
+  **icon, widget & folder color: Automatic**, the way a new Mac comes.
+- **Wallpaper:** one of macOS's own (the picker's **macOS** tab). Sonoma until you pick another.
+- Window borders (OmniWM) in Apple's blue and purple.
+
+For now it leaves your other apps (terminals, editors, Obsidian, the bar) on the theme they had. Making
+them follow is the next step.
 
 ## Light/dark mode and wallpapers per theme
 
