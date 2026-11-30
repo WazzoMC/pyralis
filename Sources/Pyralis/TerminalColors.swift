@@ -9,6 +9,17 @@ struct TerminalColors {
     static func named(_ themeID: String) -> TerminalColors { all[themeID] ?? all["catppuccin"]! }
 
     static let all: [String: TerminalColors] = [
+        // Apple System Colors (the macOS theme, dark) and Apple System Colors Light (its light flavour)
+        "macos": TerminalColors(background: "#1E1E1E", foreground: "#FFFFFF",
+                                cursor: "#98989D", cursorText: "#FFFFFF",
+                                selectionBackground: "#3F638B", selectionForeground: "#FFFFFF",
+                                palette: ["#1A1A1A", "#CC372E", "#26A439", "#CDAC08", "#0869CB", "#9647BF", "#479EC2", "#98989D",
+                                          "#464646", "#FF453A", "#32D74B", "#FFD60A", "#0A84FF", "#BF5AF2", "#76D6FF", "#FFFFFF"]),
+        "macos-light": TerminalColors(background: "#FEFFFF", foreground: "#000000",
+                                cursor: "#98989D", cursorText: "#FFFFFF",
+                                selectionBackground: "#ABD8FF", selectionForeground: "#000000",
+                                palette: ["#1A1A1A", "#CC372E", "#26A439", "#CDAC08", "#0869CB", "#9647BF", "#479EC2", "#98989D",
+                                          "#464646", "#FF453A", "#32D74B", "#E5BC00", "#0A84FF", "#BF5AF2", "#69C9F2", "#FFFFFF"]),
         // Catppuccin Mocha
         "catppuccin": TerminalColors(background: "#1E1E2E", foreground: "#CDD6F4",
                                 cursor: "#F5E0DC", cursorText: "#1E1E2E",

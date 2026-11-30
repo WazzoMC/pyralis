@@ -96,10 +96,14 @@ The Mac's own look, and the easy way back to Apple's colours after trying the ot
 - **Color: Multicolor**, **text highlight: Automatic**, **icon & widget style: Default** (Auto) and
   **icon, widget & folder color: Automatic**, the way a new Mac comes.
 - **Wallpaper:** one of macOS's own (the picker's **macOS** tab). Sonoma until you pick another.
-- Window borders (OmniWM) in Apple's blue and purple.
+- Window borders (OmniWM) in Apple's blue and purple, and OmniShell's own **native** bar theme.
+- **Terminals in Apple's system colours:** Ghostty gets `theme = light:Apple System Colors Light,dark:Apple System Colors`,
+  so it switches by itself. Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, eza, lazygit and tmux
+  only take one set of colours, so Pyralis writes the light or the dark one, and the other one when
+  macOS switches (macOS tells Pyralis; nothing runs in between).
 
-For now it leaves your other apps (terminals, editors, Obsidian, the bar) on the theme they had. Making
-them follow is the next step.
+For now it leaves your code editors, Neovim, Obsidian and Zen on the theme they had. Making them follow
+is the next step.
 
 ## Light/dark mode and wallpapers per theme
 

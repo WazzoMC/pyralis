@@ -30,6 +30,28 @@ struct ThemeDef: Identifiable, Hashable {
         all.first { $0.id == id } ?? all[0]
     }
 
+    /// The macOS theme as one fixed light or dark theme, for apps that can't follow Auto by themselves
+    /// (Kitty, Starship, btop, …). Pyralis writes the matching one again when macOS switches.
+    /// Any other theme is already fixed and comes back unchanged.
+    func flavour(dark: Bool) -> ThemeDef {
+        auto && !dark ? .macOSLight : self
+    }
+
+    /// The light flavour of the macOS theme (the one in `all` is the dark one). Apple's light system colours,
+    /// as in Ghostty's "Apple System Colors Light"; yellow a little deeper so it reads on white.
+    static let macOSLight = ThemeDef(
+        id: "macos-light", name: "macOS", ghostty: ["Apple System Colors Light"],
+        background: "#FFFFFF", surface: "#F2F2F7", text: "#1D1D1F", accent: "#007AFF", accent2: "#AF52DE",
+        swatches: ["#FF3B30", "#FF9500", "#E5BC00", "#34C759", "#007AFF", "#AF52DE"],
+        bat: "ansi", vscode: ["Default Light Modern"],
+        vscodeExtension: nil, nvim: "default",
+        obsidian: nil,
+        mac: MacColors(accent: .blue, tint: "#007AFF", system: true),
+        palette: Palette(base: "#FFFFFF", crust: "#FFFFFF", surface: "#E5E5EA", overlay: "#8E8E93", text: "#1D1D1F",
+                         red: "#FF3B30", peach: "#FF9500", yellow: "#E5BC00", green: "#34C759", sapphire: "#32ADE6",
+                         blue: "#007AFF", lavender: "#5856D6", mauve: "#AF52DE"),
+        light: true, auto: true)
+
     static let all: [ThemeDef] = [
         ThemeDef(id: "catppuccin", name: "Catppuccin", ghostty: ["Catppuccin Mocha"],
                  background: "#1E1E2E", surface: "#313244", text: "#CDD6F4", accent: "#CBA6F7", accent2: "#89B4FA",

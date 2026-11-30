@@ -56,6 +56,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         updates.start(installAutomatically: store.config.installUpdatesAutomatically)
         if updates.available { DockIcon.checkForUpdates = { [weak self] in self?.updates.checkNow() } }
 
+        // The macOS theme follows light/dark Auto: when macOS switches, the apps that only take one set
+        // of colours (Kitty, Starship, btop, …) get the other flavour. macOS tells us; no timer.
+        DistributedNotificationCenter.default().addObserver(
+            forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let store = self?.store, store.theme.auto else { return }
+                Applier.followAppearance(store.theme, config: store.config)
+            }
+        }
+
         if store.state.welcomeShown {
             startSetup()
         } else {

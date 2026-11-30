@@ -280,9 +280,13 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     (the function Apple's Shortcuts uses; any other theme turns Auto off again). Accent/highlight keys
     removed (= Multicolor, Automatic), icon style 0 + folder colour 0 (Default Auto, Automatic).
     Wallpaper: last pick in the macOS tab, else Sonoma.heic. OmniWM borders Apple blue → purple.
-  - [ ] Step 2, terminals: Ghostty `theme = light:Apple System Colors Light,dark:Apple System Colors`;
-    Kitty/WezTerm/Alacritty the same colours; bat `ansi`; Starship/fzf/btop/eza/lazygit/tmux from the
-    palette (Apple's system colours). OmniShell bar: find a fitting theme.
+  - [x] Step 2, terminals: Ghostty `theme = light:Apple System Colors Light,dark:Apple System Colors`
+    (switches by itself). The rest take one set of colours, so the macOS theme has a light flavour
+    (`ThemeDef.macOSLight`, id `macos-light`, `flavour(dark:)`): Kitty/WezTerm/Alacritty (TerminalColors
+    `macos` / `macos-light`), Starship/fzf/bat (`ansi`)/btop/eza/lazygit/tmux get the current one, and
+    the other when macOS switches: PyralisApp listens for `AppleInterfaceThemeChangedNotification`
+    → `Applier.followAppearance` (only while the macOS theme is on; no timer). OmniShell bar: its own
+    `native` theme.
   - [ ] Step 3, editors: VS Code/Cursor `Default Light Modern`/`Default Dark Modern` with
     `window.autoDetectColorScheme`; Neovim `default`; Obsidian's own theme + "Adapt to system"
     (code ready in Obsidian.swift, just not called yet); Zen accent Apple blue.

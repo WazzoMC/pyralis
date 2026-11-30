@@ -140,10 +140,27 @@ enum Applier {
             if theme.auto { Appearance.setAutomatic() } else { Appearance.set(dark: !theme.light) }
         }
         if config.applyMacColors { Appearance.setColors(theme) }
-        // The macOS theme only changes the Mac itself so far; its app themes come next (ROADMAP).
-        guard !theme.auto else { return }
+        // These follow the macOS theme's light/dark Auto by themselves.
         if config.applyBar { setBarTheme(theme) }
         if config.applyGhostty { setGhostty(theme) }
+        applyFixedColors(theme.flavour(dark: Appearance.isDark), config: config)
+        // The macOS theme's editors come next (ROADMAP).
+        guard !theme.auto else { return }
+        if config.applyVSCode { setVSCode(theme) }
+        if config.applyNeovim { setNeovim(theme) }
+        if config.applyObsidian { setObsidian(theme, config: config) }
+        if config.applyZen { setZen(theme) }
+    }
+
+    /// The macOS theme is on and macOS just switched light/dark: the apps that only take one set of
+    /// colours get the other flavour (PyralisApp listens for the switch; nothing runs in between).
+    static func followAppearance(_ theme: ThemeDef, config: PyralisConfig) {
+        guard theme.auto else { return }
+        applyFixedColors(theme.flavour(dark: Appearance.isDark), config: config)
+    }
+
+    /// Apps with one fixed set of colours (for the macOS theme: its current light or dark flavour).
+    private static func applyFixedColors(_ theme: ThemeDef, config: PyralisConfig) {
         if config.applyKitty { setKitty(theme) }
         if config.applyWezTerm { setWezTerm(theme) }
         if config.applyAlacritty { setAlacritty(theme) }
@@ -154,10 +171,6 @@ enum Applier {
         if config.applyEza { setEza(theme) }
         if config.applyLazygit { setLazygit(theme) }
         if config.applyTmux { setTmux(theme) }
-        if config.applyVSCode { setVSCode(theme) }
-        if config.applyNeovim { setNeovim(theme) }
-        if config.applyObsidian { setObsidian(theme, config: config) }
-        if config.applyZen { setZen(theme) }
     }
 
     // MARK: Bar (OmniShell)
@@ -186,7 +199,8 @@ enum Applier {
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 if trimmed.hasPrefix("[") { break } // only top-level keys
                 if isKey(trimmed, "theme") {
-                    out[index] = "theme = \"\(theme.id)\""
+                    // OmniShell's own "native" theme is the macOS look, light or dark with the Mac.
+                    out[index] = "theme = \"\(theme.auto ? "native" : theme.id)\""
                     break
                 }
             }
@@ -256,7 +270,12 @@ enum Applier {
     private static func setGhostty(_ theme: ThemeDef) {
         let existing = ghosttyConfigs.filter { FileManager.default.fileExists(atPath: $0.path) }
         guard appInstalled("Ghostty") || !existing.isEmpty else { return } // no Ghostty on this Mac
-        guard let name = ghosttyThemeName(for: theme) else {
+        // The macOS theme: Ghostty switches between the light and dark one by itself, like the Mac.
+        let pair = theme.auto
+            ? ghosttyThemeName(for: theme.flavour(dark: false)).flatMap { light in
+                ghosttyThemeName(for: theme.flavour(dark: true)).map { "light:\(light),dark:\($0)" } }
+            : nil
+        guard let name = pair ?? ghosttyThemeName(for: theme) else {
             logOnce("no matching Ghostty theme for \(theme.name), leaving Ghostty as it is")
             return
         }
@@ -364,6 +383,11 @@ enum Appearance {
         guard let functions, functions.get() != dark else { return }
         functions.set(dark)
         NSLog("Pyralis: switched to \(dark ? "dark" : "light") mode")
+    }
+
+    /// Is the Mac in dark mode right now? (Also while on Auto: whatever Auto picked.)
+    static var isDark: Bool {
+        functions?.get() ?? (NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua)
     }
 
     /// Light/dark on Auto (the macOS theme). macOS then picks the right mode itself.
