@@ -247,6 +247,10 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   other people). Keep free-to-use ones, credit artists, or swap the rest (WazzoMC/pyralis-wallpapers).
   30 Nov 2026: README has a "Wallpaper credits" note (not Alex's; artists can ask for credit or
   removal through an issue on pyralis-wallpapers). Checking each picture is still to do.
+- [x] **Option+B by default** (30 Nov 2026): new installs get `option+b` / `option+shift+b` instead of
+  `hyper+b` / `hyper+shift+b` (most people have no Hyper key). Existing configs keep what they have.
+  Docs say what it costs (Option+B no longer types ∫ or jumps a word back in a terminal) and how to
+  use Hyper instead.
 - [x] **Calmer picker** (30 Nov 2026, `"minimalPicker": true`; off by default so new people see the
   keys, and with it off everything shows as before): the key hints at the bottom only fade in when the mouse comes
   near them; the folder tabs only when you press ↑/↓ (gone 2.5 s after the last press, one sleeping

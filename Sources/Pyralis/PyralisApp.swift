@@ -1,7 +1,7 @@
 // Entry point. Pyralis runs in the background (no Dock icon, no window), with a flame in the menu bar,
 // and waits for two hotkeys (changeable in config.json):
-//   Hyper+B        → wallpaper picker
-//   Hyper+Shift+B  → theme picker
+//   Option+B        → wallpaper picker   (the defaults; config.json can change them)
+//   Option+Shift+B  → theme picker
 // (Hyper = Caps Lock = Control+Option+Command)
 // The very first time, it shows the welcome window before doing anything else.
 

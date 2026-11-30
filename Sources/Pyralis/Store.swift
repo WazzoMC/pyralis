@@ -26,9 +26,10 @@ struct PyralisConfig: Codable {
     var wallpaperRoot = Self.defaultWallpaperRoot
     /// The flame icon in the menu bar (pickers, config file, launch at login, quit). Used the next time Pyralis starts.
     var showMenuBarIcon = true
-    /// Shortcuts, like "hyper+b" (hyper = ctrl+option+cmd). "" = no shortcut. See Shortcuts.swift.
-    var wallpaperShortcut = "hyper+b"
-    var themeShortcut = "hyper+shift+b"
+    /// Shortcuts, like "option+b" or "hyper+b" (hyper = ctrl+option+cmd). "" = no shortcut. See Shortcuts.swift.
+    /// Option+B by default (it was Hyper+B): most people have no Hyper key. Older configs keep what they had.
+    var wallpaperShortcut = "option+b"
+    var themeShortcut = "option+shift+b"
     /// Updates found by the automatic checks (start, waking up) download and install quietly, with no window.
     /// false: nothing pops up either; the flame menu shows "Update to …" until you choose to install it.
     var installUpdatesAutomatically = true

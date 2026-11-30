@@ -39,13 +39,13 @@ This is what the file looks like with every setting at its default (plus two exa
   "minimalPicker" : false,
   "pickerAnimation" : "pop",
   "showMenuBarIcon" : true,
-  "themeShortcut" : "hyper+shift+b",
+  "themeShortcut" : "option+shift+b",
   "transition" : "shuffle",
   "transitionDuration" : 0.8,
   "transitionFrom" : "left",
   "wallpaperAllSpaces" : true,
   "wallpaperRoot" : "~/Pictures/pyralis-wallpapers",
-  "wallpaperShortcut" : "hyper+b"
+  "wallpaperShortcut" : "option+b"
 }
 ```
 
@@ -59,8 +59,8 @@ default value. Your own values are never overwritten.
 | `wallpaperRoot` | `"~/Pictures/pyralis-wallpapers"` | The folder with one folder of wallpapers per theme. `~` means your home folder. |
 | `showMenuBarIcon` | `true` | Whether the flame icon shows in the menu bar. Used the next time Pyralis starts. Without it, opening Pyralis again (Spotlight, the Applications folder) while it's running opens the wallpaper picker, so there's always a way in. |
 | `installUpdatesAutomatically` | `true` | New versions download and install by themselves, quietly: Pyralis restarts in about a second while none of its windows are open. `false`: nothing installs or pops up by itself; the flame menu says **Update to Pyralis x.y.z…** until you click it. |
-| `wallpaperShortcut` | `"hyper+b"` | The shortcut for the wallpaper picker. See [Use different shortcuts](#use-different-shortcuts). `""` = no shortcut. |
-| `themeShortcut` | `"hyper+shift+b"` | The shortcut for the theme picker. `""` = no shortcut. |
+| `wallpaperShortcut` | `"option+b"` | The shortcut for the wallpaper picker. See [Use different shortcuts](#use-different-shortcuts). `""` = no shortcut. |
+| `themeShortcut` | `"option+shift+b"` | The shortcut for the theme picker. `""` = no shortcut. |
 | `wallpaperAllSpaces` | `true` | Show the wallpaper you pick on **every Space** (desktop), like "Show on all Spaces" in System Settings. Set to `false` to give each Space its own wallpaper. |
 | `applyBar` | `true` | Whether applying a theme changes the OmniShell bar theme. |
 | `applyBorders` | `true` | Whether applying a theme changes the OmniWM window border colours. |
@@ -120,6 +120,16 @@ Write the keys joined with `+`:
 - **Modifiers:** `hyper` (Control+Option+Command), `ctrl`, `option` (or `alt`), `cmd`, `shift`.
   At least one of `ctrl`, `option` or `cmd` is needed, so a shortcut never gets in the way of typing.
 - **Keys:** `a`–`z`, `0`–`9`, `f1`–`f12`, `space`, `return`, `tab`, and `, . / ; ' [ ] - =` and `` ` ``.
+
+The defaults are Option+B and Option+Shift+B. While Pyralis runs, those keys open the pickers instead
+of typing their special character (∫ on a US keyboard), and in a terminal where Option works as
+Alt/Meta, Option+B no longer jumps back a word. Use another shortcut if you need those. With a Hyper key
+(Caps Lock turned into Control+Option+Command, for example with Karabiner-Elements or Hyperkey):
+
+```json
+"wallpaperShortcut" : "hyper+b",
+"themeShortcut" : "hyper+shift+b",
+```
 
 New shortcuts work as soon as you open the menu bar menu or a picker (no restart needed), and the
 menu shows them next to its items. A typo puts the default back, and the flame menu shows a warning

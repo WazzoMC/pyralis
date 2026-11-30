@@ -104,8 +104,8 @@ while one of its windows is open.) You can open the welcome window again any tim
 
 | Shortcut | What it does |
 | --- | --- |
-| **Hyper+B** | Open the wallpaper picker |
-| **Hyper+Shift+B** | Open the theme picker |
+| **Option+B** | Open the wallpaper picker |
+| **Option+Shift+B** | Open the theme picker |
 | ← → | Move between cards |
 | ↑ ↓ | Switch folder (wallpaper picker) |
 | Return, Space or double-click | Use the selected wallpaper or theme |
@@ -113,8 +113,8 @@ while one of its windows is open.) You can open the welcome window again any tim
 | Tab | Switch between wallpapers and themes |
 | Esc or click outside | Close the picker |
 
-**Hyper** means **Control + Option + Command** pressed together. Many people turn Caps Lock into a
-Hyper key, which makes it just Caps Lock + B. You can also [choose your own shortcuts](docs/settings.md#use-different-shortcuts).
+Option is the **⌥** key, next to Command. Prefer something else, like a Hyper key (Caps Lock turned
+into Control + Option + Command)? [Choose your own shortcuts](docs/settings.md#use-different-shortcuts).
 
 Know the keys by heart? Turn on the [minimal picker](docs/settings.md#a-cleaner-minimal-picker) and the
 key hints and folder tabs hide until you need them.
