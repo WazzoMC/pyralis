@@ -234,25 +234,27 @@ final class Store {
         NSLog("Pyralis: added new settings to config.json: \(missing.joined(separator: ", "))")
     }
 
-    /// Changes settings from inside Pyralis (the welcome window) and saves them to config.json.
-    /// Keys Pyralis doesn't know are kept. Does nothing if config.json has a mistake, so a file you're
-    /// in the middle of editing is never replaced.
-    func updateConfig(_ change: (inout PyralisConfig) -> Void) {
+    /// Changes settings from inside Pyralis (the welcome window, the shortcut recorder) and saves them to
+    /// config.json. Keys Pyralis doesn't know are kept. Does nothing (and returns false) if config.json has
+    /// a mistake, so a file you're in the middle of editing is never replaced.
+    @discardableResult
+    func updateConfig(_ change: (inout PyralisConfig) -> Void) -> Bool {
         var updated = config
         change(&updated)
         var settings: [String: Any] = [:]
         if let data = try? Data(contentsOf: Paths.configFile) {
             guard let existing = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
                 NSLog("Pyralis: config.json has a mistake, not saving the new settings")
-                return
+                return false
             }
             settings = existing
         }
         guard let data = try? JSONEncoder().encode(updated),
-              let known = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
+              let known = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
         settings.merge(known) { _, new in new }
         config = updated
         writeSettings(settings)
+        return true
     }
 
     private func writeSettings(_ settings: [String: Any]) {

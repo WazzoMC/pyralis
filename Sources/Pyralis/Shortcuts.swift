@@ -15,18 +15,51 @@ struct Shortcut: Equatable {
 
     /// "⌃⌥⌘B", the way macOS menus show shortcuts.
     var symbols: String {
-        var text = ""
-        if modifiers.contains(.control) { text += "⌃" }
-        if modifiers.contains(.option) { text += "⌥" }
-        if modifiers.contains(.shift) { text += "⇧" }
-        if modifiers.contains(.command) { text += "⌘" }
-        if let scalar = key.unicodeScalars.first, (NSF1FunctionKey...NSF12FunctionKey).contains(Int(scalar.value)) {
+        let text = Self.symbols(for: modifiers)
+        if isFunctionKey, let scalar = key.unicodeScalars.first {
             return text + "F\(Int(scalar.value) - NSF1FunctionKey + 1)"
         }
         return text + (Self.names[key] ?? key.uppercased())
     }
 
+    var isFunctionKey: Bool {
+        guard let scalar = key.unicodeScalars.first else { return false }
+        return (NSF1FunctionKey...NSF12FunctionKey).contains(Int(scalar.value))
+    }
+
+    /// "⌃⌥" for just the modifier keys (the recorder shows the ones you're holding).
+    static func symbols(for modifiers: NSEvent.ModifierFlags) -> String {
+        var text = ""
+        if modifiers.contains(.control) { text += "⌃" }
+        if modifiers.contains(.option) { text += "⌥" }
+        if modifiers.contains(.shift) { text += "⇧" }
+        if modifiers.contains(.command) { text += "⌘" }
+        return text
+    }
+
     private static let names = [" ": "Space", "\r": "↩", "\t": "⇥"]
+
+    /// The other way round, for the recorder (flame › Change Shortcuts…): pressed keys → the text that
+    /// goes into config.json, like "hyper+shift+b". Control+Option+Command together are written as "hyper".
+    /// nil if Pyralis can't use that key (arrows, Esc, …). Doesn't check the modifiers: `Shortcut(text)` does.
+    static func text(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> String? {
+        guard let name = keyNames[UInt32(keyCode)] else { return nil }
+        var words: [String] = []
+        if modifiers.isSuperset(of: [.control, .option, .command]) {
+            words.append("hyper")
+        } else {
+            if modifiers.contains(.control) { words.append("ctrl") }
+            if modifiers.contains(.option) { words.append("option") }
+            if modifiers.contains(.command) { words.append("cmd") }
+        }
+        if modifiers.contains(.shift) { words.append("shift") }
+        return (words + [name]).joined(separator: "+")
+    }
+
+    /// Key code → key name ("b", "space", "f5"), the reverse of `keyCodes`.
+    private static let keyNames: [UInt32: String] = Dictionary(
+        keyCodes.map { ($0.value.code, $0.key) }, uniquingKeysWith: { first, _ in first }
+    )
 
     /// A shortcut setting from config.json: "" means none; a typo falls back to the default
     /// (registerShortcuts in PyralisApp.swift reports it).

@@ -113,8 +113,9 @@ while one of its windows is open.) You can open the welcome window again any tim
 | Tab | Switch between wallpapers and themes |
 | Esc or click outside | Close the picker |
 
-Option is the **⌥** key, next to Command. Prefer something else, like a Hyper key (Caps Lock turned
-into Control + Option + Command)? [Choose your own shortcuts](docs/settings.md#use-different-shortcuts).
+Option is the **⌥** key, next to Command. Prefer something else? flame → **Change Shortcuts…**, click a
+shortcut and press the new keys. Want Caps Lock? Turn it into a Hyper key first (Control + Option +
+Command, [how](docs/settings.md#use-caps-lock-a-hyper-key)), then record Caps Lock + B.
 
 Know the keys by heart? Turn on the [minimal picker](docs/settings.md#a-cleaner-minimal-picker) and the
 key hints and folder tabs hide until you need them.
@@ -127,6 +128,7 @@ wallpaper you last picked for that theme.
 
 **The flame menu** in the menu bar has both pickers, plus:
 
+- **Change Shortcuts…** to record new shortcuts by pressing them
 - **About Pyralis** and **Check for Updates…**
 - **Open Wallpaper Folder** and **Open Config File** (your settings)
 - **Restore Original Setup…** puts back how everything was before Pyralis (see below)

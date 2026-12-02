@@ -32,7 +32,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
-- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, Change Shortcuts…, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `ShortcutRecorder.swift` — Change Shortcuts… window: click a shortcut, press keys → config.json. Local NSEvent monitor only while recording; Pyralis's hotkeys are unregistered meanwhile.
 - `Updates.swift` — Sparkle 2.10.1 (pinned): check at start, after wake from sleep (at most once a day,
   NSWorkspace.didWakeNotification + one 60 s delay) and flame › Check for Updates…; never a repeating
   timer (SUEnableAutomaticChecks false, so SUAllowsAutomaticUpdates must be true in Info.plist).

@@ -31,6 +31,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var welcome: WelcomeController?
     private let updates = Updates()
     private var registeredShortcuts: [String] = []
+    private var shortcutsWindow: ShortcutsController?
+    private var shortcutsPaused = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.load()
@@ -39,7 +41,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let overlay = OverlayController(store: store)
         self.overlay = overlay
         if store.config.showMenuBarIcon {
-            menuBar = MenuBarController(store: store, overlay: overlay, updates: updates) { [weak self] in self?.showWelcome() }
+            menuBar = MenuBarController(store: store, overlay: overlay, updates: updates,
+                                        showWelcome: { [weak self] in self?.showWelcome() },
+                                        showShortcuts: { [weak self] in self?.showShortcuts() })
         }
         hotKeys = HotKeyCenter()
         registerShortcuts()
@@ -98,6 +102,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         welcome.show()
     }
 
+    /// flame › Change Shortcuts… (ShortcutRecorder.swift). Destroyed again when it closes.
+    private func showShortcuts() {
+        if let shortcutsWindow { shortcutsWindow.show(); return }
+        let controller = ShortcutsController(store: store, listen: { [weak self] on in self?.listenForShortcuts(on) }) { [weak self] in
+            self?.shortcutsWindow = nil
+        }
+        shortcutsWindow = controller
+        controller.show()
+    }
+
+    /// Off while the shortcut recorder listens for new keys (else pressing the current shortcut would open
+    /// a picker instead of being recorded); on registers them again, with any new ones.
+    private func listenForShortcuts(_ on: Bool) {
+        shortcutsPaused = !on
+        if on {
+            registerShortcuts()
+        } else {
+            hotKeys?.unregisterAll()
+            registeredShortcuts = [] // so turning them on again registers them for sure
+        }
+    }
+
     /// Things that may download in the background, so they wait for the welcome window on first start.
     private func startSetup() {
         // Creates ~/Pictures/pyralis-wallpapers and downloads the starter wallpapers (until it has worked once).
@@ -110,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// both worked last time. Anything that went wrong ends up in store.shortcutProblems (shown in the
     /// flame menu and the picker).
     private func registerShortcuts() {
-        guard let hotKeys, let overlay else { return }
+        guard let hotKeys, let overlay, !shortcutsPaused else { return }
         let config = store.config, defaults = PyralisConfig()
         let wanted = [config.wallpaperShortcut, config.themeShortcut]
         // A shortcut another app had taken is tried again, in case that app has quit since.

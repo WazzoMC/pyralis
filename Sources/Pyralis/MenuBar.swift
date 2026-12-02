@@ -11,6 +11,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let store: Store
     private let overlay: OverlayController
     private let showWelcome: () -> Void
+    private let showShortcuts: () -> Void
     private let updates: Updates
     private lazy var updatesItem = item("Check for Updates…", #selector(checkForUpdates))
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -20,11 +21,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     /// Warnings at the top of the menu (a typo in config.json, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
-    init(store: Store, overlay: OverlayController, updates: Updates, showWelcome: @escaping () -> Void) {
+    init(store: Store, overlay: OverlayController, updates: Updates,
+         showWelcome: @escaping () -> Void, showShortcuts: @escaping () -> Void) {
         self.store = store
         self.overlay = overlay
         self.updates = updates
         self.showWelcome = showWelcome
+        self.showShortcuts = showShortcuts
         super.init()
         if let button = statusItem.button {
             let image = NSImage(systemSymbolName: "flame", accessibilityDescription: "Pyralis")
@@ -45,6 +48,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         // The shortcuts are shown next to these two (filled in by menuNeedsUpdate).
         menu.addItem(wallpaperItem)
         menu.addItem(themeItem)
+        menu.addItem(item("Change Shortcuts…", #selector(openShortcuts)))
         menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
         menu.addItem(item("Open Config File", #selector(openConfig)))
@@ -106,6 +110,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     /// The welcome window again: shortcuts, which apps a theme changes, Launch at Login.
     @objc private func openWelcome() { showWelcome() }
+
+    /// Record new shortcuts by pressing them (ShortcutRecorder.swift).
+    @objc private func openShortcuts() { showShortcuts() }
 
     @objc private func openWallpaperFolder() {
         try? FileManager.default.createDirectory(at: store.wallpaperRoot, withIntermediateDirectories: true)

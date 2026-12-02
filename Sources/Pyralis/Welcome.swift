@@ -177,7 +177,7 @@ struct WelcomeView: View {
             card("Shortcuts") {
                 shortcutRow(model.wallpaperShortcut, "Wallpaper picker")
                 shortcutRow(model.themeShortcut, "Theme picker")
-                note(Text("The flame \(Image(systemName: "flame")) in the menu bar has both, plus your settings. Change the shortcuts in config.json (Open Config File in that menu)."))
+                note(Text("The flame \(Image(systemName: "flame")) in the menu bar has both, plus your settings. Change the shortcuts there too: Change Shortcuts…"))
             }
             card("When you pick a theme, Pyralis changes") {
                 LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)],

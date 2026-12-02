@@ -110,6 +110,13 @@ Copy the line you need into `config.json` and replace the existing line with the
 
 ### Use different shortcuts
 
+The easy way: flame → **Change Shortcuts…**. Click a shortcut, press the new keys, done. It's saved to
+`config.json` and works straight away. Esc cancels, Delete removes the shortcut (the flame menu still
+opens that picker), and **Use the defaults** puts Option+B and Option+Shift+B back. If another app
+already uses the keys you pressed, the window says so.
+
+Or write them in `config.json` yourself:
+
 ```json
 "wallpaperShortcut" : "ctrl+option+w",
 "themeShortcut" : "ctrl+option+t",
@@ -119,22 +126,38 @@ Write the keys joined with `+`:
 
 - **Modifiers:** `hyper` (Control+Option+Command), `ctrl`, `option` (or `alt`), `cmd`, `shift`.
   At least one of `ctrl`, `option` or `cmd` is needed, so a shortcut never gets in the way of typing.
+  (The recorder is a bit stricter: it also refuses ⌘ alone, like ⌘Q, because apps use those.)
 - **Keys:** `a`–`z`, `0`–`9`, `f1`–`f12`, `space`, `return`, `tab`, and `, . / ; ' [ ] - =` and `` ` ``.
 
 The defaults are Option+B and Option+Shift+B. While Pyralis runs, those keys open the pickers instead
 of typing their special character (∫ on a US keyboard), and in a terminal where Option works as
-Alt/Meta, Option+B no longer jumps back a word. Use another shortcut if you need those. With a Hyper key
-(Caps Lock turned into Control+Option+Command, for example with Karabiner-Elements or Hyperkey):
+Alt/Meta, Option+B no longer jumps back a word. Use another shortcut if you need those.
+
+New shortcuts in `config.json` work as soon as you open the menu bar menu or a picker (no restart
+needed), and the menu shows them next to its items. A typo puts the default back, and the flame menu
+shows a warning until it's fixed. Use `""` for no shortcut at all (the menu bar icon still opens both
+pickers).
+
+### Use Caps Lock (a Hyper key)
+
+macOS treats Caps Lock as an on/off switch, so no app can use it as a shortcut key on its own. The
+usual trick is a **Hyper key**: a small free app turns Caps Lock into Control+Option+Command
+held together, a combination nothing else uses.
+
+1. Install [Hyperkey](https://hyperkey.app) (simplest) or
+   [Karabiner-Elements](https://karabiner-elements.pqrs.org) and set Caps Lock to Hyper.
+2. flame → **Change Shortcuts…**, click a shortcut and press Caps Lock + B (and Caps Lock + Shift + B
+   for the other one).
+
+In `config.json` that's written as:
 
 ```json
 "wallpaperShortcut" : "hyper+b",
 "themeShortcut" : "hyper+shift+b",
 ```
 
-New shortcuts work as soon as you open the menu bar menu or a picker (no restart needed), and the
-menu shows them next to its items. A typo puts the default back, and the flame menu shows a warning
-until it's fixed. Use `""` for
-no shortcut at all (the menu bar icon still opens both pickers).
+(Pyralis doesn't watch Caps Lock itself on purpose: that would mean seeing every key you type, all the
+time, and asking for Input Monitoring permission.)
 
 ### Always use your favourite transition
 

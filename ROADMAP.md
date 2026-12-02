@@ -327,12 +327,18 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   Tested in a fake home (`CFFIXED_USER_HOME`) with the real app: every case as expected.
 
 ## v1.x — the themes system
-- [ ] Fix the glitch that happens when I use OPT instead of HYPR
+- [x] Fix the glitch that happens when I use OPT instead of HYPR 
 - [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
 - [ ] Docs: "how to make your own theme".
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
 - [ ] Community themes.
 - [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.
+  - [x] Shortcut recorder (3 Dec 2026): flame › **Change Shortcuts…** (`ShortcutRecorder.swift`). Click a
+        shortcut, press keys → saved to config.json and registered straight away. A local event monitor only
+        while recording (no permission, nothing while idle); Pyralis's own hotkeys are off meanwhile. Esc
+        cancels, Delete = none, "Use the defaults". Refuses keys without ⌃/⌥/⌘, ⌘-only combos (⌘Q…) and the
+        other picker's shortcut; says so if another app has it. Caps Lock: via a Hyper key (Hyperkey /
+        Karabiner), recorded as `hyper+…`; watching Caps Lock directly would need an always-on event tap.
 - [ ] Alex go and make more themes!! I want to make flexoki light, etc.. :)
 
 ## Later ideas
