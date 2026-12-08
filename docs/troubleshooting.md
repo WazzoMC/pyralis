@@ -95,7 +95,7 @@ every connection back: then Safari won't load pages either. Connect the VPN (or 
 firewall) and open the picker again. Flame → **Check for Updates…** waits the same way; press Cancel.
 
 **The theme folders are empty.**
-The starter wallpapers download the first time Pyralis starts. If you were offline, open the picker
+The starter wallpapers download the first time Pyralis starts (and when an update brings a new theme). If you were offline, open the picker
 once you're online and they'll download (the empty picker says so if the last try didn't work). You can also grab them yourself from
 [pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (Code → Download ZIP).
 

@@ -151,10 +151,15 @@ struct PyralisState: Codable {
     var theme = "catppuccin"
     var wallpapers: [String: String] = [:] // theme id → wallpaper path
     var starterWallpapers = false          // true once the starter wallpapers are installed
+    var starterThemes: [String] = []       // built-in themes the starter set was added for (or that had pictures already)
     var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
     var welcomeShown = false               // true once the welcome window was closed
     var dontOfferMove = false              // "Don't ask again" on "Move Pyralis to Applications?"
     var restored = false                   // true after Restore Original Setup, until a theme is applied again
+
+    /// The built-in themes before 1.3 (the ones the old one-time starter download was for).
+    static let themesBefore1_3 = ["catppuccin", "dracula", "everforest", "gruvbox", "kanagawa",
+                                  "monolith", "nord", "rose-pine", "tokyo-night"]
 
     init() {}
 
@@ -163,6 +168,10 @@ struct PyralisState: Codable {
         theme = try c.decodeIfPresent(String.self, forKey: .theme) ?? theme
         wallpapers = try c.decodeIfPresent([String: String].self, forKey: .wallpapers) ?? wallpapers
         starterWallpapers = try c.decodeIfPresent(Bool.self, forKey: .starterWallpapers) ?? starterWallpapers
+        // Versions before 1.3.1 only remembered "downloaded once": that covered these 9 themes. Counting them
+        // as done means a starter picture you deleted from one of them never comes back.
+        starterThemes = try c.decodeIfPresent([String].self, forKey: .starterThemes)
+            ?? (starterWallpapers ? PyralisState.themesBefore1_3 : [])
         editorThemes = try c.decodeIfPresent([String].self, forKey: .editorThemes) ?? editorThemes
         welcomeShown = try c.decodeIfPresent(Bool.self, forKey: .welcomeShown) ?? welcomeShown
         dontOfferMove = try c.decodeIfPresent(Bool.self, forKey: .dontOfferMove) ?? dontOfferMove

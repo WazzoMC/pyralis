@@ -151,7 +151,11 @@ Your wallpapers live in **`~/Pictures/pyralis-wallpapers`**, with one folder per
 the starter wallpapers into it from
 [github.com/WazzoMC/pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (about
 100 MB, once). If you're offline, the theme folders start empty and Pyralis tries again the next time
-you open the picker. If the folder already has pictures in it, nothing is downloaded.
+you open the picker. A theme folder that already has pictures in it gets nothing added.
+
+**When an update brings a new theme**, Pyralis downloads the starter set once more, but only adds
+pictures to the new themes' folders, and only if they're empty. Starter pictures you deleted from
+another theme don't come back.
 
 After that the folder is yours:
 
@@ -165,7 +169,7 @@ Supported formats: JPG, PNG, HEIC, WebP, TIFF, BMP and GIF. Pictures that aren't
 folder are ignored.
 
 **Pyralis never changes, moves or deletes your pictures.** In this folder it only ever creates
-missing theme folders and, the first time, adds the starter wallpapers (never replacing a file).
+missing theme folders and adds the starter wallpapers to empty ones, once per theme (never replacing a file).
 To keep your wallpapers somewhere else, see
 [Use a different wallpaper folder](settings.md#use-a-different-wallpaper-folder).
 
@@ -229,7 +233,7 @@ A few things worth knowing:
 | `~/.config/pyralis/created-files.json` | Creating a file that wasn't there | The list of files Pyralis created, so Restore can remove them again |
 | `<file>.pyralis-before-restore` | Restore Original Setup | The file as it was just before restoring, in case you had edited it by hand |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
-| `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added; your pictures are never touched. |
+| `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added, plus the starter pictures for a new built-in theme whose folder is empty; your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
 
 Pyralis only changes those specific lines and leaves the rest of each file alone. **Before it

@@ -441,11 +441,12 @@ Not planned as a milestone: it grew out of "Alex go and make more themes!!" in t
 are there). 7 new built-in themes (Catppuccin Latte, Flexoki Dark/Light, Kanagawa Wave, Osaka Jade,
 Ristretto, Rosé Pine Moon), a new starter wallpaper set (59 pictures, ~100 MB), `vscode.openVSXExtension`
 so VSCodium/Cursor get the right theme, and Monolith's black-and-white VS Code theme.
-- [ ] Follow-up: people updating from an older version don't get the new starter wallpapers (they're only
-      downloaded on the very first start), so the 7 new themes' folders start empty for them; the 1.3.0
-      release notes link the wallpapers repo. Idea: remember which themes the starter set was added for and
-      download again (only adding files, never replacing) when a built-in theme without its starter pictures
-      appears.
+- [x] Follow-up: people updating from an older version didn't get the new starter wallpapers (they were only
+      downloaded on the very first start), so the 7 new themes' folders started empty for them. Now state.json
+      `starterThemes` lists the built-in themes that are done; a built-in theme not on it counts as done if its
+      folder has pictures, otherwise one download fills only the empty themes' folders (never replacing a file,
+      nothing else from the zip, like its README). An older state.json counts the 9 pre-1.3 themes as done, so
+      starter pictures someone deleted there never come back. Your own themes are never filled.
 - [ ] Found on the way (not fixed): `Store.updateConfig` writes back every in-memory value that differs from
       config.jsonc, so a hand edit made since the last reload can be reverted when the shortcut recorder or
       welcome window saves a setting. Fix: reload the file first and change only the keys being set.

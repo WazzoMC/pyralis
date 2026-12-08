@@ -28,8 +28,9 @@ struct Wallpaper: Identifiable, Hashable {
     }
 }
 
-/// Sets up the wallpaper folder: one folder per theme, plus the starter wallpapers, downloaded
-/// once from github.com/WazzoMC/pyralis-wallpapers. Never replaces, moves or deletes a picture
+/// Sets up the wallpaper folder: one folder per theme, plus the starter wallpapers from
+/// github.com/WazzoMC/pyralis-wallpapers, once per built-in theme (on first start, and again when an
+/// update brings a new theme whose folder is empty). Never replaces, moves or deletes a picture
 /// that's already there.
 @MainActor
 enum WallpaperLibrary {
@@ -43,17 +44,31 @@ enum WallpaperLibrary {
     static var onFinished: ((Bool) -> Void)?
 
     /// Runs when Pyralis starts and each time a picker opens. Creating the folders costs almost
-    /// nothing; the download only happens until it has worked once.
+    /// nothing. Each built-in theme gets the starter pictures once (state.json `starterThemes`): a theme
+    /// whose folder already has pictures just counts as done, the empty ones are filled by one download.
     static func setUp(store: Store) {
         let root = store.wallpaperRoot
         makeFolders(in: root)
-        guard !store.state.starterWallpapers, !downloading else { return }
+        guard !downloading else { return }
+        let done = Set(store.state.starterThemes)
+        let pending = ThemeDef.all.filter { $0.builtIn && !$0.auto && !done.contains($0.id) }.map(\.id)
+        if pending.isEmpty { return } // the usual case: nothing to check
+        // Stops at the first picture, and an empty folder is instant.
+        let empty = pending.filter { !WallpaperScanner.hasPictures(in: root.appendingPathComponent($0, isDirectory: true)) }
+        if empty.count < pending.count {
+            store.state.starterThemes += pending.filter { !empty.contains($0) }
+            store.state.starterWallpapers = true
+            store.saveState()
+        }
+        if empty.isEmpty { return }
         downloading = true
         Task {
-            let ok = await Task.detached(priority: .utility) { await installStarter(into: root) }.value
+            let ok = await Task.detached(priority: .utility) { await installStarter(for: empty, into: root) }.value
             downloading = false
             downloadFailed = !ok
             if ok {
+                // Also the themes the zip had no folder for, so it isn't downloaded again and again.
+                store.state.starterThemes += empty.filter { !store.state.starterThemes.contains($0) }
                 store.state.starterWallpapers = true
                 store.saveState()
             }
@@ -73,15 +88,14 @@ enum WallpaperLibrary {
         }
     }
 
-    /// Downloads the starter wallpapers and moves them into place. Skipped if the folder already
-    /// has pictures (for example ones you put there yourself).
-    nonisolated private static func installStarter(into root: URL) async -> Bool {
-        if WallpaperScanner.hasPictures(in: root) { return true }
+    /// Downloads the starter wallpapers and moves the pictures of `themes` (theme ids whose folders are
+    /// empty) into place. Nothing else from the zip is added.
+    nonisolated private static func installStarter(for themes: [String], into root: URL) async -> Bool {
         let files = FileManager.default
         let work = files.temporaryDirectory.appendingPathComponent("pyralis-\(UUID().uuidString)", isDirectory: true)
         defer { try? files.removeItem(at: work) }
         do {
-            NSLog("Pyralis: downloading the starter wallpapers…")
+            NSLog("Pyralis: downloading the starter wallpapers for \(themes.joined(separator: ", "))…")
             let (zip, response) = try await downloadOrGiveUp(starterURL)
             defer { try? files.removeItem(at: zip) }
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
@@ -98,7 +112,7 @@ enum WallpaperLibrary {
             // The zip holds one folder ("pyralis-wallpapers-main") with the theme folders inside.
             guard let top = try files.contentsOfDirectory(at: work, includingPropertiesForKeys: nil)
                 .first(where: \.hasDirectoryPath) else { throw CocoaError(.fileReadCorruptFile) }
-            let added = merge(from: top, into: root)
+            let added = merge(from: top, into: root, only: Set(themes))
             NSLog("Pyralis: added \(added) starter files to \(root.path)")
             return true
         } catch {
@@ -137,14 +151,17 @@ enum WallpaperLibrary {
         }
     }
 
-    /// Moves every file from `source` into the same place inside `root`, skipping hidden files and
-    /// anything that already exists. Returns how many files were added.
-    nonisolated private static func merge(from source: URL, into root: URL) -> Int {
+    /// Moves the files inside `source`'s theme folders named in `themes` into the same place inside
+    /// `root`, skipping hidden files and anything that already exists. Returns how many were added.
+    nonisolated private static func merge(from source: URL, into root: URL, only themes: Set<String>) -> Int {
         let files = FileManager.default
         guard let walker = files.enumerator(atPath: source.path) else { return 0 }
         var added = 0
         for case let relative as String in walker {
-            if relative.split(separator: "/").contains(where: { $0.hasPrefix(".") }) { continue }
+            let parts = relative.split(separator: "/")
+            // Only inside a wanted theme's folder (so not the repo's README either).
+            guard parts.count > 1, themes.contains(parts[0].lowercased()) else { continue }
+            if parts.contains(where: { $0.hasPrefix(".") }) { continue }
             let from = source.appendingPathComponent(relative)
             var isFolder: ObjCBool = false
             guard files.fileExists(atPath: from.path, isDirectory: &isFolder), !isFolder.boolValue else { continue }

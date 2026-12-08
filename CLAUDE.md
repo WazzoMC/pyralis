@@ -8,8 +8,9 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - **Resource efficiency is a top priority.** No timers, polling or background work while idle.
   Windows are created on open and destroyed on close. Measure (CPU, wakeups, memory) when in doubt.
 - **People's pictures are sacred.** Wallpapers come from `~/Pictures/pyralis-wallpapers/<theme id>/`
-  (`wallpaperRoot`). The app may only *create* missing folders there and, on first start, add the starter
-  set downloaded once from `WazzoMC/pyralis-wallpapers` (never replacing a file). Never change, move or
+  (`wallpaperRoot`). The app may only *create* missing folders there and add the starter set from
+  `WazzoMC/pyralis-wallpapers` to a built-in theme's folder that's empty, once per theme (state.json
+  `starterThemes`; on first start, and when an update brings a new theme), never replacing a file. Never change, move or
   delete a picture, there or anywhere else.
 - Before changing anyone's config file the first time, keep a `.pyralis-backup` copy next to it.
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
@@ -52,7 +53,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Carousel.swift` — the pickers' carousel, `pickerLayout` in config.jsonc: `coverflow` (default; big cards,
   the side ones turned and stacked) or `strip` (minimal: tall, narrow, flat cards side by side, smaller toward
   the edges, no names/outline/shadow). SwiftUI only, so it can be rendered on its own (ImageRenderer) to tune.
-- `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), macOS's own picture
+- `Wallpapers.swift` — folder setup + starter download once per built-in theme (`WallpaperLibrary`, `starterThemes`), macOS's own picture
   wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — `ThemeDef` (what a theme is) + the macOS theme, the only one in code (`auto`: Apple's look,

@@ -95,7 +95,8 @@ The first start needs the same **Open Anyway** step as above. Want to build it y
 A welcome window shows your two shortcuts and lists the apps on your Mac that a theme will change.
 Untick any you'd rather keep as they are, choose whether Pyralis starts when you log in and whether
 it installs updates by itself, and press **Start using Pyralis**. Only then does it download the starter
-wallpapers (about 100 MB, once) and the matching themes for your code editors.
+wallpapers (about 100 MB, once; again only when an update brings a new theme) and the matching themes
+for your code editors.
 
 Pyralis has **no Dock icon**: it lives in the menu bar as a small **flame**. (A Dock icon appears only
 while one of its windows is open.) You can open the welcome window again any time: flame → **Welcome…**.
@@ -204,7 +205,7 @@ under a second, then it's idle again. [Check it yourself](docs/troubleshooting.m
 ## Privacy
 
 No account, no tracking, no analytics. Pyralis only goes online to check for updates (on GitHub), to
-download the starter wallpapers once, and to download the themes for your code editors and Obsidian
+download the starter wallpapers (once, and again when an update brings a new theme), and to download the themes for your code editors and Obsidian
 once. No personal information is sent.
 
 ---
