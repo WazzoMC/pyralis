@@ -1,0 +1,168 @@
+# Theme files
+
+[← Back to the README](../README.md)
+
+Every Pyralis theme is one small text file. The built-in ones ship inside the app, and you can add
+your own, or change a built-in one, by putting a file in your **themes folder**:
+flame → **Open Themes Folder** (that's `~/.config/pyralis/themes/`).
+
+**On this page:** [Quick start](#quick-start) · [How it works](#how-it-works) ·
+[The format](#the-format) · [Apps](#apps) · [Defaults](#what-you-can-leave-out) ·
+[Mistakes](#when-something-is-wrong) · [Safety](#only-use-theme-files-you-trust)
+
+---
+
+## Quick start
+
+1. flame → **Open Themes Folder**.
+2. Make a file called `night-owl.json` (any name in lowercase letters, numbers and dashes) and paste:
+
+   ```json
+   {
+     "name": "Night Owl",
+     "palette": {
+       "base": "#011627", "crust": "#010E1A", "surface": "#0B2942", "overlay": "#5F7E97", "text": "#D6DEEB",
+       "red": "#EF5350", "peach": "#F78C6C", "yellow": "#FFCB8B", "green": "#22DA6E",
+       "sapphire": "#7FDBCA", "blue": "#82AAFF", "lavender": "#C792EA", "mauve": "#C792EA"
+     }
+   }
+   ```
+
+3. Open the theme picker. Night Owl is there, with its own (empty) wallpaper folder in
+   `~/Pictures/pyralis-wallpapers/night-owl/`. Put some wallpapers in it and pick it.
+
+That's a complete theme: everything not written down is worked out from the palette. Want to
+start from a finished one instead? Copy one of the [built-in themes](../Resources/themes/) into the
+folder under a new name and change it.
+
+## How it works
+
+- **The file name is the theme's id.** `night-owl.json` → `night-owl`, which is also its wallpaper folder
+  name. Use lowercase letters, numbers and dashes.
+- **Same name as a built-in theme?** Yours replaces it, so `nord.json` in your themes folder changes Nord.
+  Delete the file to get the original back.
+- **Changes show up** the next time you open a picker or the flame menu, no restart needed. Pick the
+  theme again to apply a changed file.
+- The theme picker lists every theme A–Z, with macOS last. The macOS theme isn't a file: it follows
+  Apple's own look and light/dark Auto.
+- The files are JSON. Comments (`// like this`) and a comma after the last item are fine.
+
+## The format
+
+Here is every part, with the built-in Catppuccin theme as the example. Only `palette` is required.
+
+```jsonc
+{
+  "name": "Catppuccin",        // shown in the picker (default: from the file name)
+  "light": false,              // a light theme: macOS light mode, light flavours in apps (default: false)
+
+  // REQUIRED. The 13 colours terminal tools get (Starship, fzf, btop, tmux). Named after Catppuccin's,
+  // because your Starship prompt may already use those names.
+  "palette": {
+    "base": "#1E1E2E",         // background
+    "crust": "#11111B",        // text on coloured blocks (light in a light theme)
+    "surface": "#313244",      // selected line
+    "overlay": "#6C7086",      // borders, dimmed text
+    "text": "#CDD6F4",
+    "red": "#F38BA8", "peach": "#FAB387", "yellow": "#F9E2AF", "green": "#A6E3A1",
+    "sapphire": "#74C7EC", "blue": "#89B4FA", "lavender": "#B4BEFE", "mauve": "#CBA6F7"
+  },
+
+  // The picker card, the window borders and Pyralis's own windows.
+  "colors": {
+    "background": "#1E1E2E",
+    "surface": "#313244",
+    "text": "#CDD6F4",
+    "accent": "#CBA6F7",       // window border start colour, the picker's highlight
+    "accent2": "#89B4FA",      // window border end colour
+    "swatches": ["#F38BA8", "#FAB387", "#F9E2AF", "#A6E3A1", "#89B4FA", "#CBA6F7"]  // the dots on the card (1–8)
+  },
+
+  // Kitty, WezTerm and Alacritty, and Ghostty if it has no theme by that name (see Apps).
+  "terminal": {
+    "background": "#1E1E2E",
+    "foreground": "#CDD6F4",
+    "cursor": "#F5E0DC",
+    "cursorText": "#1E1E2E",
+    "selectionBackground": "#F5E0DC",
+    "selectionForeground": "#1E1E2E",
+    "ansi": [                  // exactly 16: black, red, green, yellow, blue, magenta, cyan, white, then the bright ones
+      "#45475A", "#F38BA8", "#A6E3A1", "#F9E2AF", "#89B4FA", "#F5C2E7", "#94E2D5", "#BAC2DE",
+      "#585B70", "#F7AEC2", "#C2ECBF", "#FCD682", "#AECCFC", "#F398DA", "#B1EAE1", "#A6ADC8"
+    ]
+  },
+
+  // System Settings › Appearance.
+  "macos": {
+    "accent": "purple",        // graphite, red, orange, yellow, green, blue, purple or pink (macOS only has these)
+    "tint": "#CBA6F7"          // icon, widget & folder colour, and the text highlight (any colour)
+  },
+
+  "apps": { … }                // see below
+}
+```
+
+Every colour is written as `#` and six hex digits, like `#1E1E2E`.
+
+## Apps
+
+The theme names other apps already know. **Leave an app out and it gets its own default look**, light or
+dark to match `light`.
+
+```json
+"apps": {
+  "omnishell": "catppuccin",
+  "ghostty": ["Catppuccin Mocha"],
+  "bat": "Catppuccin Mocha",
+  "vscode": { "themes": ["Catppuccin Mocha"], "extension": "catppuccin.catppuccin-vsc" },
+  "neovim": { "colorscheme": "catppuccin-mocha" },
+  "obsidian": { "name": "Catppuccin", "repo": "catppuccin/obsidian" }
+}
+```
+
+| Key | What it is | Left out |
+| --- | --- | --- |
+| `omnishell` | An OmniShell bar theme name | `"native"` (the macOS look) |
+| `ghostty` | Ghostty theme names to try, the first one Ghostty has wins (`ghostty +list-themes` shows them) | Pyralis writes a Ghostty theme from your `terminal` colours (`~/.config/ghostty/themes/pyralis-<id>`) |
+| `bat` | A bat theme (`bat --list-themes`) | `"ansi"`: bat uses the terminal's colours |
+| `vscode.themes` | VS Code colour theme names to try, the first one installed wins | VS Code's Default Dark Modern / Default Light Modern |
+| `vscode.extension` | The extension with those themes (its id from the marketplace page), installed when you pick the theme | Nothing is installed |
+| `neovim.colorscheme` | A Neovim colour scheme | Neovim's own `default`, in light or dark |
+| `neovim.plugin` | The GitHub repo with that colour scheme, added to LazyVim (loaded only when used) | None (for schemes built into Neovim or LazyVim, like `tokyonight` and `catppuccin`) |
+| `neovim.pluginName` | A name for that plugin, if its repo name is unclear (`rose-pine/neovim` → `rose-pine`) | The repo's name |
+| `obsidian.name` / `.repo` | An Obsidian community theme and the GitHub repo it comes from, downloaded when you pick the theme | Obsidian's own theme |
+
+## What you can leave out
+
+Everything but `palette` has a default, worked out from it:
+
+| Part | Default |
+| --- | --- |
+| `name` | From the file name: `night-owl.json` → "Night Owl" |
+| `light` | `false` |
+| `colors` | `background` = base, `surface` = surface, `text` = text, `accent` = mauve, `accent2` = blue, `swatches` = red, peach, yellow, green, blue, mauve |
+| `terminal` | background = base, foreground = text, cursor = text, cursor text = base, selection = surface with text; `ansi` from the palette (surface, red, green, yellow, blue, mauve, sapphire, text, then overlay and the same colours again) |
+| `macos.tint` | The `colors.accent` colour |
+| `macos.accent` | The closest of macOS's eight to the tint (greys become graphite) |
+| `apps` | See [Apps](#apps) |
+
+You can also leave out parts of a group: `"colors": { "accent": "#FF0000" }` only changes the accent.
+
+## When something is wrong
+
+A theme file with a mistake is skipped, and a **warning** at the top of the flame menu (and in the
+picker) says what's wrong, like:
+
+> Theme file "night-owl.json": "palette.red" should be a colour like "#1E1E2E"
+
+Click the warning to open the themes folder. Fix the file and open the menu again: the warning goes
+away and the theme is back.
+
+## Only use theme files you trust
+
+A theme file only holds colours and names, and Pyralis checks every value before using it: colours
+must look like `#RRGGBB`, and names can't contain quotes, backslashes or line breaks, so a theme can't
+sneak extra settings into your config files. But a theme can name a **VS Code extension**, a **Neovim
+plugin** or an **Obsidian theme**, and those get installed from the internet when you pick it. They're
+the same ones you'd install yourself, but only use theme files from people you trust. (For your own
+themes, nothing is installed ahead of time: only when you pick one.)

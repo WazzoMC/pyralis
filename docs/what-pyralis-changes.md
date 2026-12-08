@@ -84,6 +84,9 @@ Dracula Official, Minimal), downloaded from their GitHub pages like Obsidian's o
 Themes you already have are never replaced, and your notes are never touched. A vault you add later
 gets them the next time Pyralis starts (or the one theme you pick, on the spot).
 
+**Your own themes** ([theme files](themes.md)) work the same, except nothing is installed ahead of time:
+their VS Code extension, Obsidian theme or Neovim plugin is only fetched when you pick the theme.
+
 **Neovim:** on first start (or once you set up LazyVim), Pyralis adds its plugin file so lazy.nvim
 downloads the theme plugins (a few small ones) the next time Neovim starts. Your colour scheme stays
 your own until you pick a theme in Pyralis; from then on, open Neovim windows switch live.
@@ -184,9 +187,11 @@ A few things worth knowing:
 | --- | --- | --- |
 | `~/.config/pyralis/config.json` | You edit it | Your settings |
 | `~/.config/pyralis/state.json` | Automatically | Your current theme and the last wallpaper per theme |
+| `~/.config/pyralis/themes/` | You add theme files | Your own themes ([theme files](themes.md)). Pyralis only reads them (and creates the folder for Open Themes Folder) |
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
+| `~/.config/ghostty/themes/pyralis-<theme>` | Applying a theme Ghostty has no theme for (most of your own) | Written by Pyralis from the theme's terminal colours |
 | `~/.config/kitty/kitty.conf`, `pyralis-theme.conf` | Applying a theme (if Kitty is installed) | One `include` line added once; the colours file is written by Pyralis |
 | `~/.config/wezterm/wezterm.lua` (or `~/.wezterm.lua`), `pyralis-theme.lua` | Applying a theme (if WezTerm is installed) | Three loader lines added once before `return config`; the colours file is written by Pyralis |
 | `~/.config/alacritty/alacritty.toml`, `pyralis-theme.toml` | Applying a theme (if Alacritty is installed) | The colours file added to `import` once; the colours file is written by Pyralis |
@@ -250,7 +255,8 @@ started with an older one, pick those yourself in System Settings.)
    - Restore any `*.pyralis-backup` file by copying it over the file next to it.
    - Delete the files Pyralis wrote: `pyralis-theme.*` in `~/.config/kitty`, `~/.config/wezterm`,
      `~/.config/alacritty` and `~/.config/tmux`; `~/.config/btop/themes/pyralis.theme`;
-     `~/.config/eza/theme.yml`; `~/.config/nvim/lua/plugins/pyralis.lua` and `~/.config/nvim/pyralis-theme.lua`.
+     `~/.config/eza/theme.yml`; `~/.config/nvim/lua/plugins/pyralis.lua` and `~/.config/nvim/pyralis-theme.lua`;
+     `pyralis-*` in `~/.config/ghostty/themes`.
    - Remove the lines Pyralis added (each is marked with a `Pyralis` comment): `include` in `kitty.conf`,
      `source-file` in `tmux.conf`, three lines in `wezterm.lua`, the `import` entry in `alacritty.toml`,
      and in `starship.toml` set `palette` back and delete `[palettes.pyralis]`.

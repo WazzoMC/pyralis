@@ -1,0 +1,60 @@
+{
+  "name": "Everforest",
+  "light": false,
+  "palette": {
+    "base": "#272E33",
+    "crust": "#1E2326",
+    "surface": "#374145",
+    "overlay": "#7A8478",
+    "text": "#D3C6AA",
+    "red": "#E67E80",
+    "peach": "#E69875",
+    "yellow": "#DBBC7F",
+    "green": "#A7C080",
+    "sapphire": "#83C092",
+    "blue": "#7FBBB3",
+    "lavender": "#D699B6",
+    "mauve": "#D699B6"
+  },
+  "colors": {
+    "background": "#2D353B",
+    "surface": "#3D484D",
+    "text": "#D3C6AA",
+    "accent": "#A7C080",
+    "accent2": "#83C092",
+    "swatches": ["#E67E80", "#E69875", "#DBBC7F", "#A7C080", "#7FBBB3", "#D699B6"]
+  },
+  "terminal": {
+    "background": "#1E2326",
+    "foreground": "#D3C6AA",
+    "cursor": "#E69875",
+    "cursorText": "#4C3743",
+    "selectionBackground": "#4C3743",
+    "selectionForeground": "#D3C6AA",
+    "ansi": [
+      "#7A8478", "#E67E80", "#A7C080", "#DBBC7F", "#7FBBB3", "#D699B6", "#83C092", "#F2EFDF",
+      "#A6B0A0", "#F85552", "#8DA101", "#DFA000", "#3A94C5", "#DF69BA", "#35A77C", "#FFFBEF"
+    ]
+  },
+  "macos": {
+    "accent": "green",
+    "tint": "#A7C080"
+  },
+  "apps": {
+    "omnishell": "everforest",
+    "ghostty": ["Everforest Dark Hard", "Everforest Dark - Hard", "Everforest Dark"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Everforest Dark"],
+      "extension": "sainnhe.everforest"
+    },
+    "neovim": {
+      "colorscheme": "everforest",
+      "plugin": "sainnhe/everforest"
+    },
+    "obsidian": {
+      "name": "Everforest Enchanted",
+      "repo": "fireisgood/obsidian-everforest-enchanted"
+    }
+  }
+}

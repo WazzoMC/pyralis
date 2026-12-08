@@ -25,8 +25,15 @@ help, there's probably a typo in `config.json` (a missing comma or quote). The f
 picker show a warning with the line number.
 
 **Ghostty didn't change theme.**
-Pyralis only uses Ghostty themes that are installed. [The log](#reading-the-log) will say "no matching
-Ghostty theme". Run `ghostty +list-themes` to see which ones you have.
+Pyralis uses the theme's Ghostty theme if Ghostty has it (`ghostty +list-themes` shows them), and
+otherwise writes one from the theme's terminal colours (`~/.config/ghostty/themes/pyralis-<theme>`).
+Check that no other `theme = ...` line wins: Pyralis updates the ones in Ghostty's usual config files,
+but not in files you `config-file =` include yourself.
+
+**My own theme doesn't show up in the picker.**
+Theme files go in flame → **Open Themes Folder**, end in `.json`, and have a name in lowercase letters,
+numbers and dashes (`my-theme.json`). If the file has a mistake, the flame menu shows a warning at the
+top that says what and where. See [theme files](themes.md).
 
 **Zen's accent colour didn't change.**
 It's off by default: set `"applyZen": true` in `config.json` first. Then quit Zen completely (⌘Q) and

@@ -1,0 +1,60 @@
+{
+  "name": "Dracula",
+  "light": false,
+  "palette": {
+    "base": "#282A36",
+    "crust": "#21222C",
+    "surface": "#44475A",
+    "overlay": "#6272A4",
+    "text": "#F8F8F2",
+    "red": "#FF5555",
+    "peach": "#FFB86C",
+    "yellow": "#F1FA8C",
+    "green": "#50FA7B",
+    "sapphire": "#8BE9FD",
+    "blue": "#BD93F9",
+    "lavender": "#BD93F9",
+    "mauve": "#FF79C6"
+  },
+  "colors": {
+    "background": "#282A36",
+    "surface": "#44475A",
+    "text": "#F8F8F2",
+    "accent": "#BD93F9",
+    "accent2": "#FF79C6",
+    "swatches": ["#FF5555", "#FFB86C", "#F1FA8C", "#50FA7B", "#8BE9FD", "#BD93F9"]
+  },
+  "terminal": {
+    "background": "#282A36",
+    "foreground": "#F8F8F2",
+    "cursor": "#F8F8F2",
+    "cursorText": "#282A36",
+    "selectionBackground": "#44475A",
+    "selectionForeground": "#FFFFFF",
+    "ansi": [
+      "#21222C", "#FF5555", "#50FA7B", "#F1FA8C", "#BD93F9", "#FF79C6", "#8BE9FD", "#F8F8F2",
+      "#6272A4", "#FF6E6E", "#69FF94", "#FFFFA5", "#D6ACFF", "#FF92DF", "#A4FFFF", "#FFFFFF"
+    ]
+  },
+  "macos": {
+    "accent": "purple",
+    "tint": "#BD93F9"
+  },
+  "apps": {
+    "omnishell": "dracula",
+    "ghostty": ["Dracula", "Dracula+"],
+    "bat": "Dracula",
+    "vscode": {
+      "themes": ["Dracula Theme", "Dracula"],
+      "extension": "dracula-theme.theme-dracula"
+    },
+    "neovim": {
+      "colorscheme": "dracula",
+      "plugin": "Mofiqul/dracula.nvim"
+    },
+    "obsidian": {
+      "name": "Dracula Official",
+      "repo": "dracula/obsidian"
+    }
+  }
+}

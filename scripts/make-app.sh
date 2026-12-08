@@ -33,6 +33,10 @@ cp "$PRODUCTS/Pyralis" "$APP/Contents/MacOS/Pyralis"
 ditto "$PRODUCTS/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework" # keeps Sparkle's own signature
 cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 chmod 644 "$APP/Contents/Resources/AppIcon.icns"   # readable by Finder and the Dock
+# The built-in themes (one JSON file each; the app reads them from here, see docs/themes.md).
+mkdir -p "$APP/Contents/Resources/themes"
+cp Resources/themes/*.json "$APP/Contents/Resources/themes/"
+chmod 644 "$APP/Contents/Resources/themes/"*.json
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

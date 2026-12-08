@@ -1,6 +1,6 @@
 // The Pyralis icon in the menu bar and its dropdown menu.
 // Costs nothing while idle: the menu is built once, and macOS only wakes Pyralis when you click the icon
-// (then `menuNeedsUpdate` re-reads config.json and refreshes the shortcuts, any warnings and "Launch at Login").
+// (then `menuNeedsUpdate` re-reads config.json and the theme files and refreshes the shortcuts, any warnings and "Launch at Login").
 // Hide the icon with `"showMenuBarIcon": false` in config.json (used the next time Pyralis starts).
 
 import AppKit
@@ -18,7 +18,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
     private lazy var themeItem = item("Theme Picker", #selector(openThemes))
-    /// Warnings at the top of the menu (a typo in config.json, a shortcut that didn't work).
+    /// Warnings at the top of the menu (a typo in config.json or a theme file, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
     init(store: Store, overlay: OverlayController, updates: Updates,
@@ -51,6 +51,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(item("Change Shortcuts…", #selector(openShortcuts)))
         menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
+        menu.addItem(item("Open Themes Folder", #selector(openThemesFolder)))
         menu.addItem(item("Open Config File", #selector(openConfig)))
         menu.addItem(item("Restore Original Setup…", #selector(restoreOriginal)))
         menu.addItem(.separator())
@@ -85,12 +86,13 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func showProblems(in menu: NSMenu) {
         problemItems.forEach(menu.removeItem)
         problemItems = []
-        let problems = [store.configProblem].compactMap { $0 } + store.shortcutProblems
-        guard !problems.isEmpty else { return }
-        for problem in problems {
-            let warning = item(problem, #selector(openConfig))
+        let settings = [store.configProblem].compactMap { $0 } + store.shortcutProblems
+        let themes = ThemeLibrary.problems
+        guard !settings.isEmpty || !themes.isEmpty else { return }
+        for (problem, isTheme) in settings.map({ ($0, false) }) + themes.map({ ($0, true) }) {
+            let warning = item(problem, isTheme ? #selector(openThemesFolder) : #selector(openConfig))
             warning.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Warning")
-            warning.toolTip = "Click to open config.json"
+            warning.toolTip = isTheme ? "Click to open the themes folder" : "Click to open config.json"
             problemItems.append(warning)
         }
         problemItems.append(.separator())
@@ -117,6 +119,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func openWallpaperFolder() {
         try? FileManager.default.createDirectory(at: store.wallpaperRoot, withIntermediateDirectories: true)
         NSWorkspace.shared.open(store.wallpaperRoot)
+    }
+
+    /// Your own theme files (~/.config/pyralis/themes/, created if needed). See docs/themes.md.
+    @objc private func openThemesFolder() {
+        try? FileManager.default.createDirectory(at: ThemeLibrary.userFolder, withIntermediateDirectories: true)
+        NSWorkspace.shared.open(ThemeLibrary.userFolder)
     }
 
     /// Opens config.json in the app that opens .json files, or TextEdit if there isn't one.

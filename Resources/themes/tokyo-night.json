@@ -1,0 +1,59 @@
+{
+  "name": "Tokyo Night",
+  "light": false,
+  "palette": {
+    "base": "#1A1B26",
+    "crust": "#16161E",
+    "surface": "#292E42",
+    "overlay": "#565F89",
+    "text": "#C0CAF5",
+    "red": "#F7768E",
+    "peach": "#FF9E64",
+    "yellow": "#E0AF68",
+    "green": "#9ECE6A",
+    "sapphire": "#7DCFFF",
+    "blue": "#7AA2F7",
+    "lavender": "#BB9AF7",
+    "mauve": "#9D7CD8"
+  },
+  "colors": {
+    "background": "#1A1B26",
+    "surface": "#292E42",
+    "text": "#C0CAF5",
+    "accent": "#7AA2F7",
+    "accent2": "#BB9AF7",
+    "swatches": ["#F7768E", "#FF9E64", "#E0AF68", "#9ECE6A", "#7AA2F7", "#BB9AF7"]
+  },
+  "terminal": {
+    "background": "#1A1B26",
+    "foreground": "#C0CAF5",
+    "cursor": "#C0CAF5",
+    "cursorText": "#15161E",
+    "selectionBackground": "#33467C",
+    "selectionForeground": "#C0CAF5",
+    "ansi": [
+      "#15161E", "#F7768E", "#9ECE6A", "#E0AF68", "#7AA2F7", "#BB9AF7", "#7DCFFF", "#A9B1D6",
+      "#414868", "#F7768E", "#9ECE6A", "#E0AF68", "#7AA2F7", "#BB9AF7", "#7DCFFF", "#C0CAF5"
+    ]
+  },
+  "macos": {
+    "accent": "blue",
+    "tint": "#7AA2F7"
+  },
+  "apps": {
+    "omnishell": "tokyo-night",
+    "ghostty": ["TokyoNight", "Tokyo Night", "tokyonight"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Tokyo Night"],
+      "extension": "enkia.tokyo-night"
+    },
+    "neovim": {
+      "colorscheme": "tokyonight-night"
+    },
+    "obsidian": {
+      "name": "Tokyo Night",
+      "repo": "tcmmichaelb139/obsidian-tokyonight"
+    }
+  }
+}

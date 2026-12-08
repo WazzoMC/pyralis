@@ -139,10 +139,10 @@ struct OverlayRoot: View {
                 .id(model.scopeIndex) // new folder → fresh carousel
             }
         case .themes:
-            Coverflow(count: ThemeDef.all.count, selected: model.themeIndex, cardWidth: 300, cardHeight: 440,
+            Coverflow(count: model.themes.count, selected: model.themeIndex, cardWidth: 300, cardHeight: 440,
                       onTap: { model.themeIndex = $0 },
                       onConfirm: { model.themeIndex = $0; model.confirm() }) { index, isCenter in
-                let theme = ThemeDef.all[index]
+                let theme = model.themes[index]
                 ThemeCard(theme: theme, wallpaper: model.wallpaper(for: theme), isCenter: isCenter,
                           isActive: theme.id == model.store.state.theme && !model.store.state.restored)
             }
@@ -465,7 +465,7 @@ struct HintBar: View {
     private var counter: String {
         switch model.mode {
         case .wallpapers: return model.items.isEmpty || model.onSettingsCard ? "" : "\(model.selected + 1) / \(model.items.count)"
-        case .themes: return "\(model.themeIndex + 1) / \(ThemeDef.all.count)"
+        case .themes: return "\(model.themeIndex + 1) / \(model.themes.count)"
         }
     }
 

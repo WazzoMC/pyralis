@@ -23,6 +23,8 @@ final class PickerModel: ObservableObject {
     @Published private(set) var scopeIndex = 0
     @Published var selected = 0
     @Published var themeIndex = 0
+    /// The themes, as read when the picker opened (theme files can change while it's closed).
+    @Published private(set) var themes: [ThemeDef] = ThemeDef.all
     @Published private(set) var loading = false
     /// True while the starter wallpapers are downloading (first start only).
     @Published var downloading = false
@@ -30,7 +32,7 @@ final class PickerModel: ObservableObject {
     @Published var downloadFailed = false
     /// False while the picker animates in or out, true once it's fully open.
     @Published var presented = false
-    /// A typo in config.json or a shortcut that didn't work, shown above the key hints.
+    /// A typo in config.json or a theme file, or a shortcut that didn't work, shown above the key hints.
     @Published private(set) var problem: String?
     /// With `minimalPicker` on: true for a moment after ↑/↓, so you see which folder you're in.
     /// The tabs stay hidden otherwise, unless the mouse is near them (OverlayRoot).
@@ -54,7 +56,7 @@ final class PickerModel: ObservableObject {
     var cardCount: Int { items.count + (isMacScope ? 1 : 0) }
     /// Is the "More in System Settings" card selected?
     var onSettingsCard: Bool { isMacScope && selected == items.count }
-    var highlightedTheme: ThemeDef { ThemeDef.all[themeIndex] }
+    var highlightedTheme: ThemeDef { themes.indices.contains(themeIndex) ? themes[themeIndex] : store.theme }
 
     /// How the picker opens and closes: "pop", "fade" or "none" (`pickerAnimation` in config.json).
     /// With "Reduce motion" on, the pop becomes a plain fade.
@@ -71,9 +73,10 @@ final class PickerModel: ObservableObject {
         self.mode = mode
         tabsHide?.cancel()
         tabsFlash = false
-        store.reloadConfig()
-        problem = ([store.configProblem].compactMap { $0 } + store.shortcutProblems).first
-        themeIndex = ThemeDef.all.firstIndex { $0.id == store.state.theme } ?? 0
+        store.reloadConfig() // also reads the theme files again
+        themes = ThemeDef.all
+        problem = store.problems.first
+        themeIndex = themes.firstIndex { $0.id == store.state.theme } ?? 0
         WallpaperLibrary.setUp(store: store) // re-creates missing theme folders, retries a failed download
         downloading = WallpaperLibrary.downloading
         downloadFailed = WallpaperLibrary.downloadFailed
@@ -99,7 +102,7 @@ final class PickerModel: ObservableObject {
     /// The macOS theme's tab is the macOS one, so with that theme on, macOS comes first instead.
     private func rebuildScopes() {
         let current = store.theme
-        let others = ThemeDef.all.filter { $0.id != current.id && !$0.auto }
+        let others = themes.filter { $0.id != current.id && !$0.auto }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let byTheme = Dictionary(grouping: library, by: \.themeID)
         let mac = Scope(id: Self.macScopeID, title: "macOS", items: macLibrary)
@@ -124,7 +127,7 @@ final class PickerModel: ObservableObject {
             guard cardCount > 0 else { return }
             selected = min(max(selected + step, 0), cardCount - 1)
         case .themes:
-            themeIndex = min(max(themeIndex + step, 0), ThemeDef.all.count - 1)
+            themeIndex = min(max(themeIndex + step, 0), themes.count - 1)
         }
     }
 
@@ -162,7 +165,7 @@ final class PickerModel: ObservableObject {
             guard items.count > 1 else { return }
             selected = Int.random(in: 0..<items.count)
         case .themes:
-            themeIndex = Int.random(in: 0..<ThemeDef.all.count)
+            themeIndex = Int.random(in: 0..<themes.count)
         }
     }
 

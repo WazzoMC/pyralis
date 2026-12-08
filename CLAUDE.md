@@ -32,7 +32,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
-- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, Change Shortcuts…, wallpaper folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, Change Shortcuts…, wallpaper folder, themes folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
 - `ShortcutRecorder.swift` — Change Shortcuts… window: click a shortcut, press keys → config.json. Local NSEvent monitor only while recording; Pyralis's hotkeys are unregistered meanwhile.
 - `Updates.swift` — Sparkle 2.10.1 (pinned): check at start, after wake from sleep (at most once a day,
   NSWorkspace.didWakeNotification + one 60 s delay) and flame › Check for Updates…; never a repeating
@@ -50,11 +50,17 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), macOS's own picture
   wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
-- `Themes.swift` — the 9 themes (ids match OmniShell theme names) + the macOS theme (`auto`: Apple's look,
+- `Themes.swift` — `ThemeDef` (what a theme is) + the macOS theme, the only one in code (`auto`: Apple's look,
   light/dark Auto, wallpapers from the picker's macOS tab, no folder of its own).
-- `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config.
-- `TerminalColors.swift` — 16 ANSI colours + bg/fg/cursor/selection per theme (generated from Ghostty themes)
-  for Kitty, WezTerm and Alacritty.
+- `ThemeFiles.swift` — themes as files (`ThemeLibrary`): the 9 built-in ones in `Resources/themes/*.json`
+  (copied into Contents/Resources/themes by make-app.sh; ids match OmniShell theme names), your own in
+  `~/.config/pyralis/themes/` (same name replaces a built-in). Format: `docs/themes.md`; only `palette`
+  is required, the rest has defaults. Every value is validated (hex colours; names without quotes,
+  backslashes, newlines; repo/extension patterns) because it ends up in other apps' configs. Read at start
+  and in `Store.reloadConfig` (picker/menu opening); mistakes → `ThemeLibrary.problems` → flame menu warnings.
+  Extensions/Obsidian themes are only installed ahead of time for built-in themes (`builtIn`).
+- `Applier.swift` — sets wallpaper; edits OmniShell `shell.toml`, OmniWM `settings.toml`, Ghostty config
+  (a theme without a Ghostty theme gets `~/.config/ghostty/themes/pyralis-<id>` from its terminal colours).
 - `AppThemes.swift` — overview of app theming + shared helpers (writeIfChanged, isInstalled, appInstalled, addOnce).
 - `Terminals.swift` — Kitty / WezTerm / Alacritty colours.
 - `TerminalTools.swift` — Starship palette, fzf colours file, bat config, btop theme, eza theme.yml,

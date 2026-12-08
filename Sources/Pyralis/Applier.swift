@@ -199,8 +199,8 @@ enum Applier {
                 let trimmed = line.trimmingCharacters(in: .whitespaces)
                 if trimmed.hasPrefix("[") { break } // only top-level keys
                 if isKey(trimmed, "theme") {
-                    // OmniShell's own "native" theme is the macOS look, light or dark with the Mac.
-                    out[index] = "theme = \"\(theme.auto ? "native" : theme.id)\""
+                    // The theme's OmniShell theme; "native" is the macOS look, light or dark with the Mac.
+                    out[index] = "theme = \"\(theme.omnishell)\""
                     break
                 }
             }
@@ -255,6 +255,26 @@ enum Applier {
         return nil
     }
 
+    /// A theme with no Ghostty theme of its own (or one this Ghostty doesn't have, like most themes you
+    /// make yourself): Pyralis writes one from the theme's terminal colours, as
+    /// ~/.config/ghostty/themes/pyralis-<id> (Restore removes it). Returns its name.
+    private static func writeGhosttyTheme(_ theme: ThemeDef) -> String? {
+        guard !theme.auto else { return nil }
+        let folder = Paths.home.appendingPathComponent(".config/ghostty/themes", isDirectory: true)
+        let name = "pyralis-\(theme.id)"
+        let file = folder.appendingPathComponent(name)
+        let c = theme.terminal
+        let lines = ["# Written by Pyralis from the \(theme.name) theme (changes here get replaced).",
+                     "background = \(c.background)", "foreground = \(c.foreground)",
+                     "cursor-color = \(c.cursor)", "cursor-text = \(c.cursorText)",
+                     "selection-background = \(c.selectionBackground)",
+                     "selection-foreground = \(c.selectionForeground)"]
+            + c.palette.enumerated().map { "palette = \($0.offset)=\($0.element)" }
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        writeIfChanged(lines.joined(separator: "\n") + "\n", to: file)
+        return FileManager.default.fileExists(atPath: file.path) ? name : nil
+    }
+
     /// Every config file Ghostty reads on macOS, in the order it reads them. A later file wins, so a
     /// `theme =` line in any of them (for example one left by a config generator website) has to change too.
     private static var ghosttyConfigs: [URL] {
@@ -275,7 +295,7 @@ enum Applier {
             ? ghosttyThemeName(for: theme.flavour(dark: false)).flatMap { light in
                 ghosttyThemeName(for: theme.flavour(dark: true)).map { "light:\(light),dark:\($0)" } }
             : nil
-        guard let name = pair ?? ghosttyThemeName(for: theme) else {
+        guard let name = pair ?? ghosttyThemeName(for: theme) ?? writeGhosttyTheme(theme) else {
             logOnce("no matching Ghostty theme for \(theme.name), leaving Ghostty as it is")
             return
         }

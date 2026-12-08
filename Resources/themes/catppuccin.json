@@ -1,0 +1,59 @@
+{
+  "name": "Catppuccin",
+  "light": false,
+  "palette": {
+    "base": "#1E1E2E",
+    "crust": "#11111B",
+    "surface": "#313244",
+    "overlay": "#6C7086",
+    "text": "#CDD6F4",
+    "red": "#F38BA8",
+    "peach": "#FAB387",
+    "yellow": "#F9E2AF",
+    "green": "#A6E3A1",
+    "sapphire": "#74C7EC",
+    "blue": "#89B4FA",
+    "lavender": "#B4BEFE",
+    "mauve": "#CBA6F7"
+  },
+  "colors": {
+    "background": "#1E1E2E",
+    "surface": "#313244",
+    "text": "#CDD6F4",
+    "accent": "#CBA6F7",
+    "accent2": "#89B4FA",
+    "swatches": ["#F38BA8", "#FAB387", "#F9E2AF", "#A6E3A1", "#89B4FA", "#CBA6F7"]
+  },
+  "terminal": {
+    "background": "#1E1E2E",
+    "foreground": "#CDD6F4",
+    "cursor": "#F5E0DC",
+    "cursorText": "#1E1E2E",
+    "selectionBackground": "#F5E0DC",
+    "selectionForeground": "#1E1E2E",
+    "ansi": [
+      "#45475A", "#F38BA8", "#A6E3A1", "#F9E2AF", "#89B4FA", "#F5C2E7", "#94E2D5", "#BAC2DE",
+      "#585B70", "#F7AEC2", "#C2ECBF", "#FCD682", "#AECCFC", "#F398DA", "#B1EAE1", "#A6ADC8"
+    ]
+  },
+  "macos": {
+    "accent": "purple",
+    "tint": "#CBA6F7"
+  },
+  "apps": {
+    "omnishell": "catppuccin",
+    "ghostty": ["Catppuccin Mocha"],
+    "bat": "Catppuccin Mocha",
+    "vscode": {
+      "themes": ["Catppuccin Mocha"],
+      "extension": "catppuccin.catppuccin-vsc"
+    },
+    "neovim": {
+      "colorscheme": "catppuccin-mocha"
+    },
+    "obsidian": {
+      "name": "Catppuccin",
+      "repo": "catppuccin/obsidian"
+    }
+  }
+}

@@ -159,6 +159,9 @@ final class Store {
     /// Shortcuts that didn't work (a typo, or another app already uses them), shown the same way.
     var shortcutProblems: [String] = []
 
+    /// Everything that's wrong right now: config.json, the shortcuts, your own theme files.
+    var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + ThemeLibrary.problems }
+
     var theme: ThemeDef { ThemeDef.named(state.theme) }
     var wallpaperRoot: URL { Paths.expand(config.wallpaperRoot) }
 
@@ -173,6 +176,7 @@ final class Store {
         if FileManager.default.fileExists(atPath: Paths.configFile.path) {
             reloadConfig()
         } else {
+            ThemeLibrary.reload()
             config = PyralisConfig()
             write(config, to: Paths.configFile)
         }
@@ -182,8 +186,10 @@ final class Store {
         }
     }
 
-    /// Re-read config.json (called every time a picker opens, so edits apply without restarting).
+    /// Re-read config.json and the theme files (called every time a picker or the flame menu opens, so
+    /// edits apply without restarting).
     func reloadConfig() {
+        ThemeLibrary.reload()
         guard let data = try? Data(contentsOf: Paths.configFile) else { return }
         do {
             config = try JSONDecoder().decode(PyralisConfig.self, from: data)

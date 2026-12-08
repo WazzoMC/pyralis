@@ -1,0 +1,60 @@
+{
+  "name": "Kanagawa",
+  "light": true,
+  "palette": {
+    "base": "#F2ECBC",
+    "crust": "#F2ECBC",
+    "surface": "#E5DDB0",
+    "overlay": "#8A8980",
+    "text": "#545464",
+    "red": "#C84053",
+    "peach": "#CC6D00",
+    "yellow": "#77713F",
+    "green": "#6F894E",
+    "sapphire": "#597B75",
+    "blue": "#4D699B",
+    "lavender": "#766B90",
+    "mauve": "#624C83"
+  },
+  "colors": {
+    "background": "#F2ECBC",
+    "surface": "#E5DDB0",
+    "text": "#545464",
+    "accent": "#4D699B",
+    "accent2": "#624C83",
+    "swatches": ["#C84053", "#CC6D00", "#77713F", "#6F894E", "#4D699B", "#624C83"]
+  },
+  "terminal": {
+    "background": "#F2ECBC",
+    "foreground": "#545464",
+    "cursor": "#43436C",
+    "cursorText": "#F2ECBC",
+    "selectionBackground": "#545464",
+    "selectionForeground": "#F2ECBC",
+    "ansi": [
+      "#1F1F28", "#C84053", "#6F894E", "#77713F", "#4D699B", "#B35B79", "#597B75", "#545464",
+      "#8A8980", "#D7474B", "#6E915F", "#836F4A", "#6693BF", "#624C83", "#5E857A", "#43436C"
+    ]
+  },
+  "macos": {
+    "accent": "blue",
+    "tint": "#4D699B"
+  },
+  "apps": {
+    "omnishell": "kanagawa",
+    "ghostty": ["Kanagawa Lotus"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Kanagawa Lotus"],
+      "extension": "metaphore.kanagawa-vscode-color-theme"
+    },
+    "neovim": {
+      "colorscheme": "kanagawa-lotus",
+      "plugin": "rebelot/kanagawa.nvim"
+    },
+    "obsidian": {
+      "name": "Kanagawa",
+      "repo": "sspaeti/obsidian_kanagawa"
+    }
+  }
+}

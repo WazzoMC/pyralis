@@ -1,0 +1,60 @@
+{
+  "name": "Nord",
+  "light": false,
+  "palette": {
+    "base": "#2E3440",
+    "crust": "#242933",
+    "surface": "#3B4252",
+    "overlay": "#4C566A",
+    "text": "#ECEFF4",
+    "red": "#BF616A",
+    "peach": "#D08770",
+    "yellow": "#EBCB8B",
+    "green": "#A3BE8C",
+    "sapphire": "#88C0D0",
+    "blue": "#81A1C1",
+    "lavender": "#B48EAD",
+    "mauve": "#B48EAD"
+  },
+  "colors": {
+    "background": "#2E3440",
+    "surface": "#3B4252",
+    "text": "#ECEFF4",
+    "accent": "#88C0D0",
+    "accent2": "#81A1C1",
+    "swatches": ["#BF616A", "#D08770", "#EBCB8B", "#A3BE8C", "#88C0D0", "#B48EAD"]
+  },
+  "terminal": {
+    "background": "#2E3440",
+    "foreground": "#D8DEE9",
+    "cursor": "#ECEFF4",
+    "cursorText": "#282828",
+    "selectionBackground": "#ECEFF4",
+    "selectionForeground": "#4C566A",
+    "ansi": [
+      "#3B4252", "#BF616A", "#A3BE8C", "#EBCB8B", "#81A1C1", "#B48EAD", "#88C0D0", "#E5E9F0",
+      "#596377", "#BF616A", "#A3BE8C", "#EBCB8B", "#81A1C1", "#B48EAD", "#8FBCBB", "#ECEFF4"
+    ]
+  },
+  "macos": {
+    "accent": "blue",
+    "tint": "#88C0D0"
+  },
+  "apps": {
+    "omnishell": "nord",
+    "ghostty": ["Nord"],
+    "bat": "Nord",
+    "vscode": {
+      "themes": ["Nord"],
+      "extension": "arcticicestudio.nord-visual-studio-code"
+    },
+    "neovim": {
+      "colorscheme": "nord",
+      "plugin": "gbprod/nord.nvim"
+    },
+    "obsidian": {
+      "name": "Obsidian Nord",
+      "repo": "insanum/obsidian_nord"
+    }
+  }
+}

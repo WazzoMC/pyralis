@@ -130,7 +130,7 @@ wallpaper you last picked for that theme.
 
 - **Change Shortcuts…** to record new shortcuts by pressing them
 - **About Pyralis** and **Check for Updates…**
-- **Open Wallpaper Folder** and **Open Config File** (your settings)
+- **Open Wallpaper Folder**, **Open Themes Folder** (your own themes) and **Open Config File** (your settings)
 - **Restore Original Setup…** puts back how everything was before Pyralis (see below)
 - **Welcome…** to change which apps a theme changes
 - **Launch at Login** and **Quit Pyralis**
@@ -213,6 +213,9 @@ save, and it applies the next time you open a picker. Popular changes:
 [only switch wallpapers](docs/settings.md#only-switch-wallpapers-dont-touch-my-other-apps) and
 [a different wallpaper folder](docs/settings.md#use-a-different-wallpaper-folder).
 All settings: [docs/settings.md](docs/settings.md).
+
+**Make your own theme:** every theme is one small file. Drop yours in flame → **Open Themes Folder**
+and it shows up in the picker. A palette of 13 colours is enough; see [docs/themes.md](docs/themes.md).
 
 ## Help
 

@@ -328,11 +328,24 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 
 ## v1.x — the themes system
 - [x] Fix the glitch that happens when I use OPT instead of HYPR 
-- [ ] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
+- [x] Themes as files instead of Swift code (a documented format: colours, wallpapers, per-app settings).
+  Done 3 Dec 2026 (`ThemeFiles.swift`, format in `docs/themes.md`). One JSON file per theme, file name = id
+  = wallpaper folder. Built-in: `Resources/themes/*.json` (exported from the old Swift code and checked
+  identical field by field); your own: `~/.config/pyralis/themes/` (flame › Open Themes Folder; same name
+  replaces a built-in). Only `palette` is required; card, terminal and macOS colours default from it, a
+  missing app gets its own default look, and Ghostty gets a theme written from the terminal colours. Every
+  value is validated (no quotes/backslashes/newlines, hex colours, repo patterns) since it lands in other
+  apps' configs; mistakes skip the file and show as a flame menu warning. Comments allowed (JSON5).
+  Read at start and when a picker or the menu opens (nothing while idle). VS Code extensions and Obsidian
+  themes are only installed ahead of time for built-in themes. The macOS theme stays in Swift (behaviour,
+  not colours). Theme picker order is now A–Z with macOS last, like the wallpaper tabs.
+- [ ] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
+- [ ] add Janky borders, sketchy bar, etc...
 - [ ] Docs: "how to make your own theme".
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
 - [ ] Community themes.
 - [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.
+- [ ] add bar and island modules to Pyralis in SwiftUI, like the power menu and dashboard already planned there. AeroSpace can tell it when you switch workspaces, so the workspace pills stay live. You'd get real SwiftUI animations, native performance, and full control. In effect it's "Quickshell for macOS," built the Mac way.
   - [x] Shortcut recorder (3 Dec 2026): flame › **Change Shortcuts…** (`ShortcutRecorder.swift`). Click a
         shortcut, press keys → saved to config.json and registered straight away. A local event monitor only
         while recording (no permission, nothing while idle); Pyralis's own hotkeys are off meanwhile. Esc

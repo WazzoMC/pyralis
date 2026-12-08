@@ -65,7 +65,7 @@ extension Applier {
         guard !vaults.isEmpty else { return }
         Task {
             var failed: Set<String> = []
-            for theme in Set(ThemeDef.all.compactMap(\.obsidian)) {
+            for theme in Set(ThemeDef.all.filter(\.builtIn).compactMap(\.obsidian)) { // your own themes: when picked
                 let missing = vaults.filter { !isInstalled(theme, in: $0) }
                 if !missing.isEmpty, !(await installObsidianTheme(theme, into: missing)) {
                     missing.forEach { failed.insert($0.path) }

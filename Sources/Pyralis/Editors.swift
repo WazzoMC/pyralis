@@ -65,7 +65,7 @@ extension Applier {
         prepareObsidian(store: store)
         guard store.config.applyVSCode else { return }
         for editor in editors where !store.state.editorThemes.contains(editor.name) && cli(of: editor) != nil {
-            let missing = ThemeDef.all.filter { installedTheme($0, in: editor) == nil }.compactMap(\.vscodeExtension)
+            let missing = ThemeDef.all.filter { $0.builtIn && installedTheme($0, in: editor) == nil }.compactMap(\.vscodeExtension)
             install(missing, in: editor) { succeeded in
                 guard succeeded else { return }
                 store.state.editorThemes.append(editor.name)
@@ -168,20 +168,29 @@ extension Applier {
 
     // MARK: Neovim (LazyVim)
 
-    /// The theme plugins Pyralis adds to LazyVim. LazyVim already comes with Tokyo Night and Catppuccin,
-    /// and "quiet" (Monolith) is built into Neovim. They only load when used, so Neovim doesn't get slower.
-    private static let neovimSpec = """
+    /// The theme plugins Pyralis adds to LazyVim: every theme's `apps.neovim.plugin` (theme files).
+    /// LazyVim already comes with Tokyo Night and Catppuccin, and "quiet" (Monolith) is built into Neovim.
+    /// They only load when used, so Neovim doesn't get slower.
+    private static var neovimSpec: String {
+        let plugins = Dictionary(ThemeDef.all.compactMap(\.nvimPlugin).map { ($0.repo.lowercased(), $0) },
+                                 uniquingKeysWith: { first, _ in first })
+            .sorted { $0.key < $1.key }
+            .map { _, plugin in
+                "  { \"\(plugin.repo)\", " + (plugin.name.map { "name = \"\($0)\", " } ?? "") + "lazy = true },"
+            }
+        return neovimSpecStart + plugins.joined(separator: "\n") + "\n" + neovimSpecEnd
+    }
+
+    private static let neovimSpecStart = """
     -- Written by Pyralis (changes here get replaced).
     -- Adds the theme plugins Pyralis needs (they only load when they're used). Once you've picked a
     -- theme in Pyralis, LazyVim uses it: it lives in ~/.config/nvim/pyralis-theme.lua. Until then,
     -- your own colour scheme is left alone.
     return {
-      { "ellisonleao/gruvbox.nvim", lazy = true },
-      { "sainnhe/everforest", lazy = true },
-      { "gbprod/nord.nvim", lazy = true },
-      { "rose-pine/neovim", name = "rose-pine", lazy = true },
-      { "rebelot/kanagawa.nvim", lazy = true },
-      { "Mofiqul/dracula.nvim", lazy = true },
+
+    """
+
+    private static let neovimSpecEnd = """
       {
         "LazyVim/LazyVim",
         opts = function(_, opts)

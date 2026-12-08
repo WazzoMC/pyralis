@@ -1,5 +1,5 @@
 // Terminal apps that don't ship Pyralis's themes: Kitty, WezTerm and Alacritty. (Ghostty has its
-// own themes and lives in Applier.swift.) Colours come from TerminalColors.swift.
+// own themes and lives in Applier.swift.) Colours come from the theme's `terminal` section (theme files).
 
 import Foundation
 
@@ -7,13 +7,13 @@ extension Applier {
     // MARK: Kitty, WezTerm, Alacritty
 
     // These terminals don't ship Pyralis's themes, so Pyralis writes the colours itself
-    // (TerminalColors.swift) into a file it owns, and the terminal's config loads that file. The line
+    // (the theme's `terminal` colours) into a file it owns, and the terminal's config loads that file. The line
     // that loads it is added once, at the end, so it wins over colours set earlier in the config.
 
     static func setKitty(_ theme: ThemeDef) {
         let folder = Paths.home.appendingPathComponent(".config/kitty", isDirectory: true)
         guard appInstalled("kitty") || FileManager.default.fileExists(atPath: folder.path) else { return }
-        let c = TerminalColors.named(theme.id)
+        let c = theme.terminal
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let colours = ["# Written by Pyralis when you switch theme (changes here get replaced).",
                        "background \(c.background)", "foreground \(c.foreground)",
@@ -34,7 +34,7 @@ extension Applier {
     static func setAlacritty(_ theme: ThemeDef) {
         let folder = Paths.home.appendingPathComponent(".config/alacritty", isDirectory: true)
         guard appInstalled("Alacritty") || FileManager.default.fileExists(atPath: folder.path) else { return }
-        let c = TerminalColors.named(theme.id)
+        let c = theme.terminal
         let names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"]
         func section(_ title: String, _ offset: Int) -> [String] {
             ["", "[colors.\(title)]"] + names.enumerated().map { "\($0.element) = \"\(c.palette[$0.offset + offset])\"" }
@@ -85,7 +85,7 @@ extension Applier {
         let homeConfig = Paths.home.appendingPathComponent(".wezterm.lua")
         guard appInstalled("WezTerm") || FileManager.default.fileExists(atPath: folder.path)
                 || FileManager.default.fileExists(atPath: homeConfig.path) else { return }
-        let c = TerminalColors.named(theme.id)
+        let c = theme.terminal
         func list(_ colours: ArraySlice<String>) -> String { colours.map { "\"\($0)\"" }.joined(separator: ", ") }
         let module = """
         -- Written by Pyralis when you switch theme (changes here get replaced).
