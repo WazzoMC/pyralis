@@ -95,9 +95,66 @@ return {
 
 `pcall` means a missing file is fine: `pyralis` is then empty and every `or` falls back to your colour.
 
+### A config you downloaded
+
+A SketchyBar config from someone else (GitHub, Reddit, a dotfiles repo) has its own colours written in
+it, so it won't change with your themes until you hook it up. Pyralis can't do this for you, because it
+never edits your configs. You do it **once per config**:
+
+1. **Find where it keeps its colours.** Almost every config has one file for that: `colors.sh` next to
+   `sketchybarrc` in a bash config, `colors.lua` in a Lua config. (No such file? Search the config for
+   `0xff`: those are its colours.)
+2. **Add the lines that read Pyralis's colours** at the top of that file: the two bash lines or the
+   two Lua lines shown above.
+3. **Swap each colour for the Pyralis colour that means the same**, keeping the original after `:-`
+   (bash) or `or` (Lua), so the config still works without Pyralis.
+4. Save, and run `sketchybar --reload` once to see it. From then on, Pyralis reloads it every time you
+   pick a theme.
+
+Every config names its colours differently (`BG1`, `ITEM_BG_COLOR`, `MAGENTA`, …), so step 3 is the
+part to think about. Which colour goes where:
+
+| What the config's colour is for | Pyralis colour |
+| --- | --- |
+| The bar's background, or a big panel | `background` |
+| Pills, boxes, item backgrounds | `surface` |
+| Borders, separators, very dim things | `overlay` |
+| Normal text and icons | `text` |
+| Grey or dimmed text, labels | `subtext` |
+| The highlight: focused workspace, active item | `accent` (a second highlight: `accent2`) |
+| Text sitting on top of the highlight colour | `background` |
+| A named colour: red, orange, yellow, green, blue, cyan, purple | `red`, `peach`, `yellow`, `green`, `blue`, `sapphire`, `mauve` (or `lavender`) |
+| Something meant to be see-through, like `0x00000000` | Leave it as it is |
+
+**Don't use one Pyralis colour for everything.** With `PYRALIS_ACCENT` on every line, the bar
+background, the pills and the text all turn into the accent colour.
+
+For example, a downloaded `colors.sh` with
+
+```bash
+export ITEM_BG_COLOR=0xff353c3f
+export MAGENTA=0xffb39df3
+```
+
+becomes
+
+```bash
+PYRALIS="$HOME/.config/pyralis/colors/colors.sh"
+[ -f "$PYRALIS" ] && source "$PYRALIS"
+
+export ITEM_BG_COLOR=${PYRALIS_SURFACE:-0xff353c3f}
+export MAGENTA=${PYRALIS_MAUVE:-0xffb39df3}
+```
+
+A colour that's partly see-through (it doesn't start with `0xff`, like `0x80353c3f`) would turn solid
+with a Pyralis colour, because those are always solid. Leave those as they are.
+
 Turn the reload off with `"applySketchyBar": false` in config.jsonc.
 
 ## JankyBorders
+
+**Works without changing anything.** Restarting JankyBorders brings back your own colours until you
+pick a theme again; to keep the theme colours then too, add two lines to `bordersrc` (below, optional).
 
 Pyralis sets the **active** window border (the one around the window you're using) to the theme's
 `accent` → `accent2` gradient, live, while JankyBorders is running. It does that the way JankyBorders
