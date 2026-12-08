@@ -150,7 +150,7 @@ Your wallpapers live in **`~/Pictures/pyralis-wallpapers`**, with one folder per
 **The first time Pyralis starts** (right after installing), it creates this folder and downloads
 the starter wallpapers into it from
 [github.com/WazzoMC/pyralis-wallpapers](https://github.com/WazzoMC/pyralis-wallpapers) (about
-70 MB, once). If you're offline, the theme folders start empty and Pyralis tries again the next time
+100 MB, once). If you're offline, the theme folders start empty and Pyralis tries again the next time
 you open the picker. If the folder already has pictures in it, nothing is downloaded.
 
 After that the folder is yours:

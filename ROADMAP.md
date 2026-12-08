@@ -379,7 +379,11 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   ribru17/bamboo.nvim, loctvl842/monokai-pro.nvim), Obsidian (Catppuccin, Flexoki, Kanagawa, Rose Pine,
   Osaka Jade, Monokai Ristretto). OmniShell has no Flexoki/Osaka Jade/Ristretto bar themes, so they use the
   closest: monolith, everforest, gruvbox. SketchyBar/JankyBorders follow through the colour exports.
-  Open: the wallpapers repo isn't pushed yet; the starter download is the whole repo (now ~860 MB).
+  Starter set vs. Alex's own (8 Dec 2026, Alex's idea): his full set is copied to
+  `~/Pictures/pyralis-wallpapers-personal` (no git; `wallpaperRoot` in his config.jsonc points there),
+  and the `pyralis-wallpapers` repo keeps a small starter set: 59 pictures (3–4 per theme, at most 5 MB
+  each, landscape and ≥2560 px where possible, no picture in two folders except one; a Marlboro F1 car
+  swapped for koi), ~100 MB like the old ~70 MB. The starter zip only holds the latest files, not history.
   Same day, found by Alex: VSCodium stayed on Dark Modern for Osaka Jade. VSCodium and Cursor install from
   Open VSX, where Ocean Green and the shadesOfBuntu Flexoki extensions don't exist (and one missing id made
   the whole first-start install fail, retried every start). New optional `vscode.openVSXExtension` in theme
