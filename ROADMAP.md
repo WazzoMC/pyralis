@@ -389,6 +389,8 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   the whole first-start install fail, retried every start). New optional `vscode.openVSXExtension` in theme
   files (`Editor.openVSX`, `extensionID(of:for:)`): Osaka Jade = tbcode-org.osaka-jade on Open VSX, Ocean
   Green in VS Code (no Osaka Jade on Microsoft's marketplace). Flexoki moved to One Hunter (on both).
+  Monolith had no VS Code theme (Dark Modern): first Matte Black, then (Alex prefers black and white)
+  Monochromator Dark Plain (beem.monochromator, on both stores): grey code, colour only for errors, diffs, debugging.
 
 ## v1.2 — colour exports ✅ (done 8 Dec 2026, released as v1.2.0)
 A modular colour system, like pywal/matugen on Linux: Pyralis publishes the current theme's colours and
@@ -433,6 +435,20 @@ Skipped in the v1.x list on purpose: "Add to new theme" is still open; Alex aske
   now skips a flavour that's already applied. And an older bug: after Restore, a light/dark switch with the
   macOS theme active themed the apps again; now it waits until you pick a theme (`state.restored`).
 - [x] Alex tested it for real (8 Dec 2026): his own SketchyBar colors.sh now reads the colour file and follows every theme. Released as **v1.2.0**.
+
+## v1.3 — sixteen themes ✅ (done 8 Dec 2026, released as v1.3.0)
+Not planned as a milestone: it grew out of "Alex go and make more themes!!" in the v1.x list (the details
+are there). 7 new built-in themes (Catppuccin Latte, Flexoki Dark/Light, Kanagawa Wave, Osaka Jade,
+Ristretto, Rosé Pine Moon), a new starter wallpaper set (59 pictures, ~100 MB), `vscode.openVSXExtension`
+so VSCodium/Cursor get the right theme, and Monolith's black-and-white VS Code theme.
+- [ ] Follow-up: people updating from an older version don't get the new starter wallpapers (they're only
+      downloaded on the very first start), so the 7 new themes' folders start empty for them; the 1.3.0
+      release notes link the wallpapers repo. Idea: remember which themes the starter set was added for and
+      download again (only adding files, never replacing) when a built-in theme without its starter pictures
+      appears.
+- [ ] Found on the way (not fixed): `Store.updateConfig` writes back every in-memory value that differs from
+      config.jsonc, so a hand edit made since the last reload can be reverted when the shortcut recorder or
+      welcome window saves a setting. Fix: reload the file first and change only the keys being set.
 
 ## Later ideas
 - [ ] **Templates**, like matugen: a file with `{{accent}}`-style placeholders that Pyralis fills in with

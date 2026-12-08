@@ -44,6 +44,10 @@
     "omnishell": "monolith",
     "ghostty": ["Black Metal", "Builtin Dark"],
     "bat": "ansi",
+    "vscode": {
+      "themes": ["Monochromator Dark Plain"],
+      "extension": "beem.monochromator"
+    },
     "neovim": {
       "colorscheme": "quiet"
     },
