@@ -439,13 +439,14 @@ struct HintBar: View {
     var body: some View {
         let pill = PillColors(scheme)
         HStack(spacing: 18) {
-            hint(["←", "→"], "Navigate", pill)
-            hint(["↩"], model.mode == .wallpapers ? "Set wallpaper" : "Apply theme", pill)
+            // The first key of each action in `pickerKeys` (the arrows, ↩, R and ⇥ unless you changed them).
+            hint([.left, .right], "Navigate", pill)
+            hint([.apply], model.mode == .wallpapers ? "Set wallpaper" : "Apply theme", pill)
             if model.mode == .wallpapers {
-                hint(["↑", "↓"], "Folders", pill)
+                hint([.up, .down], "Folders", pill)
             }
-            hint(["R"], "Random", pill)
-            hint(["⇥"], model.mode == .wallpapers ? "Themes" : "Wallpapers", pill)
+            hint([.random], "Random", pill)
+            hint([.switch], model.mode == .wallpapers ? "Themes" : "Wallpapers", pill)
             Text(counter)
                 .font(.system(size: 11, weight: .medium).monospacedDigit())
                 .foregroundStyle(pill.secondary)
@@ -464,10 +465,15 @@ struct HintBar: View {
         }
     }
 
-    private func hint(_ keys: [String], _ label: String, _ pill: PillColors) -> some View {
-        HStack(spacing: 5) {
-            ForEach(keys, id: \.self) { KeyCap($0, pill) }
-            Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(pill.text)
+    /// One hint, left out if none of its actions has a key.
+    @ViewBuilder
+    private func hint(_ actions: [PickerKeys.Action], _ label: String, _ pill: PillColors) -> some View {
+        let keys = actions.compactMap { model.keys.symbol($0) }
+        if !keys.isEmpty {
+            HStack(spacing: 5) {
+                ForEach(Array(keys.enumerated()), id: \.offset) { KeyCap($0.element, pill) }
+                Text(label).font(.system(size: 12, weight: .medium)).foregroundStyle(pill.text)
+            }
         }
     }
 }

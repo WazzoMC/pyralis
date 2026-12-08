@@ -451,6 +451,16 @@ so VSCodium/Cursor get the right theme, and Monolith's black-and-white VS Code t
       config.jsonc, so a hand edit made since the last reload can be reverted when the shortcut recorder or
       welcome window saves a setting. Fix: reload the file first and change only the keys being set.
 
+## v1.4 — the picker your way (started 8 Dec 2026)
+- [x] Vim keys in the pickers, and every picker key changeable: `pickerKeys` in config.jsonc, each action
+      (left, right, up, down, apply, switch, random, close, config) with a list of keys, like
+      `"left" : ["left", "h"]`. Arrows + h/j/k/l and q (close) by default. Special keys by name (matched
+      by key code), anything else as one character (matched by what it types, so it follows the keyboard
+      layout). The hint bar shows each action's first key. Typos, unknown actions, keys with modifiers and
+      a key used twice → warnings. A group `{ }` is written one entry per line; one key may be a plain
+      string (`"random" : "r"`), and the value is written back the way it was read so `updateConfig`
+      leaves it alone.
+
 ## Later ideas
 - [ ] **Templates**, like matugen: a file with `{{accent}}`-style placeholders that Pyralis fills in with
       the theme's colours (the same names as the colour exports) and writes to a path you choose, for

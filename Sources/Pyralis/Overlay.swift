@@ -165,23 +165,21 @@ final class OverlayController {
             NSApp.terminate(nil)
             return true
         }
-        switch event.keyCode {
-        case 53: close()                     // esc
-        case 123: model.move(-1)             // ←
-        case 124: model.move(1)              // →
-        case 125: model.nextScope(1)         // ↓
-        case 126: model.nextScope(-1)        // ↑
-        case 36, 76, 49: model.confirm()     // return, enter, space
-        case 48: model.toggleMode()          // tab
-        default:
-            switch key {
-            case "r": model.random()
-            case ",":
-                ConfigFile.open()
-                close()
-            default: break
-            }
+        // Which key does what comes from config.jsonc (`pickerKeys`, PickerKeys.swift).
+        switch model.keys.action(for: event) {
+        case .close: close()
+        case .left: model.move(-1)
+        case .right: model.move(1)
+        case .down: model.nextScope(1)
+        case .up: model.nextScope(-1)
+        case .apply: model.confirm()
+        case .switch: model.toggleMode()
+        case .random: model.random()
+        case .config:
+            ConfigFile.open()
+            close()
+        case nil: break
         }
-        return true
+        return true // other keys do nothing, but don't reach the app behind either
     }
 }

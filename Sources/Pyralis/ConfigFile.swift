@@ -30,6 +30,9 @@ enum ConfigFile {
             ("minimalPicker", ["true: hide the key hints and folder tabs until you need them."]),
             ("overlayBlur", ["How much the picker blurs what's behind it: 0 = none, 12 = soft."]),
             ("overlayDim", ["true: darken what's behind the picker."]),
+            ("pickerKeys", ["The keys in the pickers: each action with a list of keys. A key is a letter or other",
+                            "character, or left, right, up, down, return, space, tab, esc, delete, home, end,",
+                            "pageup, pagedown. The hints show the first key of each. [] = none."]),
         ]),
         Group(title: "Wallpapers", settings: [
             ("wallpaperRoot", ["The folder with one folder of wallpapers per theme."]),
@@ -181,7 +184,7 @@ enum ConfigFile {
             // changes", above it otherwise, and a group's title before its first setting.
             let group = groups.first { $0.settings.contains { $0.key == key } }
             let note = group?.settings.first { $0.key == key }?.note ?? []
-            let setting = "\(indent)\"\(key)\" : \(json(value))\(hasComma ? "," : "")"
+            let setting = "\(indent)\"\(key)\" : \(json(value, indent: indent))\(hasComma ? "," : "")"
             var lines: String
             if group?.inline == true, let first = note.first {
                 lines = setting.padding(toLength: max(setting.count + 2, 36), withPad: " ", startingAt: 0) + "// \(first)"
@@ -231,8 +234,20 @@ enum ConfigFile {
         return value.hasPrefix("[") || value.hasPrefix("{")
     }
 
-    /// One value as JSON: "text", true, 12, 0.8 (decimals the way people type them, not 0.80000000000000004).
-    static func json(_ value: Any) -> String {
+    /// One value as JSON: "text", true, 12, 0.8 (decimals the way people type them, not 0.80000000000000004),
+    /// ["a", "b"]. A group { } gets one entry per line (`pickerKeys`), `indent` being its setting's indent.
+    static func json(_ value: Any, indent: String = "  ") -> String {
+        if let list = value as? [Any], !(value is String) {
+            return "[" + list.map { json($0, indent: indent) }.joined(separator: ", ") + "]"
+        }
+        if let group = value as? [String: Any] {
+            if group.isEmpty { return "{}" }
+            let order = PickerKeys.order
+            let keys = order.filter { group[$0] != nil } + group.keys.filter { !order.contains($0) }.sorted()
+            let inner = indent + "  "
+            return "{\n" + keys.map { "\(inner)\(json($0)) : \(json(group[$0]!, indent: inner))" }.joined(separator: ",\n")
+                + "\n\(indent)}"
+        }
         var value = value
         if let number = value as? NSNumber, CFGetTypeID(number) == CFNumberGetTypeID(), CFNumberIsFloatType(number) {
             value = NSDecimalNumber(string: "\(number.doubleValue)")

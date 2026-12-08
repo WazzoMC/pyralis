@@ -109,12 +109,14 @@ while one of its windows is open.) You can open the welcome window again any tim
 | --- | --- |
 | **Option+B** | Open the wallpaper picker |
 | **Option+Shift+B** | Open the theme picker |
-| ← → | Move between cards |
-| ↑ ↓ | Switch folder (wallpaper picker) |
+| ← → (or H L) | Move between cards |
+| ↑ ↓ (or K J) | Switch folder (wallpaper picker) |
 | Return, Space or double-click | Use the selected wallpaper or theme |
 | R | Jump to a random one |
 | Tab | Switch between wallpapers and themes |
-| Esc or click outside | Close the picker |
+| Esc, Q or click outside | Close the picker |
+
+The keys inside the picker can be changed too: [`pickerKeys`](docs/settings.md#change-the-pickers-keys).
 
 Option is the **⌥** key, next to Command. Prefer something else? flame → **Change Shortcuts…**, click a
 shortcut and press the new keys. Want Caps Lock? Turn it into a Hyper key first (Control + Option +

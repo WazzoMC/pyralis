@@ -48,6 +48,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling. While open, takes the keyboard
   back when another app grabs it with the mouse on the picker's screen (after a screenshot macOS hands it
   to the app behind); screenshot tools are left alone, other screens keep theirs.
+- `PickerKeys.swift` — the pickers' keys from `pickerKeys` in config.jsonc (action → list of keys; arrows +
+  h/j/k/l by default; special keys by key code, characters by what they type); mistakes → flame menu warnings.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
 - `Views.swift` — SwiftUI: cards, folder tabs, hint bar.
 - `Carousel.swift` — the pickers' carousel, `pickerLayout` in config.jsonc: `coverflow` (default; big cards,

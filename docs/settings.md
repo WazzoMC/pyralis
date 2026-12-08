@@ -140,6 +140,7 @@ which you can delete.
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `minimalPicker` | `false` | `true` hides the key hints and the folder tabs until you need them: the hints show when you move the mouse to the bottom of the picker, the tabs for a moment after ↑ or ↓, or when the mouse comes near them. |
+| `pickerKeys` | arrows + h j k l | The keys in the pickers: each action with a list of keys. See [change the picker's keys](#change-the-pickers-keys). |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
 | `pickerLayout` | `"coverflow"` | How the pickers show their cards. `"coverflow"`: big cards, the ones beside the selected card turned sideways and stacked. `"strip"`: minimal, a wall of tall, narrow cards side by side, getting smaller toward the edges, with no names or outline (the one in the middle is the selected one). |
 | `coverflowRoundness` | `16` | How round the card corners are in the cover flow, in points. `0` = square corners, higher = rounder. |
@@ -297,6 +298,33 @@ Each layout has its own setting, in points: `0` gives square corners, higher num
 Only the cards stay on screen. The key hints at the bottom fade in when you move the mouse near
 them, and the folder tabs show for a moment when you press ↑ or ↓ (or when the mouse comes near
 them). Off by default, so the keys are easy to learn.
+
+### Change the picker's keys
+
+Each thing you can do in the picker has a list of keys. Out of the box it's the arrows plus Vim's
+h j k l:
+
+```jsonc
+"pickerKeys" : {
+  "left" : ["left", "h"],        // previous card
+  "right" : ["right", "l"],      // next card
+  "up" : ["up", "k"],            // folder before (wallpaper picker)
+  "down" : ["down", "j"],        // next folder
+  "apply" : ["return", "space"], // use the selected wallpaper or theme
+  "switch" : ["tab"],            // wallpapers ⇄ themes
+  "random" : ["r"],
+  "close" : ["esc", "q"],
+  "config" : [","]               // open this file
+},
+```
+
+- A key is one letter or other character (`"h"`, `","`), or one of these names: `left`, `right`, `up`,
+  `down`, `return`, `space`, `tab`, `esc`, `delete`, `home`, `end`, `pageup`, `pagedown`.
+  Letters follow your keyboard layout.
+- Keys with ⌘ ⌥ ⌃ or ⇧ don't work here, just single keys. ⌘Q always quits Pyralis.
+- `[]` turns an action off. An action you leave out keeps its usual keys.
+- The hints at the bottom show the **first** key of each action, so `["h", "left"]` shows **H**.
+- A typo (or the same key in two places) shows up as a warning in the picker and the flame menu.
 
 ### Darken the screen behind the picker
 

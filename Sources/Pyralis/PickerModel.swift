@@ -34,6 +34,8 @@ final class PickerModel: ObservableObject {
     @Published var presented = false
     /// A typo in config.jsonc or a theme file, or a shortcut that didn't work, shown above the key hints.
     @Published private(set) var problem: String?
+    /// The keys from config.jsonc (`pickerKeys`), read again each time a picker opens.
+    @Published private(set) var keys = PickerKeys(PickerKeys.defaults)
     /// With `minimalPicker` on: true for a moment after ↑/↓, so you see which folder you're in.
     /// The tabs stay hidden otherwise, unless the mouse is near them (OverlayRoot).
     @Published private(set) var tabsFlash = false
@@ -76,6 +78,7 @@ final class PickerModel: ObservableObject {
         store.reloadConfig() // also reads the theme files again
         themes = ThemeDef.all
         problem = store.problems.first
+        keys = PickerKeys(store.config.pickerKeys)
         themeIndex = themes.firstIndex { $0.id == store.state.theme } ?? 0
         WallpaperLibrary.setUp(store: store) // re-creates missing theme folders, retries a failed download
         downloading = WallpaperLibrary.downloading

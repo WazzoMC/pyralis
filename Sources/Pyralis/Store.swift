@@ -87,6 +87,9 @@ struct PyralisConfig: Codable {
     /// the bottom, the tabs after ↑/↓ or when the mouse comes near them. Off by default, so new people
     /// see the keys.
     var minimalPicker = false
+    /// The pickers' keys: each action with its keys (PickerKeys.swift). Arrows plus Vim's h/j/k/l by default.
+    /// An action that's left out keeps its default keys.
+    var pickerKeys = PickerKeys.defaults
     /// Wallpaper transition:
     ///   "shuffle"     → a random one of the three below, never the same twice in a row
     ///   "grow-left"   → circle from the left edge (0.8 s)
@@ -141,6 +144,7 @@ struct PyralisConfig: Codable {
         coverflowRoundness = try c.decodeIfPresent(Double.self, forKey: .coverflowRoundness) ?? coverflowRoundness
         stripRoundness = try c.decodeIfPresent(Double.self, forKey: .stripRoundness) ?? stripRoundness
         minimalPicker = try c.decodeIfPresent(Bool.self, forKey: .minimalPicker) ?? minimalPicker
+        pickerKeys = try c.decodeIfPresent([String: PickerKeys.Keys].self, forKey: .pickerKeys) ?? pickerKeys
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
         transitionDuration = try c.decodeIfPresent(Double.self, forKey: .transitionDuration) ?? transitionDuration
@@ -194,7 +198,8 @@ final class Store {
     var shortcutProblems: [String] = []
 
     /// Everything that's wrong right now: config.jsonc, the shortcuts, your own theme files.
-    var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + Hooks.problems + ThemeLibrary.problems }
+    var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + Hooks.problems + ThemeLibrary.problems
+        + PickerKeys(config.pickerKeys).problems }
 
     var theme: ThemeDef { ThemeDef.named(state.theme) }
     var wallpaperRoot: URL { Paths.expand(config.wallpaperRoot) }
@@ -260,6 +265,11 @@ final class Store {
     private static func describe(_ error: Error) -> String {
         switch error {
         case DecodingError.typeMismatch(let type, let context):
+            if context.codingPath.first?.stringValue == "pickerKeys" {
+                let action = context.codingPath.dropFirst().first?.stringValue
+                return "In config.jsonc, pickerKeys\(action.map { " › \($0)" } ?? "") should be "
+                    + (action == nil ? "a group in { }" : "a list of keys, like [\"left\", \"h\"]")
+            }
             let key = context.codingPath.last?.stringValue ?? "a setting"
             let wanted = type == Bool.self ? "true or false"
                 : type == String.self ? "text in \"quotes\""
@@ -310,7 +320,7 @@ final class Store {
                 return false
             }
             var changed = text
-            for key in known.keys.sorted() where existing[key].map(ConfigFile.json) != ConfigFile.json(known[key]!) {
+            for key in known.keys.sorted() where existing[key].map({ ConfigFile.json($0) }) != ConfigFile.json(known[key]!) {
                 guard let next = ConfigFile.set(key, to: known[key]!, in: changed) else {
                     NSLog("Pyralis: couldn't find where to put \(key) in config.jsonc, not saving")
                     return false
