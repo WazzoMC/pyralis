@@ -193,6 +193,7 @@ private struct ThemeFile: Decodable {
         struct VSCode: Decodable {
             var themes: [String]?
             var `extension`: String?
+            var openVSXExtension: String?
         }
 
         struct Neovim: Decodable {
@@ -258,6 +259,10 @@ private struct ThemeFile: Decodable {
             try check.word($0, "apps.vscode.extension", pattern: "^[A-Za-z0-9][A-Za-z0-9-]*\\.[A-Za-z0-9][A-Za-z0-9-]*$",
                            like: "catppuccin.catppuccin-vsc")
         }
+        let vscodeOpenVSXExtension = try a?.vscode?.openVSXExtension.map {
+            try check.word($0, "apps.vscode.openVSXExtension", pattern: "^[A-Za-z0-9][A-Za-z0-9-]*\\.[A-Za-z0-9][A-Za-z0-9-]*$",
+                           like: "catppuccin.catppuccin-vsc")
+        }
         let nvim = try check.word(a?.neovim?.colorscheme ?? "default", "apps.neovim.colorscheme",
                                   pattern: Self.simpleName, like: "kanagawa-lotus")
         let nvimPlugin = try a?.neovim?.plugin.map { repo in
@@ -278,6 +283,7 @@ private struct ThemeFile: Decodable {
         return ThemeDef(id: id, name: name, omnishell: omnishell, ghostty: ghostty,
                         background: background, surface: surface, text: text, accent: accent, accent2: accent2,
                         swatches: swatches, bat: bat, vscode: vscode, vscodeExtension: vscodeExtension,
+                        vscodeOpenVSXExtension: vscodeOpenVSXExtension,
                         nvim: nvim, nvimPlugin: nvimPlugin, obsidian: obsidian,
                         mac: MacColors(accent: macAccent, tint: tint), palette: p, terminal: terminalColors,
                         light: light ?? false, builtIn: builtIn, subtext: subtext)

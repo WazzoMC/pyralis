@@ -131,6 +131,7 @@ dark to match `light`.
 | `bat` | A bat theme (`bat --list-themes`) | `"ansi"`: bat uses the terminal's colours |
 | `vscode.themes` | VS Code colour theme names to try, the first one installed wins | VS Code's Default Dark Modern / Default Light Modern |
 | `vscode.extension` | The extension with those themes (its id from the marketplace page), installed when you pick the theme | Nothing is installed |
+| `vscode.openVSXExtension` | VSCodium and Cursor install extensions from [Open VSX](https://open-vsx.org), not Microsoft's marketplace. If your theme's extension isn't there, the id of one on Open VSX that is (put its theme name in `vscode.themes` too) | `vscode.extension` |
 | `neovim.colorscheme` | A Neovim colour scheme | Neovim's own `default`, in light or dark |
 | `neovim.plugin` | The GitHub repo with that colour scheme, added to LazyVim (loaded only when used) | None (for schemes built into Neovim or LazyVim, like `tokyonight` and `catppuccin`) |
 | `neovim.pluginName` | A name for that plugin, if its repo name is unclear (`rose-pine/neovim` → `rose-pine`) | The repo's name |

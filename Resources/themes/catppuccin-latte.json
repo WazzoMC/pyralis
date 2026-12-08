@@ -1,0 +1,60 @@
+{
+  "name": "Catppuccin Latte",
+  "light": true,
+  "palette": {
+    "base": "#EFF1F5",
+    "crust": "#EFF1F5",
+    "surface": "#CCD0DA",
+    "overlay": "#9CA0B0",
+    "text": "#4C4F69",
+    "red": "#D20F39",
+    "peach": "#FE640B",
+    "yellow": "#DF8E1D",
+    "green": "#40A02B",
+    "sapphire": "#209FB5",
+    "blue": "#1E66F5",
+    "lavender": "#7287FD",
+    "mauve": "#8839EF"
+  },
+  "colors": {
+    "background": "#EFF1F5",
+    "surface": "#CCD0DA",
+    "text": "#4C4F69",
+    "subtext": "#6C6F85",
+    "accent": "#8839EF",
+    "accent2": "#1E66F5",
+    "swatches": ["#D20F39", "#FE640B", "#DF8E1D", "#40A02B", "#1E66F5", "#8839EF"]
+  },
+  "terminal": {
+    "background": "#EFF1F5",
+    "foreground": "#4C4F69",
+    "cursor": "#DC8A78",
+    "cursorText": "#EFF1F5",
+    "selectionBackground": "#DC8A78",
+    "selectionForeground": "#EFF1F5",
+    "ansi": [
+      "#BCC0CC", "#D20F39", "#40A02B", "#DF8E1D", "#1E66F5", "#EA76CB", "#179299", "#5C5F77",
+      "#ACB0BE", "#E7103F", "#46B02F", "#E49931", "#3878F6", "#EF95D7", "#19A1A8", "#6C6F85"
+    ]
+  },
+  "macos": {
+    "accent": "purple",
+    "tint": "#8839EF"
+  },
+  "apps": {
+    "omnishell": "catppuccin",
+    "ghostty": ["Catppuccin Latte"],
+    "bat": "Catppuccin Latte",
+    "vscode": {
+      "themes": ["Catppuccin Latte"],
+      "extension": "catppuccin.catppuccin-vsc"
+    },
+    "neovim": {
+      "colorscheme": "catppuccin-latte"
+    },
+    "obsidian": {
+      "name": "Catppuccin",
+      "repo": "catppuccin/obsidian"
+    }
+  }
+}

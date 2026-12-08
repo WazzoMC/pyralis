@@ -156,7 +156,7 @@ How to find the names:
 
 | App | Where to find the name |
 | --- | --- |
-| **VS Code** | `themes`: the name in VS Code's theme list (**Cmd+K, then Cmd+T**). `extension`: on the extension's marketplace page, the part after `itemName=` in the address. Pyralis installs it when you pick the theme. |
+| **VS Code** | `themes`: the name in VS Code's theme list (**Cmd+K, then Cmd+T**). `extension`: on the extension's marketplace page, the part after `itemName=` in the address. Pyralis installs it when you pick the theme. VSCodium and Cursor get extensions from [open-vsx.org](https://open-vsx.org): if yours isn't there, add `"openVSXExtension"` with one that is (and its theme name in `themes`). |
 | **Ghostty** | `ghostty +list-themes` in Terminal. Leave it out and Pyralis makes a Ghostty theme from your colours. |
 | **bat** | `bat --list-themes` in Terminal. |
 | **Neovim** | `colorscheme`: what you'd type after `:colorscheme`. `plugin`: the GitHub repo it comes from (`owner/name`), if it isn't built into Neovim or LazyVim. |

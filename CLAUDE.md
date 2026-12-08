@@ -57,7 +57,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — `ThemeDef` (what a theme is) + the macOS theme, the only one in code (`auto`: Apple's look,
   light/dark Auto, wallpapers from the picker's macOS tab, no folder of its own).
-- `ThemeFiles.swift` — themes as files (`ThemeLibrary`): the 9 built-in ones in `Resources/themes/*.json`
+- `ThemeFiles.swift` — themes as files (`ThemeLibrary`): the 16 built-in ones in `Resources/themes/*.json`
   (copied into Contents/Resources/themes by make-app.sh; ids match OmniShell theme names), your own in
   `~/.config/pyralis/themes/` (same name replaces a built-in). Format: `docs/themes.md`; only `palette`
   is required, the rest has defaults. Every value is validated (hex colours; names without quotes,

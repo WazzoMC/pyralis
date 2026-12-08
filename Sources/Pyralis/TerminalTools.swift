@@ -292,7 +292,7 @@ extension Applier {
     /// The first theme plugin a tmux.conf loads (`set -g @plugin 'catppuccin/tmux'` and the like), if any.
     private static func tmuxThemePlugin(in config: String) -> String? {
         let themeWords = ["theme", "catppuccin", "dracula", "nord", "gruvbox", "tokyo", "rose-pine", "kanagawa",
-                          "everforest", "onedark", "solarized", "minimal-tmux-status", "powerline"]
+                          "everforest", "flexoki", "monokai", "onedark", "solarized", "minimal-tmux-status", "powerline"]
         for line in config.components(separatedBy: "\n") {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.hasPrefix("#"), trimmed.contains("@plugin") else { continue }

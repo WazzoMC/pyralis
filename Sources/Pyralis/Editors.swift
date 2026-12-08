@@ -12,15 +12,22 @@ extension Applier {
         let extensions: String  // where its extensions are installed, relative to your home folder
         let app: String         // the app's name in /Applications
         let tool: String        // its command-line tool (inside the app), used to install a missing theme
+        let openVSX: Bool       // gets its extensions from Open VSX instead of Microsoft's marketplace
+    }
+
+    /// The extension with this theme's VS Code themes, from the store this editor uses. Some themes are
+    /// only on one of them, so a theme file can name a different one for Open VSX (VSCodium, Cursor).
+    private static func extensionID(of theme: ThemeDef, for editor: Editor) -> String? {
+        editor.openVSX ? (theme.vscodeOpenVSXExtension ?? theme.vscodeExtension) : theme.vscodeExtension
     }
 
     private static let editors = [
         Editor(name: "VS Code", settings: "Library/Application Support/Code/User/settings.json",
-               extensions: ".vscode/extensions", app: "Visual Studio Code", tool: "code"),
+               extensions: ".vscode/extensions", app: "Visual Studio Code", tool: "code", openVSX: false),
         Editor(name: "VSCodium", settings: "Library/Application Support/VSCodium/User/settings.json",
-               extensions: ".vscode-oss/extensions", app: "VSCodium", tool: "codium"),
+               extensions: ".vscode-oss/extensions", app: "VSCodium", tool: "codium", openVSX: true),
         Editor(name: "Cursor", settings: "Library/Application Support/Cursor/User/settings.json",
-               extensions: ".cursor/extensions", app: "Cursor", tool: "cursor"),
+               extensions: ".cursor/extensions", app: "Cursor", tool: "cursor", openVSX: true),
     ]
 
     /// The theme most recently applied, so a slow extension install can't switch back to an older theme.
@@ -49,7 +56,7 @@ extension Applier {
             // Not installed yet (normally the first-start install already did it): use VS Code's own
             // light or dark theme for now so it already matches, then install it and switch once that's done.
             setColorTheme(theme.light ? "Default Light Modern" : "Default Dark Modern", in: settings)
-            if let id = theme.vscodeExtension { install([id], in: editor) { _ in } }
+            if let id = extensionID(of: theme, for: editor) { install([id], in: editor) { _ in } }
         }
     }
 
@@ -65,7 +72,8 @@ extension Applier {
         prepareObsidian(store: store)
         guard store.config.applyVSCode else { return }
         for editor in editors where !store.state.editorThemes.contains(editor.name) && cli(of: editor) != nil {
-            let missing = ThemeDef.all.filter { $0.builtIn && installedTheme($0, in: editor) == nil }.compactMap(\.vscodeExtension)
+            let missing = ThemeDef.all.filter { $0.builtIn && installedTheme($0, in: editor) == nil }
+                .compactMap { extensionID(of: $0, for: editor) }
             install(missing, in: editor) { succeeded in
                 guard succeeded else { return }
                 store.state.editorThemes.append(editor.name)

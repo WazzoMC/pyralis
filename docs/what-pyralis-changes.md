@@ -73,10 +73,11 @@ After that, fzf and bat change in every open tab the next time you run them.
 
 ## Editors, Obsidian and Neovim
 
-**VS Code themes** are installed once, in the background, the first time Pyralis starts: all 8 theme
+**VS Code themes** are installed once, in the background, the first time Pyralis starts: all the theme
 extensions, in every editor you have (VS Code, VSCodium, Cursor). Pyralis does it with the editor's
 own command-line tool, the same as running `codium --install-extension mvllow.rose-pine` yourself,
-so the editor doesn't need to be open. It's remembered per editor in `state.json`:
+so the editor doesn't need to be open. VS Code gets them from Microsoft's marketplace, VSCodium and
+Cursor from Open VSX; a few themes use a different extension there (Osaka Jade). It's remembered per editor in `state.json`:
 
 - An editor you install **later** gets its themes the next time Pyralis starts (log in, or restart
   Pyralis). Until then, picking a theme installs just that one on the spot.
@@ -129,13 +130,20 @@ Your wallpapers live in **`~/Pictures/pyralis-wallpapers`**, with one folder per
 ```
 ~/Pictures/pyralis-wallpapers/
 ├── catppuccin/
+├── catppuccin-latte/
 ├── dracula/
 ├── everforest/
+├── flexoki-dark/
+├── flexoki-light/
 ├── gruvbox/
 ├── kanagawa/
+├── kanagawa-wave/
 ├── monolith/
 ├── nord/
+├── osaka-jade/
+├── ristretto/
 ├── rose-pine/
+├── rose-pine-moon/
 └── tokyo-night/
 ```
 

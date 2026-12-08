@@ -19,6 +19,7 @@ struct ThemeDef: Identifiable, Hashable {
     let bat: String         // bat theme; "ansi" means "use the terminal's own colours" (for themes bat doesn't ship)
     let vscode: [String]    // VS Code theme names to try, first one that's installed wins
     let vscodeExtension: String? // the extension with those themes, installed the first time it's needed
+    let vscodeOpenVSXExtension: String? // the same for VSCodium and Cursor (Open VSX), if it's a different one
     let nvim: String        // Neovim colour scheme
     let nvimPlugin: NeovimPlugin? // the plugin with that colour scheme (nil: built into Neovim or LazyVim)
     let obsidian: ObsidianTheme? // Obsidian community theme (it follows light/dark mode by itself); nil = Obsidian's own
@@ -59,7 +60,7 @@ struct ThemeDef: Identifiable, Hashable {
         id: PickerModel.macScopeID, name: "macOS", omnishell: "native", ghostty: ["Apple System Colors"],
         background: "#1E1E1E", surface: "#323232", text: "#FFFFFF", accent: "#0A84FF", accent2: "#BF5AF2",
         swatches: ["#FF453A", "#FF9F0A", "#FFD60A", "#32D74B", "#0A84FF", "#BF5AF2"],
-        bat: "ansi", vscode: ["Default Dark Modern"], vscodeExtension: nil, nvim: "default", nvimPlugin: nil,
+        bat: "ansi", vscode: ["Default Dark Modern"], vscodeExtension: nil, vscodeOpenVSXExtension: nil, nvim: "default", nvimPlugin: nil,
         obsidian: nil,
         mac: MacColors(accent: .blue, tint: "#0A84FF", system: true),
         palette: Palette(base: "#1E1E1E", crust: "#1A1A1A", surface: "#323232", overlay: "#98989D", text: "#FFFFFF",
@@ -78,7 +79,7 @@ struct ThemeDef: Identifiable, Hashable {
         id: "macos-light", name: "macOS", omnishell: "native", ghostty: ["Apple System Colors Light"],
         background: "#FFFFFF", surface: "#F2F2F7", text: "#1D1D1F", accent: "#007AFF", accent2: "#AF52DE",
         swatches: ["#FF3B30", "#FF9500", "#E5BC00", "#34C759", "#007AFF", "#AF52DE"],
-        bat: "ansi", vscode: ["Default Light Modern"], vscodeExtension: nil, nvim: "default", nvimPlugin: nil,
+        bat: "ansi", vscode: ["Default Light Modern"], vscodeExtension: nil, vscodeOpenVSXExtension: nil, nvim: "default", nvimPlugin: nil,
         obsidian: nil,
         mac: MacColors(accent: .blue, tint: "#007AFF", system: true),
         palette: Palette(base: "#FFFFFF", crust: "#FFFFFF", surface: "#E5E5EA", overlay: "#8E8E93", text: "#1D1D1F",

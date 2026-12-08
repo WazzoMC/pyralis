@@ -1,0 +1,61 @@
+{
+  "name": "Osaka Jade",
+  "light": false,
+  "palette": {
+    "base": "#111C18",
+    "crust": "#090F0D",
+    "surface": "#23372B",
+    "overlay": "#53685B",
+    "text": "#C1C497",
+    "red": "#FF5345",
+    "peach": "#A2734B",
+    "yellow": "#E5C736",
+    "green": "#549E6A",
+    "sapphire": "#2DD5B7",
+    "blue": "#509475",
+    "lavender": "#75BBB3",
+    "mauve": "#D2689C"
+  },
+  "colors": {
+    "background": "#111C18",
+    "surface": "#23372B",
+    "text": "#C1C497",
+    "subtext": "#81B8A8",
+    "accent": "#509475",
+    "accent2": "#2DD5B7",
+    "swatches": ["#FF5345", "#A2734B", "#E5C736", "#549E6A", "#2DD5B7", "#D2689C"]
+  },
+  "terminal": {
+    "background": "#111C18",
+    "foreground": "#C1C497",
+    "cursor": "#F7E8B2",
+    "cursorText": "#111C18",
+    "selectionBackground": "#32473B",
+    "selectionForeground": "#C1C497",
+    "ansi": [
+      "#23372B", "#FF5345", "#549E6A", "#459451", "#509475", "#D2689C", "#2DD5B7", "#C1C497",
+      "#53685B", "#DB9F9C", "#63B07A", "#E5C736", "#ACD4CF", "#75BBB3", "#8CD3CB", "#F7E8B2"
+    ]
+  },
+  "macos": {
+    "accent": "green",
+    "tint": "#509475"
+  },
+  "apps": {
+    "omnishell": "everforest",
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Osaka Jade", "Ocean Green: Dark"],
+      "extension": "jovejonovski.ocean-green",
+      "openVSXExtension": "tbcode-org.osaka-jade"
+    },
+    "neovim": {
+      "colorscheme": "bamboo",
+      "plugin": "ribru17/bamboo.nvim"
+    },
+    "obsidian": {
+      "name": "Osaka Jade",
+      "repo": "sspaeti/obsidian_osaka_jade"
+    }
+  }
+}

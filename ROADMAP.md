@@ -367,7 +367,24 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
         cancels, Delete = none, "Use the defaults". Refuses keys without ⌃/⌥/⌘, ⌘-only combos (⌘Q…) and the
         other picker's shortcut; says so if another app has it. Caps Lock: via a Hyper key (Hyperkey /
         Karabiner), recorded as `hyper+…`; watching Caps Lock directly would need an always-on event tap.
-- [ ] Alex go and make more themes!! I want to make flexoki light, etc.. :)
+- [x] Alex go and make more themes!! I want to make flexoki light, etc.. :)
+  Done 8 Dec 2026 (asked for, ahead of the open items above), together with a new wallpaper set from
+  Alex's `~/Pictures/7decwallpapers/wallpapers-by-theme` (204 pictures from wallhaven, 16 folders, credits
+  in the wallpapers repo's `sources.md`; the old set is in the commit "Backup: wallpapers before the 7 Dec
+  set" there). 7 new built-in themes, so every folder has a theme: Catppuccin Latte, Flexoki Dark,
+  Flexoki Light, Kanagawa Wave, Osaka Jade, Ristretto (Monokai Pro Ristretto), Rosé Pine Moon. Colours
+  from the official palettes (Ghostty's theme files for the terminal colours; Osaka Jade from Omarchy's
+  old theme). Apps: Ghostty's own themes (Osaka Jade gets one written from its terminal colours), VS Code
+  (catppuccin-vsc, RaillyHugo.one-hunter for Flexoki, kanagawa, rose-pine, Osaka Jade, Monokai Pro), Neovim (catppuccin-latte, kepano/flexoki-neovim, kanagawa-wave, rose-pine-moon,
+  ribru17/bamboo.nvim, loctvl842/monokai-pro.nvim), Obsidian (Catppuccin, Flexoki, Kanagawa, Rose Pine,
+  Osaka Jade, Monokai Ristretto). OmniShell has no Flexoki/Osaka Jade/Ristretto bar themes, so they use the
+  closest: monolith, everforest, gruvbox. SketchyBar/JankyBorders follow through the colour exports.
+  Open: the wallpapers repo isn't pushed yet; the starter download is the whole repo (now ~860 MB).
+  Same day, found by Alex: VSCodium stayed on Dark Modern for Osaka Jade. VSCodium and Cursor install from
+  Open VSX, where Ocean Green and the shadesOfBuntu Flexoki extensions don't exist (and one missing id made
+  the whole first-start install fail, retried every start). New optional `vscode.openVSXExtension` in theme
+  files (`Editor.openVSX`, `extensionID(of:for:)`): Osaka Jade = tbcode-org.osaka-jade on Open VSX, Ocean
+  Green in VS Code (no Osaka Jade on Microsoft's marketplace). Flexoki moved to One Hunter (on both).
 
 ## v1.2 — colour exports ✅ (done 8 Dec 2026, released as v1.2.0)
 A modular colour system, like pywal/matugen on Linux: Pyralis publishes the current theme's colours and

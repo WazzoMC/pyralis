@@ -1,0 +1,62 @@
+{
+  "name": "Flexoki Light",
+  "light": true,
+  "palette": {
+    "base": "#FFFCF0",
+    "crust": "#FFFCF0",
+    "surface": "#E6E4D9",
+    "overlay": "#878580",
+    "text": "#100F0F",
+    "red": "#AF3029",
+    "peach": "#BC5215",
+    "yellow": "#AD8301",
+    "green": "#66800B",
+    "sapphire": "#24837B",
+    "blue": "#205EA6",
+    "lavender": "#A02F6F",
+    "mauve": "#5E409D"
+  },
+  "colors": {
+    "background": "#FFFCF0",
+    "surface": "#E6E4D9",
+    "text": "#100F0F",
+    "subtext": "#6F6E69",
+    "accent": "#205EA6",
+    "accent2": "#24837B",
+    "swatches": ["#AF3029", "#BC5215", "#AD8301", "#66800B", "#24837B", "#205EA6", "#5E409D", "#A02F6F"]
+  },
+  "terminal": {
+    "background": "#FFFCF0",
+    "foreground": "#100F0F",
+    "cursor": "#100F0F",
+    "cursorText": "#FFFCF0",
+    "selectionBackground": "#CECDC3",
+    "selectionForeground": "#100F0F",
+    "ansi": [
+      "#100F0F", "#AF3029", "#66800B", "#AD8301", "#205EA6", "#A02F6F", "#24837B", "#6F6E69",
+      "#B7B5AC", "#D14D41", "#879A39", "#D0A215", "#4385BE", "#CE5D97", "#3AA99F", "#CECDC3"
+    ]
+  },
+  "macos": {
+    "accent": "blue",
+    "tint": "#205EA6"
+  },
+  "apps": {
+    "omnishell": "monolith",
+    "ghostty": ["Flexoki Light"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Flexoki Light"],
+      "extension": "RaillyHugo.one-hunter"
+    },
+    "neovim": {
+      "colorscheme": "flexoki-light",
+      "plugin": "kepano/flexoki-neovim",
+      "pluginName": "flexoki"
+    },
+    "obsidian": {
+      "name": "Flexoki",
+      "repo": "kepano/flexoki-obsidian"
+    }
+  }
+}

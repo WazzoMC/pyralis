@@ -421,7 +421,7 @@ struct ScopeTabs: View {
                 }
                 .padding(.horizontal, 4)
             }
-            .frame(maxWidth: 900) // room for all 9 themes on one line
+            .frame(maxWidth: 900) // scrolls sideways when there are more themes than fit
             .onChange(of: model.scopeIndex) { _, newValue in
                 guard model.scopes.indices.contains(newValue) else { return }
                 withAnimation(.easeOut(duration: 0.2)) {

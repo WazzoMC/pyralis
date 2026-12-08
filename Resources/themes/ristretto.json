@@ -1,0 +1,61 @@
+{
+  "name": "Ristretto",
+  "light": false,
+  "palette": {
+    "base": "#2C2525",
+    "crust": "#211C1C",
+    "surface": "#403838",
+    "overlay": "#72696A",
+    "text": "#FFF1F3",
+    "red": "#FD6883",
+    "peach": "#F38D70",
+    "yellow": "#F9CC6C",
+    "green": "#ADDA78",
+    "sapphire": "#85DACC",
+    "blue": "#85DACC",
+    "lavender": "#A8A9EB",
+    "mauve": "#A8A9EB"
+  },
+  "colors": {
+    "background": "#2C2525",
+    "surface": "#403838",
+    "text": "#FFF1F3",
+    "subtext": "#C3B7B8",
+    "accent": "#F38D70",
+    "accent2": "#FD6883",
+    "swatches": ["#FD6883", "#F38D70", "#F9CC6C", "#ADDA78", "#85DACC", "#A8A9EB"]
+  },
+  "terminal": {
+    "background": "#2C2525",
+    "foreground": "#FFF1F3",
+    "cursor": "#C3B7B8",
+    "cursorText": "#2C2525",
+    "selectionBackground": "#5B5353",
+    "selectionForeground": "#FFF1F3",
+    "ansi": [
+      "#403838", "#FD6883", "#ADDA78", "#F9CC6C", "#F38D70", "#A8A9EB", "#85DACC", "#FFF1F3",
+      "#72696A", "#FD6883", "#ADDA78", "#F9CC6C", "#F38D70", "#A8A9EB", "#85DACC", "#FFF1F3"
+    ]
+  },
+  "macos": {
+    "accent": "orange",
+    "tint": "#F38D70"
+  },
+  "apps": {
+    "omnishell": "gruvbox",
+    "ghostty": ["Monokai Pro Ristretto"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Monokai Pro (Filter Ristretto)"],
+      "extension": "monokai.theme-monokai-pro-vscode"
+    },
+    "neovim": {
+      "colorscheme": "monokai-pro-ristretto",
+      "plugin": "loctvl842/monokai-pro.nvim"
+    },
+    "obsidian": {
+      "name": "Monokai Ristretto",
+      "repo": "vinitkumar/monokai-ristretto-obsidian"
+    }
+  }
+}

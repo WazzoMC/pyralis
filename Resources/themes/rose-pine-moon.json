@@ -1,0 +1,62 @@
+{
+  "name": "Rosé Pine Moon",
+  "light": false,
+  "palette": {
+    "base": "#232136",
+    "crust": "#232136",
+    "surface": "#393552",
+    "overlay": "#6E6A86",
+    "text": "#E0DEF4",
+    "red": "#EB6F92",
+    "peach": "#EA9A97",
+    "yellow": "#F6C177",
+    "green": "#3E8FB0",
+    "sapphire": "#9CCFD8",
+    "blue": "#9CCFD8",
+    "lavender": "#C4A7E7",
+    "mauve": "#C4A7E7"
+  },
+  "colors": {
+    "background": "#232136",
+    "surface": "#393552",
+    "text": "#E0DEF4",
+    "subtext": "#908CAA",
+    "accent": "#C4A7E7",
+    "accent2": "#EA9A97",
+    "swatches": ["#EB6F92", "#F6C177", "#EA9A97", "#3E8FB0", "#9CCFD8", "#C4A7E7"]
+  },
+  "terminal": {
+    "background": "#232136",
+    "foreground": "#E0DEF4",
+    "cursor": "#E0DEF4",
+    "cursorText": "#232136",
+    "selectionBackground": "#44415A",
+    "selectionForeground": "#E0DEF4",
+    "ansi": [
+      "#393552", "#EB6F92", "#3E8FB0", "#F6C177", "#9CCFD8", "#C4A7E7", "#EA9A97", "#E0DEF4",
+      "#6E6A86", "#EB6F92", "#3E8FB0", "#F6C177", "#9CCFD8", "#C4A7E7", "#EA9A97", "#E0DEF4"
+    ]
+  },
+  "macos": {
+    "accent": "pink",
+    "tint": "#EA9A97"
+  },
+  "apps": {
+    "omnishell": "rose-pine",
+    "ghostty": ["Rose Pine Moon", "rose-pine-moon", "Rosé Pine Moon"],
+    "bat": "ansi",
+    "vscode": {
+      "themes": ["Rosé Pine Moon", "Rose Pine Moon"],
+      "extension": "mvllow.rose-pine"
+    },
+    "neovim": {
+      "colorscheme": "rose-pine-moon",
+      "plugin": "rose-pine/neovim",
+      "pluginName": "rose-pine"
+    },
+    "obsidian": {
+      "name": "Rose Pine",
+      "repo": "rose-pine/obsidian"
+    }
+  }
+}
