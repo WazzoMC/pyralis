@@ -447,9 +447,10 @@ so VSCodium/Cursor get the right theme, and Monolith's black-and-white VS Code t
       folder has pictures, otherwise one download fills only the empty themes' folders (never replacing a file,
       nothing else from the zip, like its README). An older state.json counts the 9 pre-1.3 themes as done, so
       starter pictures someone deleted there never come back. Your own themes are never filled.
-- [ ] Found on the way (not fixed): `Store.updateConfig` writes back every in-memory value that differs from
-      config.jsonc, so a hand edit made since the last reload can be reverted when the shortcut recorder or
-      welcome window saves a setting. Fix: reload the file first and change only the keys being set.
+- [x] Found on the way: `Store.updateConfig` wrote back every in-memory value that differed from
+      config.jsonc, so a hand edit made since the last reload could be reverted when the shortcut recorder or
+      welcome window saved a setting. Now it reads the file first, applies the change to that and writes only
+      the settings the change touched (the in-memory settings then include your hand edits too).
 
 ## v1.4 — the picker your way (started 8 Dec 2026)
 - [x] Vim keys in the pickers, and every picker key changeable: `pickerKeys` in config.jsonc, each action

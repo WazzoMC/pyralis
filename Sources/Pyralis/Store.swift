@@ -246,9 +246,7 @@ final class Store {
         ThemeLibrary.reload()
         guard let data = try? Data(contentsOf: Paths.configFile) else { return }
         do {
-            let decoder = JSONDecoder()
-            decoder.allowsJSON5 = true // comments, and a comma after the last setting, are fine
-            config = try decoder.decode(PyralisConfig.self, from: data)
+            config = try Self.decode(data)
             configProblem = nil
             addMissingSettings(to: String(decoding: data, as: UTF8.self))
             onConfigReload?()
@@ -306,33 +304,52 @@ final class Store {
     }
 
     /// Changes settings from inside Pyralis (the welcome window, the shortcut recorder) and saves them to
-    /// config.jsonc, one value at a time, so your comments and layout stay. Does nothing (and returns
-    /// false) if the file has a mistake, so a file you're in the middle of editing is never replaced.
+    /// config.jsonc, one value at a time, so your comments and layout stay. Starts from the file as it is
+    /// right now and writes only the settings `change` touched, so an edit you made by hand since the last
+    /// reload stays. Does nothing (and returns false) if the file has a mistake, so a file you're in the
+    /// middle of editing is never replaced.
     @discardableResult
     func updateConfig(_ change: (inout PyralisConfig) -> Void) -> Bool {
-        var updated = config
+        guard let text = try? String(contentsOf: Paths.configFile, encoding: .utf8) else {
+            var updated = PyralisConfig() // no file (deleted?): a fresh one with this change
+            change(&updated)
+            guard let values = Self.values(of: updated) else { return false }
+            writeConfig(ConfigFile.render(values))
+            config = updated
+            return true
+        }
+        guard let current = try? Self.decode(Data(text.utf8)) else {
+            NSLog("Pyralis: config.jsonc has a mistake, not saving the new settings")
+            return false
+        }
+        var updated = current
         change(&updated)
-        guard let data = try? JSONEncoder().encode(updated),
-              let known = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
-        if let text = try? String(contentsOf: Paths.configFile, encoding: .utf8) {
-            guard let existing = ConfigFile.values(in: text) else {
-                NSLog("Pyralis: config.jsonc has a mistake, not saving the new settings")
+        guard let before = Self.values(of: current), let after = Self.values(of: updated) else { return false }
+        var changed = text
+        for key in after.keys.sorted() where before[key].map({ ConfigFile.json($0) }) != ConfigFile.json(after[key]!) {
+            guard let next = ConfigFile.set(key, to: after[key]!, in: changed) else {
+                NSLog("Pyralis: couldn't find where to put \(key) in config.jsonc, not saving")
                 return false
             }
-            var changed = text
-            for key in known.keys.sorted() where existing[key].map({ ConfigFile.json($0) }) != ConfigFile.json(known[key]!) {
-                guard let next = ConfigFile.set(key, to: known[key]!, in: changed) else {
-                    NSLog("Pyralis: couldn't find where to put \(key) in config.jsonc, not saving")
-                    return false
-                }
-                changed = next
-            }
-            if changed != text { writeConfig(changed) }
-        } else {
-            writeConfig(ConfigFile.render(known))
+            changed = next
         }
-        config = updated
+        if changed != text { writeConfig(changed) }
+        config = updated // with your hand edits too
+        configProblem = nil
         return true
+    }
+
+    /// config.jsonc's text → settings. Comments, and a comma after the last setting, are fine.
+    private static func decode(_ data: Data) throws -> PyralisConfig {
+        let decoder = JSONDecoder()
+        decoder.allowsJSON5 = true
+        return try decoder.decode(PyralisConfig.self, from: data)
+    }
+
+    /// Every setting as a plain value ("option+b", true, 12), the way config.jsonc holds it.
+    private static func values(of config: PyralisConfig) -> [String: Any]? {
+        guard let data = try? JSONEncoder().encode(config) else { return nil }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     private func writeConfig(_ text: String) {
