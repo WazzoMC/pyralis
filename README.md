@@ -215,7 +215,8 @@ save, and it applies the next time you open a picker. Popular changes:
 All settings: [docs/settings.md](docs/settings.md).
 
 **Make your own theme:** every theme is one small file. Drop yours in flame → **Open Themes Folder**
-and it shows up in the picker. A palette of 13 colours is enough; see [docs/themes.md](docs/themes.md).
+and it shows up in the picker. A palette of 13 colours is enough: follow the step-by-step guide,
+[Make your own theme](docs/make-a-theme.md), or see every option in [docs/themes.md](docs/themes.md).
 
 ## Help
 

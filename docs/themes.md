@@ -6,6 +6,9 @@ Every Pyralis theme is one small text file. The built-in ones ship inside the ap
 your own, or change a built-in one, by putting a file in your **themes folder**:
 flame → **Open Themes Folder** (that's `~/.config/pyralis/themes/`).
 
+This page is the full reference. Making your first theme? The step-by-step guide,
+[Make your own theme](make-a-theme.md), is the easier start.
+
 **On this page:** [Quick start](#quick-start) · [How it works](#how-it-works) ·
 [The format](#the-format) · [Apps](#apps) · [Defaults](#what-you-can-leave-out) ·
 [Mistakes](#when-something-is-wrong) · [Safety](#only-use-theme-files-you-trust)

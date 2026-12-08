@@ -84,7 +84,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 ## Tracking and docs
 Plans and progress live in `ROADMAP.md`. Update it when something is done or decided.
 User docs: `README.md` stays short and friendly (for regular Mac users); details go in `docs/`
-(`settings.md`, `what-pyralis-changes.md`, `troubleshooting.md`, `building.md`). When behaviour, a
+(`settings.md`, `themes.md` (theme file reference), `make-a-theme.md` (step-by-step guide),
+`what-pyralis-changes.md`, `troubleshooting.md`, `building.md`). When behaviour, a
 setting or a file Pyralis touches changes, update the matching doc in the same change.
 Work through its items **in the order they're listed**; if one is skipped, say so and why.
 

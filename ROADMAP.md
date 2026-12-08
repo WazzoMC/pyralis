@@ -341,7 +341,11 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   not colours). Theme picker order is now A–Z with macOS last, like the wallpaper tabs.
 - [ ] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
 - [ ] add Janky borders, sketchy bar, etc...
-- [ ] Docs: "how to make your own theme".
+- [x] Docs: "how to make your own theme".
+  Done 8 Dec 2026: `docs/make-a-theme.md`, a step-by-step guide for regular Mac users (text editor and
+  TextEdit's plain text / smart quotes traps, the 13 palette colours explained, file name rules, wallpapers,
+  optional fine-tuning and app names, common warnings, `.json.txt` files, sharing). `docs/themes.md` stays
+  the full reference; README and themes.md link to the guide.
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
 - [ ] Community themes.
 - [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.
