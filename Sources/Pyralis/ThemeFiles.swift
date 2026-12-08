@@ -168,7 +168,7 @@ private struct ThemeFile: Decodable {
     var apps: Apps?
 
     struct Colors: Decodable {
-        var background, surface, text, accent, accent2: String?
+        var background, surface, text, subtext, accent, accent2: String?
         var swatches: [String]?
     }
 
@@ -216,6 +216,7 @@ private struct ThemeFile: Decodable {
         let background = try check.colour(c?.background ?? p.base, "colors.background")
         let surface = try check.colour(c?.surface ?? p.surface, "colors.surface")
         let text = try check.colour(c?.text ?? p.text, "colors.text")
+        let subtext = try c?.subtext.map { try check.colour($0, "colors.subtext") } // nil: worked out (ColorExports.swift)
         let accent = try check.colour(c?.accent ?? p.mauve, "colors.accent")
         let accent2 = try check.colour(c?.accent2 ?? p.blue, "colors.accent2")
         let swatches = try check.colours(c?.swatches ?? [p.red, p.peach, p.yellow, p.green, p.blue, p.mauve],
@@ -279,6 +280,6 @@ private struct ThemeFile: Decodable {
                         swatches: swatches, bat: bat, vscode: vscode, vscodeExtension: vscodeExtension,
                         nvim: nvim, nvimPlugin: nvimPlugin, obsidian: obsidian,
                         mac: MacColors(accent: macAccent, tint: tint), palette: p, terminal: terminalColors,
-                        light: light ?? false, builtIn: builtIn)
+                        light: light ?? false, builtIn: builtIn, subtext: subtext)
     }
 }

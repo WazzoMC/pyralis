@@ -154,12 +154,19 @@ enum Applier {
     /// The macOS theme is on and macOS just switched light/dark: the apps that only take one set of
     /// colours get the other flavour (PyralisApp listens for the switch; nothing runs in between).
     static func followAppearance(_ theme: ThemeDef, config: PyralisConfig) {
-        guard theme.auto else { return }
-        applyFixedColors(theme.flavour(dark: Appearance.isDark), config: config)
+        let flavour = theme.flavour(dark: Appearance.isDark)
+        // Picking the macOS theme switches macOS to Auto, and macOS then says it switched: those
+        // colours are already applied, so the apps (and your onThemeChange commands) don't get them twice.
+        guard theme.auto, flavour.id != lastFlavour else { return }
+        applyFixedColors(flavour, config: config)
     }
+
+    /// The theme (or macOS theme flavour) `applyFixedColors` last applied in this run.
+    private static var lastFlavour: String?
 
     /// Apps with one fixed set of colours (for the macOS theme: its current light or dark flavour).
     private static func applyFixedColors(_ theme: ThemeDef, config: PyralisConfig) {
+        lastFlavour = theme.id
         if config.applyKitty { setKitty(theme) }
         if config.applyWezTerm { setWezTerm(theme) }
         if config.applyAlacritty { setAlacritty(theme) }
@@ -171,6 +178,11 @@ enum Applier {
         if config.applyLazygit { setLazygit(theme) }
         if config.applyTmux { setTmux(theme) }
         if config.applyNeovim { setNeovim(theme) } // open Neovim windows switch live
+        // Colour exports last, so apps and commands reading them see everything else already done.
+        let colors = ExportColors(theme)
+        if config.applyColorExports, writeColorExports(colors), config.applySketchyBar { reloadSketchyBar() }
+        if config.applyJankyBorders { setJankyBorders(colors) }
+        Hooks.run(config.onThemeChange, colors: colors) // every time, also when nothing changed
     }
 
     // MARK: Bar (OmniShell)

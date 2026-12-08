@@ -86,7 +86,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func showProblems(in menu: NSMenu) {
         problemItems.forEach(menu.removeItem)
         problemItems = []
-        let settings = [store.configProblem].compactMap { $0 } + store.shortcutProblems
+        let settings = [store.configProblem].compactMap { $0 } + store.shortcutProblems + Hooks.problems
         let themes = ThemeLibrary.problems
         guard !settings.isEmpty || !themes.isEmpty else { return }
         for (problem, isTheme) in settings.map({ ($0, false) }) + themes.map({ ($0, true) }) {

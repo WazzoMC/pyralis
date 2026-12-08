@@ -32,6 +32,9 @@ struct ThemeDef: Identifiable, Hashable {
     /// Ships with Pyralis. Only these get their VS Code extension and Obsidian theme installed ahead of time;
     /// for your own themes that happens when you pick one.
     var builtIn = true
+    /// Dimmed text (`colors.subtext` in a theme file). nil: worked out from text and background, see
+    /// `ExportColors` (ColorExports.swift).
+    var subtext: String? = nil
 
     /// Every theme, A–Z with macOS last (ThemeFiles.swift; read again when a picker or the menu opens).
     static var all: [ThemeDef] { ThemeLibrary.themes }
@@ -179,6 +182,13 @@ func rgbComponents(_ hex: String) -> (red: Double, green: Double, blue: Double) 
     var value: UInt64 = 0
     Scanner(string: digits).scanHexInt64(&value)
     return (Double((value >> 16) & 0xFF) / 255, Double((value >> 8) & 0xFF) / 255, Double(value & 0xFF) / 255)
+}
+
+/// Two "#RRGGBB" colours mixed: 0 = all `a`, 1 = all `b`. Gives "#RRGGBB" back.
+func mixHex(_ a: String, _ b: String, _ amount: Double) -> String {
+    let x = rgbComponents(a), y = rgbComponents(b)
+    func channel(_ from: Double, _ to: Double) -> Int { Int(((from + (to - from) * amount) * 255).rounded()) }
+    return String(format: "#%02X%02X%02X", channel(x.red, y.red), channel(x.green, y.green), channel(x.blue, y.blue))
 }
 
 extension Color {

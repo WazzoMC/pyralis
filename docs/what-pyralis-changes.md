@@ -37,6 +37,10 @@ Applying a theme changes:
 | Obsidian | Sets the community theme in each vault's `.obsidian/appearance.json` (and light/dark mode, unless the vault already follows the system). Open vaults switch straight away | `"applyObsidian": false` |
 | Zen browser (**off by default**) | Sets Zen's **accent colour** (selected tab, highlights, buttons) with one line in each profile's `user.js`. Shows up the **next time Zen starts**. Your spaces and their gradients are never touched, so custom spaces and mods like Transparent Zen keep working. While this is on, Zen's own accent setting is reset to the theme's at every start | Off already; turn on with `"applyZen": true` |
 | Neovim (LazyVim) | Adds `~/.config/nvim/lua/plugins/pyralis.lua` (the theme plugins, loaded only when used) and writes the current theme to `~/.config/nvim/pyralis-theme.lua`. Open Neovim windows switch straight away | `"applyNeovim": false` |
+| Colour files (for any app) | Writes the theme's colours to `~/.config/pyralis/colors/` as `colors.sh`, `colors.lua`, `colors.json` and `colors.css`, for configs and scripts that read them. No app's config is edited for this. See [colour exports](color-exports.md) | `"applyColorExports": false` |
+| SketchyBar | Runs `sketchybar --reload` when the colours change (only if it's running), so a config that reads `colors.sh` or `colors.lua` follows. `sketchybarrc` is never edited | `"applySketchyBar": false` |
+| JankyBorders | Runs `borders active_color="gradient(top_left=<accent>,bottom_right=<accent2>)"` (only if it's running), which changes the active window border live. Your inactive colour, width and style stay; `bordersrc` is never edited | `"applyJankyBorders": false` |
+| Your own commands | Runs the commands in `onThemeChange` (from your config.jsonc, never from a theme), in the background, 10 seconds each | Leave `"onThemeChange"` empty: `[]` |
 | Light / dark mode | **Light** for Rosé Pine and Kanagawa, **Auto** for macOS, **dark** for all the others, like System Settings › Appearance. A light or dark theme turns Auto off, so it doesn't flip back at sunset | `"applyAppearance": false` |
 | macOS colours | System Settings › Appearance: **Color** (the closest of Apple's 8), **Text highlight color** (the theme's colour mixed into its background) and **Icon, widget & folder color** (the theme's exact colour). **Icon & widget style** becomes **Tinted** + **Auto**, because only Tinted shows the colour and Auto follows light/dark mode (your old style is in the backup). Open apps recolour straight away | `"applyMacColors": false` |
 
@@ -198,6 +202,7 @@ A few things worth knowing:
 | `~/Library/Application Support/com.mitchellh.ghostty/config(.ghostty)` | Applying a theme, only if it has a `theme = ...` line | That line. Ghostty reads this file last, so its theme would otherwise win |
 | `~/.config/starship.toml` | Applying a theme | The `palette = ...` line and the `[palettes.pyralis]` section (added the first time) |
 | `~/.config/pyralis/fzf-colors` | Applying a theme | Written by Pyralis (fzf colours) |
+| `~/.config/pyralis/colors/colors.{sh,lua,json,css}` | Applying a theme (and macOS switching light/dark, for the macOS theme) | Written by Pyralis: the theme's colours for any app to read ([colour exports](color-exports.md)) |
 | `~/.config/bat/config` | Applying a theme | The `--theme=` line (the file is created if bat is installed and it's missing) |
 | `~/.config/btop/btop.conf` | Applying a theme | The `color_theme = ...` line |
 | `~/.config/btop/themes/pyralis.theme` | Applying a theme | Written by Pyralis (btop colours) |
@@ -231,7 +236,10 @@ confirm, Pyralis:
 - puts every `.pyralis-backup` copy back over its file (the copies stay, so you can restore again later),
 - removes the files it created that weren't there before (`pyralis-theme.*` and friends; a shared one,
   like a Ghostty config it started for you, is moved aside instead),
-- puts back macOS's colours, icon style and folder colour, light/dark mode and your wallpaper.
+- puts back macOS's colours, icon style and folder colour, light/dark mode and your wallpaper,
+- removes the [colour files](color-exports.md) and reloads SketchyBar and JankyBorders (your own
+  `bordersrc`), so configs that read the files go back to their own colours, then runs your
+  `onThemeChange` commands once more with `PYRALIS_RESTORED=1`.
 
 Before it overwrites a file you might have edited by hand since, it saves that version next to it as
 `<file>.pyralis-before-restore`. Not undone, on purpose: the editor and Obsidian themes it installed
@@ -256,7 +264,7 @@ started with an older one, pick those yourself in System Settings.)
    - Delete the files Pyralis wrote: `pyralis-theme.*` in `~/.config/kitty`, `~/.config/wezterm`,
      `~/.config/alacritty` and `~/.config/tmux`; `~/.config/btop/themes/pyralis.theme`;
      `~/.config/eza/theme.yml`; `~/.config/nvim/lua/plugins/pyralis.lua` and `~/.config/nvim/pyralis-theme.lua`;
-     `pyralis-*` in `~/.config/ghostty/themes`.
+     `pyralis-*` in `~/.config/ghostty/themes`; `~/.config/pyralis/colors` (the colour files).
    - Remove the lines Pyralis added (each is marked with a `Pyralis` comment): `include` in `kitty.conf`,
      `source-file` in `tmux.conf`, three lines in `wezterm.lua`, the `import` entry in `alacritty.toml`,
      and in `starship.toml` set `palette` back and delete `[palettes.pyralis]`.

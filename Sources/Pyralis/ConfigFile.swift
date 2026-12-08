@@ -52,8 +52,16 @@ enum ConfigFile {
                 ("applyVSCode", ["also VSCodium and Cursor"]),
                 ("applyNeovim", []), ("applyObsidian", []),
                 ("applyZen", ["Zen browser accent colour, the next time Zen starts"]),
+                ("applyColorExports", ["colour files any app can read, in ~/.config/pyralis/colors/"]),
+                ("applySketchyBar", ["reload SketchyBar when the colours change"]),
+                ("applyJankyBorders", ["JankyBorders window border colour, live"]),
               ],
               inline: true),
+        Group(title: "Your own commands", settings: [
+            ("onThemeChange", ["Commands to run after every theme change (and after Restore), in the background.",
+                               "Like [\"~/bin/my-script.sh\", \"sketchybar --trigger theme_changed\"]. They get PYRALIS_ID, PYRALIS_NAME,",
+                               "PYRALIS_LIGHT and PYRALIS_COLORS (the colour files' folder). More in docs/color-exports.md."]),
+        ]),
         Group(title: "Other", settings: [
             ("showMenuBarIcon", ["The flame icon in the menu bar (used the next time Pyralis starts)."]),
             ("installUpdatesAutomatically", ["Install updates quietly. false: the flame menu offers them instead."]),
@@ -142,6 +150,7 @@ enum ConfigFile {
     static func set(_ key: String, to value: Any, in text: String) -> String? {
         let ns = text as NSString
         if let match = settingLine(key).firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) {
+            guard !isListOrGroup(match, in: text) else { return nil } // may go over several lines: leave it to you
             return ns.replacingCharacters(in: match.range(at: 3), with: json(value))
         }
         return add(key, value: value, to: text)
@@ -157,7 +166,8 @@ enum ConfigFile {
         let order = groups.flatMap(\.settings).map(\.key)
         guard let index = order.firstIndex(of: key) else { return nil }
         for previous in order[..<index].reversed() {
-            guard let match = settingLine(previous).firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+            guard let match = settingLine(previous).firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length)),
+                  !isListOrGroup(match, in: text) // its comma may be lines further down: try the one before it
             else { continue }
             var result = text as NSString
             let hasComma = match.range(at: 4).location != NSNotFound
@@ -167,8 +177,20 @@ enum ConfigFile {
                 lineEnd += 1
             }
             let indent = result.substring(with: match.range(at: 1))
-            let note = groups.flatMap(\.settings).first { $0.key == key }?.note ?? []
-            var lines = note.map { "\(indent)// \($0)\n" }.joined() + "\(indent)\"\(key)\" : \(json(value))\(hasComma ? "," : "")"
+            // Laid out the way `render` would: the note at the end of the line in a group like "What a theme
+            // changes", above it otherwise, and a group's title before its first setting.
+            let group = groups.first { $0.settings.contains { $0.key == key } }
+            let note = group?.settings.first { $0.key == key }?.note ?? []
+            let setting = "\(indent)\"\(key)\" : \(json(value))\(hasComma ? "," : "")"
+            var lines: String
+            if group?.inline == true, let first = note.first {
+                lines = setting.padding(toLength: max(setting.count + 2, 36), withPad: " ", startingAt: 0) + "// \(first)"
+            } else {
+                lines = note.map { "\(indent)// \($0)\n" }.joined() + setting
+            }
+            if let group, group.settings.first?.key == key {
+                lines = "\n\(indent)// ── \(group.title) ──\n" + group.note.map { "\(indent)// \($0)\n" }.joined() + lines
+            }
             if lineEnd == result.length, !result.hasSuffix("\n") { lines = "\n" + lines } else { lines += "\n" }
             return result.replacingCharacters(in: NSRange(location: lineEnd, length: 0), with: lines)
         }
@@ -183,8 +205,9 @@ enum ConfigFile {
         var result = text as NSString
         var insertAt = closing.range.location // the start of the closing brace's line
         // The setting before it needs a comma now.
-        if let last = settingLine(nil).matches(in: text, range: NSRange(location: 0, length: insertAt)).last,
-           last.range(at: 4).location == NSNotFound {
+        let last = settingLine(nil).matches(in: text, range: NSRange(location: 0, length: insertAt)).last
+        if let last, isListOrGroup(last, in: text) { return nil } // can't tell where it ends: don't touch the file
+        if let last, last.range(at: 4).location == NSNotFound {
             result = result.replacingCharacters(in: NSRange(location: NSMaxRange(last.range(at: 3)), length: 0), with: ",") as NSString
             insertAt += 1
         }
@@ -199,6 +222,13 @@ enum ConfigFile {
         let name = key.map { NSRegularExpression.escapedPattern(for: $0) } ?? #"[^"]+"#
         let pattern = #"^([ \t]*)""# + name + #""([ \t]*:[ \t]*)("(?:[^"\\\n]|\\.)*"|[^\s,/]+)([ \t]*,)?"#
         return try! NSRegularExpression(pattern: pattern, options: .anchorsMatchLines)
+    }
+
+    /// A setting whose value is a list [ ] or group { } (onThemeChange): the line-by-line editing above only
+    /// understands values on one line, so it never changes these or puts a comma after them.
+    private static func isListOrGroup(_ match: NSTextCheckingResult, in text: String) -> Bool {
+        let value = (text as NSString).substring(with: match.range(at: 3))
+        return value.hasPrefix("[") || value.hasPrefix("{")
     }
 
     /// One value as JSON: "text", true, 12, 0.8 (decimals the way people type them, not 0.80000000000000004).

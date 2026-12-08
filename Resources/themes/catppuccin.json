@@ -20,6 +20,7 @@
     "background": "#1E1E2E",
     "surface": "#313244",
     "text": "#CDD6F4",
+    "subtext": "#A6ADC8",
     "accent": "#CBA6F7",
     "accent2": "#89B4FA",
     "swatches": ["#F38BA8", "#FAB387", "#F9E2AF", "#A6E3A1", "#89B4FA", "#CBA6F7"]

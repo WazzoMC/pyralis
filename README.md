@@ -148,7 +148,10 @@ wallpaper you last picked for that theme.
 - **Terminal tools:** Starship, fzf, bat, btop, eza, lazygit, tmux and Neovim (LazyVim). fzf and bat
   need [one line of shell setup](docs/what-pyralis-changes.md#terminal-apps-shell-setup).
 - **Apps:** VS Code, VSCodium and Cursor, Obsidian, and (off by default) Zen browser's accent colour.
-- **Tiling setups:** the OmniShell bar and OmniWM window borders.
+- **Tiling setups:** the OmniShell bar and OmniWM window borders, JankyBorders, and SketchyBar
+  (once its config reads Pyralis's colours, two lines).
+- **Anything else:** Pyralis writes each theme's colours to small files any bar, app or script can read,
+  and can run your own commands when the theme changes: [colour exports](docs/color-exports.md).
 
 Only apps that are on your Mac are touched, and you choose which ones in the welcome window. Before
 Pyralis changes an app's settings file the first time, it keeps a copy next to it (`.pyralis-backup`).

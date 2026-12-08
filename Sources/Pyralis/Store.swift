@@ -60,6 +60,15 @@ struct PyralisConfig: Codable {
     var applyMacColors = true
     /// Switch macOS to light mode for light themes (Rosé Pine, Kanagawa) and dark mode for the rest.
     var applyAppearance = true
+    /// The theme's colours as files any app can read (~/.config/pyralis/colors/, ColorExports.swift).
+    var applyColorExports = true
+    /// `sketchybar --reload` when the colours change (if it's running), so a config that reads colors.sh follows.
+    var applySketchyBar = true
+    /// JankyBorders' active window border: the theme's accent → accent2 gradient, live (if it's running).
+    /// (`applyBorders` is OmniWM's borders.)
+    var applyJankyBorders = true
+    /// Your own commands, run after every theme change and after Restore (Hooks.swift). Only from this file.
+    var onThemeChange: [String] = []
     /// Show a picked wallpaper on every Space, like "Show on all Spaces" in System Settings.
     var wallpaperAllSpaces = true
     /// How much the picker blurs what's behind it (0 = no blur).
@@ -120,6 +129,10 @@ struct PyralisConfig: Codable {
         applyZen = try c.decodeIfPresent(Bool.self, forKey: .applyZen) ?? applyZen
         applyMacColors = try c.decodeIfPresent(Bool.self, forKey: .applyMacColors) ?? applyMacColors
         applyAppearance = try c.decodeIfPresent(Bool.self, forKey: .applyAppearance) ?? applyAppearance
+        applyColorExports = try c.decodeIfPresent(Bool.self, forKey: .applyColorExports) ?? applyColorExports
+        applySketchyBar = try c.decodeIfPresent(Bool.self, forKey: .applySketchyBar) ?? applySketchyBar
+        applyJankyBorders = try c.decodeIfPresent(Bool.self, forKey: .applyJankyBorders) ?? applyJankyBorders
+        onThemeChange = try c.decodeIfPresent([String].self, forKey: .onThemeChange) ?? onThemeChange
         wallpaperAllSpaces = try c.decodeIfPresent(Bool.self, forKey: .wallpaperAllSpaces) ?? wallpaperAllSpaces
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
@@ -172,7 +185,7 @@ final class Store {
     var shortcutProblems: [String] = []
 
     /// Everything that's wrong right now: config.jsonc, the shortcuts, your own theme files.
-    var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + ThemeLibrary.problems }
+    var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + Hooks.problems + ThemeLibrary.problems }
 
     var theme: ThemeDef { ThemeDef.named(state.theme) }
     var wallpaperRoot: URL { Paths.expand(config.wallpaperRoot) }
@@ -241,6 +254,7 @@ final class Store {
             let key = context.codingPath.last?.stringValue ?? "a setting"
             let wanted = type == Bool.self ? "true or false"
                 : type == String.self ? "text in \"quotes\""
+                : "\(type)".hasPrefix("Array") ? "a list in [ ], like [\"command one\", \"command two\"]"
                 : "a number"
             return "In config.jsonc, \"\(key)\" should be \(wanted)"
         case DecodingError.dataCorrupted(let context):

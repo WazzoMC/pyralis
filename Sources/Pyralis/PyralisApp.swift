@@ -66,7 +66,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let store = self?.store, store.theme.auto else { return }
+                // Not after Restore Original Setup: that put your own colours back, until you pick a theme.
+                guard let store = self?.store, store.theme.auto, !store.state.restored else { return }
                 Applier.followAppearance(store.theme, config: store.config)
             }
         }

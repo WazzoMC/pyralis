@@ -76,6 +76,7 @@ Here is every part, with the built-in Catppuccin theme as the example. Only `pal
     "background": "#1E1E2E",
     "surface": "#313244",
     "text": "#CDD6F4",
+    "subtext": "#A6ADC8",      // dimmed text, for apps that read the colour exports (optional)
     "accent": "#CBA6F7",       // window border start colour, the picker's highlight
     "accent2": "#89B4FA",      // window border end colour
     "swatches": ["#F38BA8", "#FAB387", "#F9E2AF", "#A6E3A1", "#89B4FA", "#CBA6F7"]  // the dots on the card (1–8)
@@ -143,13 +144,29 @@ Everything but `palette` has a default, worked out from it:
 | --- | --- |
 | `name` | From the file name: `night-owl.json` → "Night Owl" |
 | `light` | `false` |
-| `colors` | `background` = base, `surface` = surface, `text` = text, `accent` = mauve, `accent2` = blue, `swatches` = red, peach, yellow, green, blue, mauve |
+| `colors` | `background` = base, `surface` = surface, `text` = text, `subtext` = text mixed 30% of the way toward background, `accent` = mauve, `accent2` = blue, `swatches` = red, peach, yellow, green, blue, mauve |
 | `terminal` | background = base, foreground = text, cursor = text, cursor text = base, selection = surface with text; `ansi` from the palette (surface, red, green, yellow, blue, mauve, sapphire, text, then overlay and the same colours again) |
 | `macos.tint` | The `colors.accent` colour |
 | `macos.accent` | The closest of macOS's eight to the tint (greys become graphite) |
 | `apps` | See [Apps](#apps) |
 
 You can also leave out parts of a group: `"colors": { "accent": "#FF0000" }` only changes the accent.
+
+## Colours other apps can read
+
+Every time you pick a theme, Pyralis also writes its colours to `~/.config/pyralis/colors/`
+(`colors.sh`, `colors.lua`, `colors.json`, `colors.css`), so SketchyBar, JankyBorders or your own
+scripts can follow your themes: see [colour exports](color-exports.md). They use 15 fixed names, taken
+from your theme file:
+
+| Name | From |
+| --- | --- |
+| `background`, `surface`, `text`, `accent`, `accent2` | `colors` (or their defaults above) |
+| `subtext` | `colors.subtext`, or text mixed 30% toward background |
+| `overlay`, `red`, `peach`, `yellow`, `green`, `blue`, `sapphire`, `lavender`, `mauve` | `palette` |
+
+**A promise:** these names stay. New ones may be added in later versions, but none is ever renamed or
+removed, so a config written for them keeps working.
 
 ## When something is wrong
 

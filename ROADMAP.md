@@ -340,7 +340,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   themes are only installed ahead of time for built-in themes. The macOS theme stays in Swift (behaviour,
   not colours). Theme picker order is now A–Z with macOS last, like the wallpaper tabs.
 - [ ] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
-- [ ] add Janky borders, sketchy bar, etc...
+- [x] add Janky borders, sketchy bar, etc... → done as **v1.2, colour exports** (below), 8 Dec 2026.
 - [x] Docs: "how to make your own theme".
   Done 8 Dec 2026: `docs/make-a-theme.md`, a step-by-step guide for regular Mac users (text editor and
   TextEdit's plain text / smart quotes traps, the 13 palette colours explained, file name rules, wallpapers,
@@ -369,7 +369,54 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
         Karabiner), recorded as `hyper+…`; watching Caps Lock directly would need an always-on event tap.
 - [ ] Alex go and make more themes!! I want to make flexoki light, etc.. :)
 
+## v1.2 — colour exports (planned and built 8 Dec 2026)
+A modular colour system, like pywal/matugen on Linux: Pyralis publishes the current theme's colours and
+any app or script imports them, without Pyralis editing that app's config. Next to the per-app targets,
+which stay as they are. Called v1.2 because v1.1.0 was already released (3 Dec 2026, shortcut recorder).
+User docs: `docs/color-exports.md`.
+Skipped in the v1.x list on purpose: "Add to new theme" is still open; Alex asked for this first.
+- [x] **The colour contract** (`ExportColors` in `ColorExports.swift`): 15 fixed names, the same in every
+  format: background, surface, overlay, text, subtext, accent, accent2, red, peach, yellow, green, blue,
+  sapphire, lavender, mauve. From the theme (`colors.*`, then `palette.*`); new optional `colors.subtext`
+  in theme files (default: text mixed 30% toward background, `mixHex`). Catppuccin and Rosé Pine got their
+  official subtext (subtext0 `#A6ADC8`, Dawn's subtle `#797593`). Names may be added, never renamed or
+  removed: a promise in `docs/themes.md` and `docs/color-exports.md`.
+- [x] **Exports** to `~/.config/pyralis/colors/`: `colors.sh` (`export PYRALIS_ACCENT=0xffrrggbb`, plus
+  `PYRALIS_ID/NAME/LIGHT`), `colors.lua` (`return { accent = 0xff…, id, name, light }`), `colors.json`
+  (`#RRGGBB`, plus id/name/light and a `_note` key since JSON has no comments), `colors.css`
+  (`--pyralis-accent`). Written in `applyFixedColors` (so also on macOS light/dark for the macOS theme) with
+  `writeIfChanged`; names are quoted safely in every format because colors.sh gets *sourced* (a theme name
+  like `$(…)` stays text; tested). `applyColorExports` (default true).
+- [x] **Built-in reloads** (only if installed *and* running, checked with `pgrep -x`, nothing while idle):
+  `sketchybar --reload` when the files changed (`applySketchyBar`); JankyBorders gets
+  `borders active_color="gradient(top_left=<accent>,bottom_right=<accent2>)"` live (`applyJankyBorders`;
+  `applyBorders` was taken by OmniWM). Only the active colour: inactive, width and style stay the user's.
+  Never calls `borders` when it isn't running (that would start a second one). Not sent again if the same.
+  No config is edited; configs opt in by sourcing the file with their own colours as fallback.
+- [x] **`onThemeChange` hooks** (`Hooks.swift`): commands from config.jsonc only (never theme files), run
+  with `/bin/sh -c` after **every** theme pick (Alex's choice, also when nothing changed) and light/dark
+  switch, all in the background at once, 10 s limit each (terminate, SIGKILL 2 s later), PATH with the
+  Homebrew & co. folders, env `PYRALIS_ID/NAME/LIGHT/COLORS`. stderr goes to a temp file (not a pipe, so
+  `cmd &` can't hang it). Failures → NSLog + a flame-menu warning until it works again. Tested: success,
+  exit codes, command not found, timeout, background job, env vars.
+- [x] **Restore**: the colour files are in created-files.json, so Restore removes them (and the empty
+  folder); then SketchyBar reloads, JankyBorders re-runs the user's own `bordersrc` (if running), and the
+  hooks run once more with `PYRALIS_RESTORED=1`.
+- [x] config.jsonc: new settings get the same layout as a fresh file (inline notes in "What a theme
+  changes", a "Your own commands" group title). The line-by-line editor never changes a list setting or
+  puts a comma after one (a multi-line `onThemeChange` stays intact; tested on a copy of Alex's config).
+- [x] Docs: `docs/color-exports.md` (new), `settings.md`, `themes.md`, `what-pyralis-changes.md`,
+  `troubleshooting.md`, README (short).
+- [x] Found on the way: switching *to* the macOS theme applied the fixed-colour apps twice (macOS's
+  light/dark notification arrives right after), which would have run the hooks twice: `followAppearance`
+  now skips a flavour that's already applied. And an older bug: after Restore, a light/dark switch with the
+  macOS theme active themed the apps again; now it waits until you pick a theme (`state.restored`).
+- [ ] Alex tests it for real (SketchyBar + JankyBorders are on his Mac), then release **v1.2.0**.
+
 ## Later ideas
+- [ ] **Templates**, like matugen: a file with `{{accent}}`-style placeholders that Pyralis fills in with
+      the theme's colours (the same names as the colour exports) and writes to a path you choose, for
+      apps that can't read the colour files themselves.
 - [x] Theme more apps: Starship palette, btop, bat, fzf AND VS CODE!! (`AppThemes.swift`, one
       `applyX` setting each). Light themes (Rosé Pine, Kanagawa) now use their light flavours in
       Ghostty and every app (Rose Pine Dawn, Kanagawa Lotus). fzf reads `~/.config/pyralis/fzf-colors`

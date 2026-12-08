@@ -24,6 +24,18 @@ Close the picker and open it again, because settings are read each time it opens
 help, there's probably a typo in `config.jsonc` (a missing comma or quote). The flame menu and the
 picker show a warning with the line number.
 
+**SketchyBar (or JankyBorders after a restart) didn't change colour.**
+Pyralis never edits their configs: they follow the theme once they read Pyralis's colour file, a two-line
+change shown in [colour exports](color-exports.md#sketchybar). Check the file is there with
+`cat ~/.config/pyralis/colors/colors.sh` (it's written when you pick a theme, if `"applyColorExports"`
+is on). The live JankyBorders change only happens while it's running.
+
+**A warning says an `onThemeChange` command failed.**
+It shows the last error line the command printed. Try the command in Terminal to see the whole message.
+Pyralis runs it with `/bin/sh`, not your own shell, so aliases and functions from `.zshrc` aren't there;
+use the full command or put it in a script. A command that needs more than 10 seconds is stopped: end it
+with `&` to let it keep running in the background.
+
 **Ghostty didn't change theme.**
 Pyralis uses the theme's Ghostty theme if Ghostty has it (`ghostty +list-themes` shows them), and
 otherwise writes one from the theme's terminal colours (`~/.config/ghostty/themes/pyralis-<theme>`).

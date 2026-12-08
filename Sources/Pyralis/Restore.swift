@@ -101,6 +101,10 @@ enum Restore {
         kitty.executableURL = URL(fileURLWithPath: "/usr/bin/pkill")
         kitty.arguments = ["-USR1", "-x", "kitty"]
         try? kitty.run()
+        // 5. The colour files are gone (step 1): apps reading them fall back to their own colours, and your
+        //    onThemeChange commands run once more so your scripts can do the same.
+        Applier.colorAppsAfterRestore(config: store.config)
+        Hooks.runAfterRestore(store.config.onThemeChange)
 
         store.state.restored = true
         store.saveState()

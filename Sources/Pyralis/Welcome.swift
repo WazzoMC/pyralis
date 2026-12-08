@@ -139,6 +139,8 @@ final class WelcomeModel: ObservableObject {
             ("Neovim", \.applyNeovim, tool("nvim")),
             ("Obsidian", \.applyObsidian, app("Obsidian")),
             ("Zen browser accent", \.applyZen, app("Zen")),
+            ("SketchyBar (reload)", \.applySketchyBar, tool("sketchybar")),
+            ("JankyBorders", \.applyJankyBorders, tool("borders")),
         ]
         choices = all.filter { $0.2 }.map { Choice(id: $0.0, name: $0.0, setting: $0.1, on: config[keyPath: $0.1]) }
         installsThemes = !editors.isEmpty || app("Obsidian")

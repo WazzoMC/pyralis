@@ -73,6 +73,13 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `Editors.swift` — VS Code/VSCodium/Cursor theme (all theme extensions once per editor on start, on demand
   as backup), Neovim/LazyVim colorscheme, `prepareEditorThemes` (first-start installs).
 - `Obsidian.swift` — community themes per vault (same hybrid install), `appearance.json`.
+- `ColorExports.swift` — colour exports (`docs/color-exports.md`): `ExportColors`, the fixed 15-name colour
+  contract (names may be added, never renamed/removed), written as `~/.config/pyralis/colors/colors.{sh,lua,json,css}`
+  from `applyFixedColors`; SketchyBar `--reload` and JankyBorders' live active colour (only when running);
+  what happens to them after Restore. Never edits sketchybarrc/bordersrc.
+- `Hooks.swift` — `Commands` (background process with a time limit, result on the main thread, `ifRunning`)
+  and `Hooks` (`onThemeChange` from config.jsonc only: after every theme change and after Restore, failures →
+  flame-menu warnings).
 - `Browsers.swift` — Zen accent colour via `user.js` (off by default; next start; spaces never touched). No Firefox/Chrome on purpose.
 - `Store.swift` — `~/.config/pyralis/config.jsonc` and `state.json`; moves an older version's `config.json` over once
   (kept as `config.json.old`).
@@ -87,6 +94,8 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - OmniShell bar profile: `~/.config/omniwm/shell/<profile>/shell.toml` (profile name in
   `~/.config/omniwm/shell/shell.toml`). No inline comments in that file.
 - Ghostty: `~/.config/ghostty/config` (or the other files it reads, see Applier.swift). Reload live with SIGUSR2.
+- JankyBorders: `borders <settings>` changes a running instance, but starts a new one if none is running,
+  so always check first (`pgrep -x borders`). Its config is `~/.config/borders/bordersrc`.
 - Companion dotfiles: `WazzoMC/macos-dotfiles` (they install Pyralis).
 
 ## Tracking and docs
@@ -129,4 +138,5 @@ Work through its items **in the order they're listed**; if one is skipped, say s
   `gh workflow run release.yml` (the zip ends up under that run's Artifacts).
 - A bug-fix release between milestones bumps the last number (`0.5.0` → `0.5.1`), same steps.
 - Released so far: v0.4.0 (28 Nov 2026), v0.5.0 (29 Nov 2026, the first release built and published by GitHub),
-  v1.0.0 (30 Nov 2026, the public release: macOS theme, Restore Original Setup, Option+B).
+  v1.0.0 (30 Nov 2026, the public release: macOS theme, Restore Original Setup, Option+B),
+  v1.1.0 (3 Dec 2026, Change Shortcuts…).

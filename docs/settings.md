@@ -79,6 +79,15 @@ its default:
   "applyNeovim" : true,
   "applyObsidian" : true,
   "applyZen" : false,               // Zen browser accent colour, the next time Zen starts
+  "applyColorExports" : true,       // colour files any app can read, in ~/.config/pyralis/colors/
+  "applySketchyBar" : true,         // reload SketchyBar when the colours change
+  "applyJankyBorders" : true,       // JankyBorders window border colour, live
+
+  // ── Your own commands ──
+  // Commands to run after every theme change (and after Restore), in the background.
+  // Like ["~/bin/my-script.sh", "sketchybar --trigger theme_changed"]. They get PYRALIS_ID, PYRALIS_NAME,
+  // PYRALIS_LIGHT and PYRALIS_COLORS (the colour files' folder). More in docs/color-exports.md.
+  "onThemeChange" : [],
 
   // ── Other ──
   // The flame icon in the menu bar (used the next time Pyralis starts).
@@ -124,6 +133,10 @@ which you can delete.
 | `applyZen` | `false` | Whether applying a theme changes Zen browser's accent colour (seen the next time Zen starts). Off by default; set it to `true` to turn it on. |
 | `applyAppearance` | `true` | Whether applying a theme switches macOS to light mode (Rosé Pine, Kanagawa) or dark mode (the others). |
 | `applyMacColors` | `true` | Whether applying a theme changes macOS's accent colour, text highlight colour and icon, widget & folder colour. |
+| `applyColorExports` | `true` | Whether applying a theme writes its colours to `~/.config/pyralis/colors/` (`colors.sh`, `.lua`, `.json`, `.css`), so any app or script can follow your themes. See [colour exports](color-exports.md). |
+| `applySketchyBar` | `true` | Whether SketchyBar reloads (`sketchybar --reload`) when the colours change, if it's running. Your config only changes colour if it reads the colour file: [how](color-exports.md#sketchybar). |
+| `applyJankyBorders` | `true` | Whether applying a theme sets JankyBorders' active window border to the theme's accent gradient, live, if it's running. Your inactive colour, width and style stay. (`applyBorders` is OmniWM's borders.) [More](color-exports.md#jankyborders). |
+| `onThemeChange` | `[]` | Your own commands, run in the background after every theme change and after Restore, like `["~/bin/my-script.sh"]`. Each gets 10 seconds; one that fails shows as a warning in the flame menu. See [your own commands](color-exports.md#your-own-commands-onthemechange). |
 | `overlayBlur` | `12` | How much the picker blurs what's behind it. `0` = no blur, `3` = barely there, `12` = soft, `30` = strong, maximum `100`. |
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `minimalPicker` | `false` | `true` hides the key hints and the folder tabs until you need them: the hints show when you move the mouse to the bottom of the picker, the tabs for a moment after ↑ or ↓, or when the mouse comes near them. |
@@ -302,6 +315,15 @@ out more, for example on very bright or busy wallpapers.
 
 Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they're missing.
 
+### Run a script every time you switch themes
+
+```json
+"onThemeChange" : ["~/bin/my-theme-script.sh"],
+```
+
+The script gets the theme's id, name and colour folder as `PYRALIS_ID`, `PYRALIS_NAME` and
+`PYRALIS_COLORS`. Everything it can do, with examples: [colour exports](color-exports.md).
+
 ### Only switch wallpapers, don't touch my other apps
 
 ```json
@@ -324,4 +346,7 @@ Pyralis creates the theme folders (`catppuccin`, `nord`, …) inside it if they'
 "applyNeovim" : false,
 "applyObsidian" : false,
 "applyZen" : false,
+"applyColorExports" : false,
+"applySketchyBar" : false,
+"applyJankyBorders" : false,
 ```

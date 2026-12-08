@@ -30,7 +30,7 @@ extension Applier {
     /// Where command-line tools get installed: Homebrew (Apple silicon and Intel), MacPorts, Nix,
     /// your own bin folders (pipx, cargo, mise…) and macOS itself. An app started from the Dock or at
     /// login doesn't get your shell's PATH, so Pyralis looks in these folders itself.
-    private static let commandFolders = [
+    static let commandFolders = [
         "/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin",
         "~/.nix-profile/bin", "/etc/profiles/per-user/\(NSUserName())/bin", "/run/current-system/sw/bin",
         "~/.local/bin", "~/.cargo/bin", "~/.local/share/mise/shims", "~/bin", "/usr/bin",
