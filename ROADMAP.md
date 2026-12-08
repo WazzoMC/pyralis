@@ -369,7 +369,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
         Karabiner), recorded as `hyper+…`; watching Caps Lock directly would need an always-on event tap.
 - [ ] Alex go and make more themes!! I want to make flexoki light, etc.. :)
 
-## v1.2 — colour exports (planned and built 8 Dec 2026)
+## v1.2 — colour exports ✅ (done 8 Dec 2026, released as v1.2.0)
 A modular colour system, like pywal/matugen on Linux: Pyralis publishes the current theme's colours and
 any app or script imports them, without Pyralis editing that app's config. Next to the per-app targets,
 which stay as they are. Called v1.2 because v1.1.0 was already released (3 Dec 2026, shortcut recorder).
@@ -411,7 +411,7 @@ Skipped in the v1.x list on purpose: "Add to new theme" is still open; Alex aske
   light/dark notification arrives right after), which would have run the hooks twice: `followAppearance`
   now skips a flavour that's already applied. And an older bug: after Restore, a light/dark switch with the
   macOS theme active themed the apps again; now it waits until you pick a theme (`state.restored`).
-- [ ] Alex tests it for real (SketchyBar + JankyBorders are on his Mac), then release **v1.2.0**.
+- [x] Alex tested it for real (8 Dec 2026): his own SketchyBar colors.sh now reads the colour file and follows every theme. Released as **v1.2.0**.
 
 ## Later ideas
 - [ ] **Templates**, like matugen: a file with `{{accent}}`-style placeholders that Pyralis fills in with

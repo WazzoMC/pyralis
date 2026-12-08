@@ -30,8 +30,9 @@ fi
 if [ -n "$PREVIOUS" ]; then
   echo "### All changes since ${PREVIOUS#v}"
   echo
-  # One line per commit, oldest first; the release commit itself ("Pyralis X.Y.Z") is left out.
-  git log --no-merges --reverse --pretty='- %s' "$PREVIOUS..$END" | grep -v "^- Pyralis [0-9]" || true
+  # One line per commit, oldest first; the release commit itself ("Pyralis X.Y.Z") is left out, and
+  # a message used twice (a follow-up commit with the same message) is listed once.
+  git log --no-merges --reverse --pretty='- %s' "$PREVIOUS..$END" | grep -v "^- Pyralis [0-9]" | awk '!seen[$0]++' || true
   echo
   # (Braces around the names: without them bash would read the "…" as part of the name.)
   echo "Every line of code that changed: [${PREVIOUS}…${TAG}](${REPO}/compare/${PREVIOUS}...${TAG})"
