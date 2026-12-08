@@ -1,13 +1,16 @@
-// Settings and memory, kept as small JSON files in ~/.config/pyralis/
-//   config.json → things you can edit (wallpaper folder, what to theme, animations)
-//   state.json  → what Pyralis remembers (current theme, last wallpaper per theme)
+// Settings and memory, kept as small files in ~/.config/pyralis/
+//   config.jsonc → things you can edit (wallpaper folder, what to theme, animations), JSON with
+//                  comments: written and changed by ConfigFile.swift, so your own comments stay
+//   state.json   → what Pyralis remembers (current theme, last wallpaper per theme)
 
 import Foundation
 
 enum Paths {
     static let home = FileManager.default.homeDirectoryForCurrentUser
     static let configDir = home.appendingPathComponent(".config/pyralis", isDirectory: true)
-    static let configFile = configDir.appendingPathComponent("config.json")
+    static let configFile = configDir.appendingPathComponent("config.jsonc")
+    /// Older versions kept the settings as plain JSON, without comments. Moved over once (`Store.load`).
+    static let oldConfigFile = configDir.appendingPathComponent("config.json")
     static let stateFile = configDir.appendingPathComponent("state.json")
     static let thumbnails = home.appendingPathComponent("Library/Caches/Pyralis/thumbnails", isDirectory: true)
     static let omniwm = home.appendingPathComponent(".config/omniwm", isDirectory: true)
@@ -65,6 +68,9 @@ struct PyralisConfig: Codable {
     var overlayDim = false
     /// How the picker opens: "pop" (grows in with a little spring), "fade" or "none".
     var pickerAnimation = "pop"
+    /// How the pickers lay out their cards: "coverflow" (big cards, the side ones turned and stacked) or
+    /// "strip" (minimal: a wall of tall, narrow, flat cards side by side, no names or outline).
+    var pickerLayout = "coverflow"
     /// Hide the key hints and folder tabs until you need them: the hints show when the mouse comes near
     /// the bottom, the tabs after ↑/↓ or when the mouse comes near them. Off by default, so new people
     /// see the keys.
@@ -115,6 +121,7 @@ struct PyralisConfig: Codable {
         overlayBlur = try c.decodeIfPresent(Int.self, forKey: .overlayBlur) ?? overlayBlur
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
         pickerAnimation = try c.decodeIfPresent(String.self, forKey: .pickerAnimation) ?? pickerAnimation
+        pickerLayout = try c.decodeIfPresent(String.self, forKey: .pickerLayout) ?? pickerLayout
         minimalPicker = try c.decodeIfPresent(Bool.self, forKey: .minimalPicker) ?? minimalPicker
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom
@@ -150,16 +157,16 @@ final class Store {
     private(set) var config = PyralisConfig()
     var state = PyralisState()
 
-    /// Called after config.json was read again (so changed shortcuts can be registered).
+    /// Called after config.jsonc was read again (so changed shortcuts can be registered).
     var onConfigReload: (() -> Void)?
 
-    /// What's wrong with config.json right now, in plain words, or nil. The flame menu and the
+    /// What's wrong with config.jsonc right now, in plain words, or nil. The flame menu and the
     /// picker show it, because most people never look at the log.
     private(set) var configProblem: String?
     /// Shortcuts that didn't work (a typo, or another app already uses them), shown the same way.
     var shortcutProblems: [String] = []
 
-    /// Everything that's wrong right now: config.json, the shortcuts, your own theme files.
+    /// Everything that's wrong right now: config.jsonc, the shortcuts, your own theme files.
     var problems: [String] { [configProblem].compactMap { $0 } + shortcutProblems + ThemeLibrary.problems }
 
     var theme: ThemeDef { ThemeDef.named(state.theme) }
@@ -173,12 +180,13 @@ final class Store {
             try? FileManager.default.copyItem(at: oldConfigDir, to: Paths.configDir)
         }
         try? FileManager.default.createDirectory(at: Paths.configDir, withIntermediateDirectories: true)
+        moveToCommentedConfig()
         if FileManager.default.fileExists(atPath: Paths.configFile.path) {
             reloadConfig()
         } else {
             ThemeLibrary.reload()
             config = PyralisConfig()
-            write(config, to: Paths.configFile)
+            writeConfig(ConfigFile.render([:]))
         }
         if let data = try? Data(contentsOf: Paths.stateFile),
            let saved = try? JSONDecoder().decode(PyralisState.self, from: data) {
@@ -186,15 +194,31 @@ final class Store {
         }
     }
 
-    /// Re-read config.json and the theme files (called every time a picker or the flame menu opens, so
+    /// From config.json (plain JSON, older versions) to config.jsonc, once: your values go into the new file,
+    /// with a note above every setting. A config.json with a mistake is copied over as it is, so the
+    /// warning shows and nothing you wrote is lost. The old file stays, as config.json.old.
+    private func moveToCommentedConfig() {
+        let files = FileManager.default
+        guard !files.fileExists(atPath: Paths.configFile.path),
+              let old = try? String(contentsOf: Paths.oldConfigFile, encoding: .utf8) else { return }
+        writeConfig(ConfigFile.values(in: old).map { ConfigFile.render($0) } ?? old)
+        let kept = Paths.configDir.appendingPathComponent("config.json.old")
+        try? files.removeItem(at: kept)
+        try? files.moveItem(at: Paths.oldConfigFile, to: kept)
+        NSLog("Pyralis: settings moved to config.jsonc (the old file is config.json.old)")
+    }
+
+    /// Re-read config.jsonc and the theme files (called every time a picker or the flame menu opens, so
     /// edits apply without restarting).
     func reloadConfig() {
         ThemeLibrary.reload()
         guard let data = try? Data(contentsOf: Paths.configFile) else { return }
         do {
-            config = try JSONDecoder().decode(PyralisConfig.self, from: data)
+            let decoder = JSONDecoder()
+            decoder.allowsJSON5 = true // comments, and a comma after the last setting, are fine
+            config = try decoder.decode(PyralisConfig.self, from: data)
             configProblem = nil
-            addMissingSettings(to: data)
+            addMissingSettings(to: String(decoding: data, as: UTF8.self))
             onConfigReload?()
         } catch {
             let problem = Self.describe(error)
@@ -205,7 +229,7 @@ final class Store {
         }
     }
 
-    /// A JSON or type mistake in config.json, the way you'd explain it to someone.
+    /// A JSON or type mistake in config.jsonc, the way you'd explain it to someone.
     private static func describe(_ error: Error) -> String {
         switch error {
         case DecodingError.typeMismatch(let type, let context):
@@ -213,74 +237,68 @@ final class Store {
             let wanted = type == Bool.self ? "true or false"
                 : type == String.self ? "text in \"quotes\""
                 : "a number"
-            return "In config.json, \"\(key)\" should be \(wanted)"
+            return "In config.jsonc, \"\(key)\" should be \(wanted)"
         case DecodingError.dataCorrupted(let context):
             // The JSON reader says where: "… around line 12, column 3."
             let details = (context.underlyingError as NSError?)?.userInfo[NSDebugDescriptionErrorKey] as? String ?? ""
             if let range = details.range(of: #"line \d+"#, options: .regularExpression) {
-                return "config.json has a typo around \(details[range])"
+                return "config.jsonc has a typo around \(details[range])"
             }
-            return "config.json has a typo"
+            return "config.jsonc has a typo"
         default:
-            return "config.json couldn't be read"
+            return "config.jsonc couldn't be read"
         }
     }
 
-    /// Settings added in newer versions get written into an older config.json with their
-    /// default values, so every option is visible and easy to change. Your own values and any
-    /// keys Pyralis doesn't know are left exactly as they are.
-    private func addMissingSettings(to data: Data) {
-        guard var settings = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-              let defaultsData = try? JSONEncoder().encode(PyralisConfig()),
-              let defaults = (try? JSONSerialization.jsonObject(with: defaultsData)) as? [String: Any] else { return }
+    /// Settings added in newer versions get written into an older config.jsonc with their default
+    /// value and note, so every option is visible and easy to change. Everything else in the file
+    /// (your values, comments, settings Pyralis doesn't know) stays exactly as it is.
+    private func addMissingSettings(to text: String) {
+        guard let settings = ConfigFile.values(in: text) else { return }
+        let defaults = ConfigFile.defaults
         let missing = defaults.keys.filter { settings[$0] == nil }.sorted()
         guard !missing.isEmpty else { return }
-        for key in missing { settings[key] = defaults[key] }
-        writeSettings(settings)
-        NSLog("Pyralis: added new settings to config.json: \(missing.joined(separator: ", "))")
+        var updated = text
+        for key in missing {
+            guard let next = ConfigFile.set(key, to: defaults[key]!, in: updated) else { return }
+            updated = next
+        }
+        writeConfig(updated)
+        NSLog("Pyralis: added new settings to config.jsonc: \(missing.joined(separator: ", "))")
     }
 
     /// Changes settings from inside Pyralis (the welcome window, the shortcut recorder) and saves them to
-    /// config.json. Keys Pyralis doesn't know are kept. Does nothing (and returns false) if config.json has
-    /// a mistake, so a file you're in the middle of editing is never replaced.
+    /// config.jsonc, one value at a time, so your comments and layout stay. Does nothing (and returns
+    /// false) if the file has a mistake, so a file you're in the middle of editing is never replaced.
     @discardableResult
     func updateConfig(_ change: (inout PyralisConfig) -> Void) -> Bool {
         var updated = config
         change(&updated)
-        var settings: [String: Any] = [:]
-        if let data = try? Data(contentsOf: Paths.configFile) {
-            guard let existing = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
-                NSLog("Pyralis: config.json has a mistake, not saving the new settings")
-                return false
-            }
-            settings = existing
-        }
         guard let data = try? JSONEncoder().encode(updated),
               let known = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
-        settings.merge(known) { _, new in new }
+        if let text = try? String(contentsOf: Paths.configFile, encoding: .utf8) {
+            guard let existing = ConfigFile.values(in: text) else {
+                NSLog("Pyralis: config.jsonc has a mistake, not saving the new settings")
+                return false
+            }
+            var changed = text
+            for key in known.keys.sorted() where existing[key].map(ConfigFile.json) != ConfigFile.json(known[key]!) {
+                guard let next = ConfigFile.set(key, to: known[key]!, in: changed) else {
+                    NSLog("Pyralis: couldn't find where to put \(key) in config.jsonc, not saving")
+                    return false
+                }
+                changed = next
+            }
+            if changed != text { writeConfig(changed) }
+        } else {
+            writeConfig(ConfigFile.render(known))
+        }
         config = updated
-        writeSettings(settings)
         return true
     }
 
-    private func writeSettings(_ settings: [String: Any]) {
-        guard let data = try? JSONSerialization.data(withJSONObject: Self.tidyNumbers(settings),
-                                                     options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]) else { return }
-        try? data.write(to: Paths.configFile, options: .atomic)
-    }
-
-    /// Writes decimals the way people type them ("0.8", not "0.80000000000000004").
-    private static func tidyNumbers(_ value: Any) -> Any {
-        switch value {
-        case let dictionary as [String: Any]:
-            return dictionary.mapValues(tidyNumbers)
-        case let array as [Any]:
-            return array.map(tidyNumbers)
-        case let number as NSNumber where CFGetTypeID(number) == CFNumberGetTypeID() && CFNumberIsFloatType(number):
-            return NSDecimalNumber(string: "\(number.doubleValue)")
-        default:
-            return value
-        }
+    private func writeConfig(_ text: String) {
+        try? text.write(to: Paths.configFile, atomically: true, encoding: .utf8)
     }
 
     func saveState() {

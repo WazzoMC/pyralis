@@ -1,6 +1,6 @@
 // Entry point. Pyralis runs in the background (no Dock icon, no window), with a flame in the menu bar,
-// and waits for two hotkeys (changeable in config.json):
-//   Option+B        → wallpaper picker   (the defaults; config.json can change them)
+// and waits for two hotkeys (changeable in config.jsonc):
+//   Option+B        → wallpaper picker   (the defaults; config.jsonc can change them)
 //   Option+Shift+B  → theme picker
 // (Hyper = Caps Lock = Control+Option+Command)
 // The very first time, it shows the welcome window before doing anything else.
@@ -47,7 +47,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         hotKeys = HotKeyCenter()
         registerShortcuts()
-        // Changed shortcuts in config.json work as soon as Pyralis reads the file again
+        // Changed shortcuts in config.jsonc work as soon as Pyralis reads the file again
         // (when a picker or the menu opens).
         store.onConfigReload = { [weak self] in
             guard let self else { return }
@@ -132,7 +132,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Applier.prepareEditorThemes(store: store)
     }
 
-    /// (Re-)registers the two shortcuts from config.json. Does nothing if they haven't changed and
+    /// (Re-)registers the two shortcuts from config.jsonc. Does nothing if they haven't changed and
     /// both worked last time. Anything that went wrong ends up in store.shortcutProblems (shown in the
     /// flame menu and the picker).
     private func registerShortcuts() {

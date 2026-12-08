@@ -126,28 +126,36 @@ struct OverlayRoot: View {
                     }
                 }
             } else {
-                Coverflow(count: model.cardCount, selected: model.selected, cardWidth: 300, cardHeight: 470,
-                          onTap: { model.selected = $0 },
-                          onConfirm: { model.selected = $0; model.confirm() }) { index, isCenter in
+                let size = layout.wallpaperSize
+                Carousel(style: layout, count: model.cardCount, selected: model.selected,
+                         cardWidth: size.width, cardHeight: size.height,
+                         onTap: { model.selected = $0 },
+                         onConfirm: { model.selected = $0; model.confirm() }) { index, isCenter in
                     if index < model.items.count {
                         WallpaperCard(wallpaper: model.items[index], isCenter: isCenter, accent: accent,
-                                      width: 300, height: 470)
+                                      style: layout, width: size.width, height: size.height)
                     } else {
-                        SettingsCard(isCenter: isCenter, accent: accent, width: 300, height: 470)
+                        SettingsCard(isCenter: isCenter, accent: accent, style: layout,
+                                     width: size.width, height: size.height)
                     }
                 }
                 .id(model.scopeIndex) // new folder → fresh carousel
             }
         case .themes:
-            Coverflow(count: model.themes.count, selected: model.themeIndex, cardWidth: 300, cardHeight: 440,
-                      onTap: { model.themeIndex = $0 },
-                      onConfirm: { model.themeIndex = $0; model.confirm() }) { index, isCenter in
+            let size = layout.themeSize
+            Carousel(style: layout, count: model.themes.count, selected: model.themeIndex,
+                     cardWidth: size.width, cardHeight: size.height,
+                     onTap: { model.themeIndex = $0 },
+                     onConfirm: { model.themeIndex = $0; model.confirm() }) { index, isCenter in
                 let theme = model.themes[index]
                 ThemeCard(theme: theme, wallpaper: model.wallpaper(for: theme), isCenter: isCenter,
-                          isActive: theme.id == model.store.state.theme && !model.store.state.restored)
+                          isActive: theme.id == model.store.state.theme && !model.store.state.restored,
+                          style: layout, width: size.width, height: size.height)
             }
         }
     }
+
+    private var layout: CarouselStyle { CarouselStyle(setting: model.store.config.pickerLayout) }
 }
 
 extension View {
@@ -163,73 +171,30 @@ extension View {
     }
 }
 
-// MARK: Cover flow
+// MARK: Cards
 
-struct Coverflow<Card: View>: View {
-    let count: Int
-    let selected: Int
-    let cardWidth: CGFloat
-    let cardHeight: CGFloat
-    let onTap: (Int) -> Void
-    let onConfirm: (Int) -> Void
-    @ViewBuilder let card: (Int, Bool) -> Card
-
-    /// Only cards near the selected one are drawn, so 1 000 wallpapers cost the same as 10.
-    private var visible: [Int] {
-        guard count > 0 else { return [] }
-        return Array(max(0, selected - 6)...min(count - 1, selected + 6))
-    }
-
-    var body: some View {
-        ZStack {
-            ForEach(visible, id: \.self) { index in
-                let distance = index - selected
-                card(index, distance == 0)
-                    .scaleEffect(Self.scale(distance))
-                    .rotation3DEffect(.degrees(Self.angle(distance)), axis: (x: 0, y: 1, z: 0), perspective: 0.55)
-                    .offset(x: Self.offset(distance, cardWidth: cardWidth))
-                    .opacity(Self.opacity(distance))
-                    .zIndex(Double(100 - abs(distance)))
-                    .onTapGesture(count: 2) { onConfirm(index) }
-                    .onTapGesture { onTap(index) }
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: cardHeight + 60)
-        .animation(.spring(response: 0.36, dampingFraction: 0.84), value: selected)
-    }
-
-    static func offset(_ distance: Int, cardWidth: CGFloat) -> CGFloat {
-        guard distance != 0 else { return 0 }
-        return CGFloat(distance.signum()) * (cardWidth * 0.45 + 105 * CGFloat(abs(distance)))
-    }
-
-    static func angle(_ distance: Int) -> Double {
-        distance == 0 ? 0 : (distance < 0 ? 52 : -52)
-    }
-
-    static func scale(_ distance: Int) -> CGFloat {
-        distance == 0 ? 1 : max(0.62, 0.86 - 0.05 * CGFloat(abs(distance) - 1))
-    }
-
-    /// The selected card and the 3 on each side are fully visible (in full colour); from the 4th on
-    /// they fade out. Fully opaque also means the blurred background can't show through them.
-    static func opacity(_ distance: Int) -> Double {
-        switch abs(distance) {
-        case 0...3: return 1
-        case 4: return 0.6
-        case 5: return 0.3
-        default: return 0.1
-        }
+extension View {
+    /// A card's corners, outline and shadow, the way the carousel style wants them: cover flow has
+    /// rounded corners, a soft shadow and an accent outline on the selected card; the strip is flat,
+    /// with near-square corners and nothing around the cards.
+    func cardChrome(_ style: CarouselStyle, isCenter: Bool, accent: Color,
+                    idle: Color = .white.opacity(0.08)) -> some View {
+        let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
+        let outlined = isCenter && style.outlinesSelection
+        return self
+            .clipShape(shape)
+            .overlay(shape.strokeBorder(outlined ? accent : (style.outlinesSelection ? idle : .clear),
+                                        lineWidth: outlined ? 2 : 1))
+            .shadow(color: .black.opacity(style.hasShadow ? (isCenter ? 0.55 : 0.25) : 0),
+                    radius: style.hasShadow ? (isCenter ? 26 : 8) : 0, y: style.hasShadow ? 12 : 0)
     }
 }
-
-// MARK: Cards
 
 struct WallpaperCard: View {
     let wallpaper: Wallpaper
     let isCenter: Bool
     let accent: Color
+    let style: CarouselStyle
     let width: CGFloat
     let height: CGFloat
     @State private var image: NSImage?
@@ -237,7 +202,7 @@ struct WallpaperCard: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             CardImage(image: image, width: width, height: height)
-            if isCenter {
+            if isCenter && style.showsNames {
                 LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
                 Text(wallpaper.title)
                     .font(.system(size: 17, weight: .bold))
@@ -247,12 +212,7 @@ struct WallpaperCard: View {
             }
         }
         .frame(width: width, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isCenter ? accent : Color.white.opacity(0.08), lineWidth: isCenter ? 2 : 1)
-        )
-        .shadow(color: .black.opacity(isCenter ? 0.55 : 0.25), radius: isCenter ? 26 : 8, y: 12)
+        .cardChrome(style, isCenter: isCenter, accent: accent)
         .task(id: wallpaper.id) {
             image = Thumbnails.shared.cached(wallpaper.url)
             if image == nil { image = await Thumbnails.shared.load(wallpaper.url) }
@@ -265,31 +225,30 @@ struct WallpaperCard: View {
 struct SettingsCard: View {
     let isCenter: Bool
     let accent: Color
+    let style: CarouselStyle
     let width: CGFloat
     let height: CGFloat
     @Environment(\.colorScheme) private var scheme
+    private var compact: Bool { width < 200 } // the strip's narrow cards
 
     var body: some View {
         let pill = PillColors(scheme)
-        VStack(spacing: 14) {
+        VStack(spacing: compact ? 9 : 14) {
             Image(systemName: "gearshape")
-                .font(.system(size: 44, weight: .light))
+                .font(.system(size: compact ? 30 : 44, weight: .light))
             Text("More in System Settings")
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: compact ? 13 : 17, weight: .bold))
+                .multilineTextAlignment(.center)
             Text("Download or pick Tahoe, Sequoia, the aerials and more")
-                .font(.system(size: 12))
+                .font(.system(size: compact ? 10 : 12))
                 .foregroundStyle(pill.secondary)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, 28)
         }
+        .padding(.horizontal, compact ? 12 : 28)
         .foregroundStyle(pill.text)
         .frame(width: width, height: height)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(pill.fill))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isCenter ? accent : pill.stroke, lineWidth: isCenter ? 2 : 1)
-        )
-        .shadow(color: .black.opacity(isCenter ? 0.55 : 0.25), radius: isCenter ? 26 : 8, y: 12)
+        .background(pill.fill)
+        .cardChrome(style, isCenter: isCenter, accent: accent, idle: pill.stroke)
     }
 }
 
@@ -298,46 +257,49 @@ struct ThemeCard: View {
     let wallpaper: URL?
     let isCenter: Bool
     let isActive: Bool
+    let style: CarouselStyle
+    let width: CGFloat
+    let height: CGFloat
     @State private var image: NSImage?
+    private var compact: Bool { width < 250 } // the strip's narrow cards
 
     var body: some View {
         ZStack(alignment: .bottom) {
             if image != nil {
-                CardImage(image: image, width: 300, height: 440)
+                CardImage(image: image, width: width, height: height)
             } else {
                 LinearGradient(colors: [Color(hex: theme.surface), Color(hex: theme.background)],
                                startPoint: .top, endPoint: .bottom)
             }
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Text(theme.name).font(.system(size: 20, weight: .bold))
+            VStack(alignment: .leading, spacing: compact ? 8 : 12) {
+                HStack(spacing: compact ? 6 : 8) {
+                    Text(theme.name)
+                        .font(.system(size: compact ? 15 : 20, weight: .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     if isActive {
                         Text("CURRENT")
-                            .font(.system(size: 9, weight: .heavy))
-                            .padding(.horizontal, 7)
+                            .font(.system(size: compact ? 7.5 : 9, weight: .heavy))
+                            .padding(.horizontal, compact ? 5 : 7)
                             .padding(.vertical, 3)
                             .background(Capsule().fill(Color(hex: theme.accent)))
                             .foregroundStyle(Color(hex: theme.background))
+                            .fixedSize()
                     }
                 }
-                HStack(spacing: 7) {
+                HStack(spacing: compact ? 5 : 7) {
                     ForEach(theme.swatches, id: \.self) { hex in
-                        Circle().fill(Color(hex: hex)).frame(width: 18, height: 18)
+                        Circle().fill(Color(hex: hex)).frame(width: compact ? 13 : 18, height: compact ? 13 : 18)
                     }
                 }
             }
             .foregroundStyle(Color(hex: theme.text))
-            .padding(18)
+            .padding(compact ? 12 : 18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color(hex: theme.background).opacity(0.9))
         }
-        .frame(width: 300, height: 440)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(isCenter ? Color(hex: theme.accent) : Color.white.opacity(0.08), lineWidth: isCenter ? 2 : 1)
-        )
-        .shadow(color: .black.opacity(isCenter ? 0.55 : 0.25), radius: isCenter ? 26 : 8, y: 12)
+        .frame(width: width, height: height)
+        .cardChrome(style, isCenter: isCenter, accent: Color(hex: theme.accent))
         .task(id: wallpaper?.path) {
             guard let wallpaper else { image = nil; return }
             image = Thumbnails.shared.cached(wallpaper)
@@ -477,7 +439,7 @@ struct HintBar: View {
     }
 }
 
-/// A typo in config.json (or a shortcut that didn't work), so it doesn't go unnoticed.
+/// A typo in config.jsonc (or a shortcut that didn't work), so it doesn't go unnoticed.
 struct ProblemPill: View {
     let text: String
     @Environment(\.colorScheme) private var scheme

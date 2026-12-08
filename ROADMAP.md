@@ -346,6 +346,16 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   TextEdit's plain text / smart quotes traps, the 13 palette colours explained, file name rules, wallpapers,
   optional fine-tuning and app names, common warnings, `.json.txt` files, sharing). `docs/themes.md` stays
   the full reference; README and themes.md link to the guide.
+- [x] Picker layouts (8 Dec 2026, not planned, asked for): `pickerLayout` in config.jsonc, `Carousel.swift`.
+  `"coverflow"` (default, as before) or `"strip"`: a minimal wall of tall, narrow, flat cards (172×460,
+  corner radius 4) side by side, 6 pt apart, a staircase toward the edges (selected 1, neighbours 0.86, then ×0.9 per step, min 0.36), no
+  names, outline or shadow; copied from a reference screenshot. Tuned with an ImageRenderer preview.
+- [x] Esc stopped working after a screenshot (8 Dec 2026): macOS gave the keyboard to the app behind the
+  picker. While open, `Overlay.swift` takes it back when another app activates and the mouse is on the
+  picker's screen (other screens keep theirs; screencaptureui/Screenshot/CleanShot/Shottr left alone).
+- [x] Settings file with comments (8 Dec 2026): `config.json` → `config.jsonc` (JSONC), `ConfigFile.swift`.
+  Written once with a note per setting, in groups; Pyralis then only changes single values in place, so
+  your own comments stay. An older config.json is moved over once (kept as `config.json.old`).
 - [ ] Official themes repo (like `WazzoMC/pyralis-wallpapers`) + a "Get more themes" button / menu item.
 - [ ] Community themes.
 - [ ] Settings window: shortcut recorder, wallpaper folder, which apps a theme changes.

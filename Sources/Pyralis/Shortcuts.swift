@@ -1,4 +1,4 @@
-// Shortcuts written as text in config.json, like "hyper+b" or "ctrl+option+space".
+// Shortcuts written as text in config.jsonc, like "hyper+b" or "ctrl+option+space".
 //   Modifiers: hyper (= ctrl+option+cmd), ctrl / control, option / opt / alt, cmd / command, shift
 //   Keys: a–z, 0–9, f1–f12, space, return, tab, and , . / ; ' [ ] - = `
 // At least one of ctrl, option or cmd is required, so a shortcut never steals a normal key while typing.
@@ -40,7 +40,7 @@ struct Shortcut: Equatable {
     private static let names = [" ": "Space", "\r": "↩", "\t": "⇥"]
 
     /// The other way round, for the recorder (flame › Change Shortcuts…): pressed keys → the text that
-    /// goes into config.json, like "hyper+shift+b". Control+Option+Command together are written as "hyper".
+    /// goes into config.jsonc, like "hyper+shift+b". Control+Option+Command together are written as "hyper".
     /// nil if Pyralis can't use that key (arrows, Esc, …). Doesn't check the modifiers: `Shortcut(text)` does.
     static func text(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> String? {
         guard let name = keyNames[UInt32(keyCode)] else { return nil }
@@ -61,7 +61,7 @@ struct Shortcut: Equatable {
         keyCodes.map { ($0.value.code, $0.key) }, uniquingKeysWith: { first, _ in first }
     )
 
-    /// A shortcut setting from config.json: "" means none; a typo falls back to the default
+    /// A shortcut setting from config.jsonc: "" means none; a typo falls back to the default
     /// (registerShortcuts in PyralisApp.swift reports it).
     static func setting(_ text: String, default fallback: String) -> Shortcut? {
         if text.trimmingCharacters(in: .whitespaces).isEmpty { return nil }

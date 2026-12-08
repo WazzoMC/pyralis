@@ -32,7 +32,7 @@ final class PickerModel: ObservableObject {
     @Published var downloadFailed = false
     /// False while the picker animates in or out, true once it's fully open.
     @Published var presented = false
-    /// A typo in config.json or a theme file, or a shortcut that didn't work, shown above the key hints.
+    /// A typo in config.jsonc or a theme file, or a shortcut that didn't work, shown above the key hints.
     @Published private(set) var problem: String?
     /// With `minimalPicker` on: true for a moment after ↑/↓, so you see which folder you're in.
     /// The tabs stay hidden otherwise, unless the mouse is near them (OverlayRoot).
@@ -58,7 +58,7 @@ final class PickerModel: ObservableObject {
     var onSettingsCard: Bool { isMacScope && selected == items.count }
     var highlightedTheme: ThemeDef { themes.indices.contains(themeIndex) ? themes[themeIndex] : store.theme }
 
-    /// How the picker opens and closes: "pop", "fade" or "none" (`pickerAnimation` in config.json).
+    /// How the picker opens and closes: "pop", "fade" or "none" (`pickerAnimation` in config.jsonc).
     /// With "Reduce motion" on, the pop becomes a plain fade.
     var openStyle: String {
         let style = store.config.pickerAnimation

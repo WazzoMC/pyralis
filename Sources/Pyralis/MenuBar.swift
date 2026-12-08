@@ -1,7 +1,7 @@
 // The Pyralis icon in the menu bar and its dropdown menu.
 // Costs nothing while idle: the menu is built once, and macOS only wakes Pyralis when you click the icon
-// (then `menuNeedsUpdate` re-reads config.json and the theme files and refreshes the shortcuts, any warnings and "Launch at Login").
-// Hide the icon with `"showMenuBarIcon": false` in config.json (used the next time Pyralis starts).
+// (then `menuNeedsUpdate` re-reads config.jsonc and the theme files and refreshes the shortcuts, any warnings and "Launch at Login").
+// Hide the icon with `"showMenuBarIcon": false` in config.jsonc (used the next time Pyralis starts).
 
 import AppKit
 import ServiceManagement
@@ -18,7 +18,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
     private lazy var themeItem = item("Theme Picker", #selector(openThemes))
-    /// Warnings at the top of the menu (a typo in config.json or a theme file, a shortcut that didn't work).
+    /// Warnings at the top of the menu (a typo in config.jsonc or a theme file, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
     init(store: Store, overlay: OverlayController, updates: Updates,
@@ -82,7 +82,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         showProblems(in: menu)
     }
 
-    /// Puts the current warnings under the title, each opening config.json when clicked.
+    /// Puts the current warnings under the title, each opening config.jsonc when clicked.
     private func showProblems(in menu: NSMenu) {
         problemItems.forEach(menu.removeItem)
         problemItems = []
@@ -92,7 +92,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         for (problem, isTheme) in settings.map({ ($0, false) }) + themes.map({ ($0, true) }) {
             let warning = item(problem, isTheme ? #selector(openThemesFolder) : #selector(openConfig))
             warning.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: "Warning")
-            warning.toolTip = isTheme ? "Click to open the themes folder" : "Click to open config.json"
+            warning.toolTip = isTheme ? "Click to open the themes folder" : "Click to open config.jsonc"
             problemItems.append(warning)
         }
         problemItems.append(.separator())
@@ -127,15 +127,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         NSWorkspace.shared.open(ThemeLibrary.userFolder)
     }
 
-    /// Opens config.json in the app that opens .json files, or TextEdit if there isn't one.
-    @objc private func openConfig() {
-        let file = Paths.configFile
-        if NSWorkspace.shared.urlForApplication(toOpen: file) != nil {
-            NSWorkspace.shared.open(file)
-        } else if let textEdit = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.TextEdit") {
-            NSWorkspace.shared.open([file], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
-        }
-    }
+    @objc private func openConfig() { ConfigFile.open() }
 
     /// Adds or removes Pyralis in System Settings › General › Login Items.
     @objc private func toggleLaunchAtLogin() {

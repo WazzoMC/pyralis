@@ -17,7 +17,7 @@ PRODUCTS="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
 # Updates (Sparkle, see Sources/Pyralis/Updates.swift): only with the project's public key, so a build
 # without one simply has no "Check for Updates…" instead of an error. Sparkle's own timer checks are off
 # (Pyralis checks at start, on wake and on request); SUAllowsAutomaticUpdates must then be set explicitly,
-# or Sparkle ignores "install updates quietly" (installUpdatesAutomatically in config.json).
+# or Sparkle ignores "install updates quietly" (installUpdatesAutomatically in config.jsonc).
 UPDATE_SETTINGS=""
 if [ -s packaging/sparkle-public-key.txt ]; then
   UPDATE_SETTINGS="<key>SUFeedURL</key><string>https://github.com/WazzoMC/pyralis/releases/latest/download/appcast.xml</string>

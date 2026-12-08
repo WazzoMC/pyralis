@@ -40,7 +40,16 @@ final class OverlayController {
     /// True while the picker is on screen.
     var isOpen: Bool { panel != nil }
     private var keyMonitor: Any?
+    private var activationObserver: NSObjectProtocol?
     private var previousApp: NSRunningApplication?
+
+    /// Screenshot tools take the keyboard while you pick an area; the picker leaves them alone.
+    private static let screenshotTools: Set<String> = [
+        "com.apple.screencaptureui",      // ⌘⇧3 / ⌘⇧4 / ⌘⇧5
+        "com.apple.screenshot.launcher",  // the Screenshot app
+        "pl.maketheweb.cleanshotx",       // CleanShot X
+        "cc.ffitch.shottr",               // Shottr
+    ]
 
     init(store: Store) {
         model = PickerModel(store: store)
@@ -98,7 +107,27 @@ final class OverlayController {
             let handled = MainActor.assumeIsolated { self.handle(event) }
             return handled ? nil : event
         }
+        // Only while the picker is open: notice when another app takes the keyboard (see otherAppActivated).
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] note in
+            let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            MainActor.assumeIsolated { self?.otherAppActivated(app) }
+        }
         self.panel = panel
+    }
+
+    /// Another app took the keyboard while the picker is open. A screenshot does that: when it's done,
+    /// macOS hands the keyboard to the app *behind* the picker, so Esc and the arrows stopped working.
+    /// If the mouse is still on the picker's screen, take the keyboard back. With more than one screen,
+    /// an app you click on another screen keeps it (the mouse is over there). Screenshot tools are left
+    /// alone while they're busy; the app that comes after them is caught.
+    private func otherAppActivated(_ app: NSRunningApplication?) {
+        guard let panel, let app, app != NSRunningApplication.current,
+              !Self.screenshotTools.contains(app.bundleIdentifier ?? ""),
+              let screen = panel.screen, NSMouseInRect(NSEvent.mouseLocation, screen.frame, false) else { return }
+        panel.makeKeyAndOrderFront(nil) // a non-activating panel can take the keys back by itself
+        NSApp.activate()
     }
 
     func close() {
@@ -107,6 +136,10 @@ final class OverlayController {
         if let keyMonitor {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
+        }
+        if let activationObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
+            self.activationObserver = nil
         }
         // Play the opening animation backwards: the cards shrink a little while everything fades out.
         let animated = model.openStyle != "none"
@@ -144,7 +177,7 @@ final class OverlayController {
             switch key {
             case "r": model.random()
             case ",":
-                NSWorkspace.shared.open(Paths.configFile)
+                ConfigFile.open()
                 close()
             default: break
             }

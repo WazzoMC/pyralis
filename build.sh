@@ -20,5 +20,5 @@ pkill -x Prism 2>/dev/null || true   # the old name, if it's still running
 ditto .build/Pyralis.app "$APP"
 open "$APP"
 echo "✅ Pyralis is running."
-echo "   Option+B        → wallpapers (or your own shortcut from config.json)"
+echo "   Option+B        → wallpapers (or your own shortcut from config.jsonc)"
 echo "   Option+Shift+B  → themes"

@@ -12,7 +12,7 @@ itself don't ask again.
 Check that Pyralis is running: `pgrep Pyralis` in Terminal should print a number. If it doesn't,
 open `/Applications/Pyralis.app`. If it is running, open the flame menu: a warning at the top says
 if another app already uses that shortcut ([pick a different one](settings.md#use-different-shortcuts)) or if
-Pyralis didn't understand how it's written in `config.json`.
+Pyralis didn't understand how it's written in `config.jsonc`.
 
 **I can't see the flame icon in the menu bar.**
 If your menu bar hides itself (or a custom bar like OmniShell sits on top of it), move the mouse to
@@ -21,7 +21,7 @@ behind the notch. Also check that `"showMenuBarIcon"` isn't `false`.
 
 **My settings change didn't apply.**
 Close the picker and open it again, because settings are read each time it opens. If that doesn't
-help, there's probably a typo in `config.json` (a missing comma or quote). The flame menu and the
+help, there's probably a typo in `config.jsonc` (a missing comma or quote). The flame menu and the
 picker show a warning with the line number.
 
 **Ghostty didn't change theme.**
@@ -36,7 +36,7 @@ numbers and dashes (`my-theme.json`). If the file has a mistake, the flame menu 
 top that says what and where. See [theme files](themes.md).
 
 **Zen's accent colour didn't change.**
-It's off by default: set `"applyZen": true` in `config.json` first. Then quit Zen completely (⌘Q) and
+It's off by default: set `"applyZen": true` in `config.jsonc` first. Then quit Zen completely (⌘Q) and
 open it again: Zen only reads the new colour when it starts.
 
 **What about browsers?** There isn't much browser theming yet: only that small, optional Zen accent

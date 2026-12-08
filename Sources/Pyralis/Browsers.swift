@@ -1,5 +1,5 @@
 // Browsers. For now: Zen's accent colour (the selected tab, highlights and buttons). Off by default
-// (`applyZen` in config.json): browser theming is small for now, so people opt in.
+// (`applyZen` in config.jsonc): browser theming is small for now, so people opt in.
 // Zen reads `user.js` in each profile every time it starts, and its `zen.theme.accent-color` setting is
 // the accent colour, so Pyralis keeps one line there up to date. It shows up the next time Zen starts:
 // while Zen is open it keeps its own settings and would overwrite outside changes.

@@ -1,5 +1,5 @@
 // flame › Change Shortcuts…: a small window where you record the two shortcuts by pressing them.
-// Click a shortcut, press the new keys, and it's saved to config.json and works straight away.
+// Click a shortcut, press the new keys, and it's saved to config.jsonc and works straight away.
 // Costs nothing while idle: keys are only watched while you're recording, with a *local* event monitor
 // (it only sees keys typed into Pyralis's own window, so no permission is needed), and the window is
 // destroyed when it closes. While recording, Pyralis's own shortcuts are off, so pressing the current one
@@ -16,7 +16,7 @@ final class ShortcutsController: NSObject, NSWindowDelegate {
     private var window: NSWindow?
 
     /// `listen(false)` turns Pyralis's shortcuts off while recording; `listen(true)` registers them again
-    /// (with any new ones from config.json).
+    /// (with any new ones from config.jsonc).
     init(store: Store, listen: @escaping (Bool) -> Void, onClose: @escaping () -> Void) {
         model = ShortcutsModel(store: store, listen: listen)
         self.onClose = onClose
@@ -79,7 +79,7 @@ final class ShortcutsModel: ObservableObject {
     @Published private(set) var held = ""
     /// What went wrong with the last keys you pressed, in plain words.
     @Published private(set) var message: String?
-    /// The two shortcut settings as saved in config.json (shown in the window).
+    /// The two shortcut settings as saved in config.jsonc (shown in the window).
     @Published private(set) var texts: [Picker: String] = [:]
 
     let theme: ThemeDef
@@ -201,7 +201,7 @@ final class ShortcutsModel: ObservableObject {
 
     private func save(_ change: (inout PyralisConfig) -> Void) {
         if !store.updateConfig(change) {
-            message = "config.json has a mistake, so nothing was saved. Fix it first (flame › Open Config File)."
+            message = "config.jsonc has a mistake, so nothing was saved. Fix it first (flame › Open Config File)."
         }
         readSettings()
     }

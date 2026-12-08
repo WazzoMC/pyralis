@@ -1,56 +1,95 @@
-# Pyralis settings (`config.json`)
+# Pyralis settings (`config.jsonc`)
 
 [← Back to the README](../README.md)
 
 All settings live in one file:
 
 ```
-~/.config/pyralis/config.json
+~/.config/pyralis/config.jsonc
 ```
 
 Open it from the flame menu (**Open Config File**), by pressing **,** while a picker is open, or from
-Terminal with `open ~/.config/pyralis/config.json`. Change a value, save the file, and the change applies **the
+Terminal with `open ~/.config/pyralis/config.jsonc`. Change a value, save the file, and the change applies **the
 next time you open a picker**. No restart needed.
 
-This is what the file looks like with every setting at its default (plus two example theme folders):
+It's **JSONC**: JSON with comments. Every setting has a short note above it, and you can add your own
+notes anywhere (see [the rules](#rules-for-editing-the-file)). This is the file with every setting at
+its default:
 
-```json
+```jsonc
+// Pyralis settings. This is JSONC: JSON with comments.
+// Lines starting with // are notes: Pyralis skips them, and you can write your own.
+// Changes apply the next time you open a picker or the flame menu.
+// Every setting explained: https://github.com/WazzoMC/pyralis/blob/main/docs/settings.md
 {
-  "applyAppearance" : true,
-  "applyMacColors" : true,
-  "applyBar" : true,
+  // ── Shortcuts ──
+  // Like "option+b", "ctrl+cmd+w" or "hyper+b" (hyper = ctrl+option+cmd); "" = none.
+  // Easiest to change with flame › Change Shortcuts…
+  "wallpaperShortcut" : "option+b",
+  "themeShortcut" : "option+shift+b",
+
+  // ── The pickers ──
+  // How the cards are laid out:
+  //   "coverflow" → big cards, the ones beside the selected card turned sideways
+  //   "strip"     → minimal: a wall of tall, narrow cards side by side, no names
+  "pickerLayout" : "coverflow",
+  // How the picker opens: "pop", "fade" or "none".
+  "pickerAnimation" : "pop",
+  // true: hide the key hints and folder tabs until you need them.
+  "minimalPicker" : false,
+  // How much the picker blurs what's behind it: 0 = none, 12 = soft.
+  "overlayBlur" : 12,
+  // true: darken what's behind the picker.
+  "overlayDim" : false,
+
+  // ── Wallpapers ──
+  // The folder with one folder of wallpapers per theme.
+  "wallpaperRoot" : "~/Pictures/pyralis-wallpapers",
+  // Show a picked wallpaper on every Space.
+  "wallpaperAllSpaces" : true,
+  // The transition: "shuffle", "grow-left", "grow-center", "wave", "circle" or "none".
+  "transition" : "shuffle",
+  // Only for "circle": where it starts ("left", "right", "top", "bottom", "center", "cursor")
+  // and how many seconds it takes.
+  "transitionFrom" : "left",
+  "transitionDuration" : 0.8,
+
+  // ── What a theme changes ──
+  // true = on, false = off. Apps that aren't installed are skipped.
+  "applyAppearance" : true,         // light or dark mode
+  "applyMacColors" : true,          // accent, highlight and folder colour
+  "applyBar" : true,                // OmniShell bar
+  "applyBorders" : true,            // OmniWM window borders
+  "applyGhostty" : true,
+  "applyKitty" : true,
+  "applyWezTerm" : true,
+  "applyAlacritty" : true,
+  "applyStarship" : true,
+  "applyFzf" : true,
   "applyBat" : true,
-  "applyBorders" : true,
   "applyBtop" : true,
   "applyEza" : true,
   "applyLazygit" : true,
   "applyTmux" : true,
-  "applyFzf" : true,
-  "applyGhostty" : true,
-  "applyKitty" : true,
-  "applyStarship" : true,
+  "applyVSCode" : true,             // also VSCodium and Cursor
   "applyNeovim" : true,
   "applyObsidian" : true,
-  "applyZen" : false,
-  "applyVSCode" : true,
-  "installUpdatesAutomatically" : true,
-  "overlayBlur" : 12,
-  "overlayDim" : false,
-  "minimalPicker" : false,
-  "pickerAnimation" : "pop",
+  "applyZen" : false,               // Zen browser accent colour, the next time Zen starts
+
+  // ── Other ──
+  // The flame icon in the menu bar (used the next time Pyralis starts).
   "showMenuBarIcon" : true,
-  "themeShortcut" : "option+shift+b",
-  "transition" : "shuffle",
-  "transitionDuration" : 0.8,
-  "transitionFrom" : "left",
-  "wallpaperAllSpaces" : true,
-  "wallpaperRoot" : "~/Pictures/pyralis-wallpapers",
-  "wallpaperShortcut" : "option+b"
+  // Install updates quietly. false: the flame menu offers them instead.
+  "installUpdatesAutomatically" : true
 }
 ```
 
-When a new version of Pyralis adds a setting, it's added to your file automatically with its
-default value. Your own values are never overwritten.
+When a new version of Pyralis adds a setting, it's added to your file automatically, with its note and
+default value. Your own values, notes and order are never changed.
+
+**Coming from an older version?** It used `config.json`, without comments.
+Pyralis moves your settings into `config.jsonc` by itself and keeps the old file as `config.json.old`,
+which you can delete.
 
 ## Every setting
 
@@ -85,37 +124,43 @@ default value. Your own values are never overwritten.
 | `overlayDim` | `false` | Whether the picker darkens what's behind it. Off feels like part of the system; `true` makes the cards stand out more. |
 | `minimalPicker` | `false` | `true` hides the key hints and the folder tabs until you need them: the hints show when you move the mouse to the bottom of the picker, the tabs for a moment after ↑ or ↓, or when the mouse comes near them. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
+| `pickerLayout` | `"coverflow"` | How the pickers show their cards. `"coverflow"`: big cards, the ones beside the selected card turned sideways and stacked. `"strip"`: minimal, a wall of tall, narrow cards side by side, getting smaller toward the edges, with no names or outline (the one in the middle is the selected one). |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
 | `transitionFrom` | `"left"` | Only for `"circle"`: where the circle starts. `"left"`, `"right"`, `"top"`, `"bottom"`, `"center"` or `"cursor"` (wherever your mouse is). |
 | `transitionDuration` | `0.8` | Only for `"circle"`: how many seconds it takes. Anything from `0.2` to `3`. |
 
 ## Rules for editing the file
 
-The file is JSON, which is strict about a few things:
+The file is JSONC (JSON with comments), which is strict about a few things:
 
 - Text goes in **double quotes**: `"wave"`, not `wave` or `'wave'`.
 - Numbers and `true`/`false` have **no quotes**: `3`, `0.8`, `true`.
-- Every line except the last one inside `{ }` ends with a **comma**.
-- **No comments** allowed (`//` or `#` break the file).
+- Every setting except the last one inside `{ }` ends with a **comma**.
+- **Comments** start with `//` and go to the end of the line, on a line of their own or after a
+  setting: `"transition" : "wave",  // my favourite`. A longer note can go between `/*` and `*/`.
+  (`#` doesn't work as a comment.)
+- Putting `//` in front of a setting doesn't switch it off: Pyralis then uses its default value, and
+  adds the setting back (with its default) at the end of the file the next time it reads it. To turn
+  something off, change its value, like `true` → `false`.
 
 If you make a mistake, nothing breaks. Pyralis keeps using your previous settings until the file
 is valid again, and says what's wrong (with the line number) at the top of the flame menu and in
 the picker. Click the warning in the menu to open the file.
 
-**Start over:** delete `config.json`, then quit and reopen Pyralis. It writes a fresh one.
+**Start over:** delete `config.jsonc`, then quit and reopen Pyralis. It writes a fresh one, with all the notes.
 
 ## Recipes
 
-Copy the line you need into `config.json` and replace the existing line with the same name.
+Copy the line you need into `config.jsonc` and replace the existing line with the same name.
 
 ### Use different shortcuts
 
 The easy way: flame → **Change Shortcuts…**. Click a shortcut, press the new keys, done. It's saved to
-`config.json` and works straight away. Esc cancels, Delete removes the shortcut (the flame menu still
+`config.jsonc` and works straight away. Esc cancels, Delete removes the shortcut (the flame menu still
 opens that picker), and **Use the defaults** puts Option+B and Option+Shift+B back. If another app
 already uses the keys you pressed, the window says so.
 
-Or write them in `config.json` yourself:
+Or write them in `config.jsonc` yourself:
 
 ```json
 "wallpaperShortcut" : "ctrl+option+w",
@@ -133,7 +178,7 @@ The defaults are Option+B and Option+Shift+B. While Pyralis runs, those keys ope
 of typing their special character (∫ on a US keyboard), and in a terminal where Option works as
 Alt/Meta, Option+B no longer jumps back a word. Use another shortcut if you need those.
 
-New shortcuts in `config.json` work as soon as you open the menu bar menu or a picker (no restart
+New shortcuts in `config.jsonc` work as soon as you open the menu bar menu or a picker (no restart
 needed), and the menu shows them next to its items. A typo puts the default back, and the flame menu
 shows a warning until it's fixed. Use `""` for no shortcut at all (the menu bar icon still opens both
 pickers).
@@ -149,7 +194,7 @@ held together, a combination nothing else uses.
 2. flame → **Change Shortcuts…**, click a shortcut and press Caps Lock + B (and Caps Lock + Shift + B
    for the other one).
 
-In `config.json` that's written as:
+In `config.jsonc` that's written as:
 
 ```json
 "wallpaperShortcut" : "hyper+b",
@@ -202,6 +247,17 @@ background down while you can still tell what's behind it.
 ```
 
 `"pop"` (default) grows the picker in with a small spring, `"fade"` is calmer, `"none"` is instant.
+
+### A minimal strip of cards
+
+```json
+"pickerLayout" : "strip",
+```
+
+Instead of the cover flow (the default), the pickers show a calm wall of tall, narrow cards side by
+side, flat, with nearly square corners, getting smaller toward the edges of the screen. No wallpaper
+names and no outline: the card in the middle is the selected one. Put `"coverflow"` back for the big
+cards.
 
 ### A cleaner, minimal picker
 

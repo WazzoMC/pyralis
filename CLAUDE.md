@@ -28,7 +28,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - Logs: `log stream --predicate 'process == "Pyralis"'` (the app uses NSLog).
 
 ## Code map (Sources/Pyralis)
-- `PyralisApp.swift` — entry point, accessory app, registers the shortcuts from config.json (again when they change), welcome on first start.
+- `PyralisApp.swift` — entry point, accessory app, registers the shortcuts from config.jsonc (again when they change), welcome on first start.
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
@@ -44,9 +44,14 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `DockIcon.swift` — Dock icon + small app menu only while a window is open (welcome, Sparkle, About);
   `AboutPanel`; `Action` (closure menu items).
 - `Mover.swift` — "Move Pyralis to Applications?" when started from Downloads / a disk image (never for .build/).
-- `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling.
+- `Overlay.swift` — full-screen NSPanel (popUpMenu level), keyboard handling. While open, takes the keyboard
+  back when another app grabs it with the mouse on the picker's screen (after a screenshot macOS hands it
+  to the app behind); screenshot tools are left alone, other screens keep theirs.
 - `PickerModel.swift` — tabs (current theme, other themes, macOS + System Settings card), selection, apply.
-- `Views.swift` — SwiftUI: cover-flow carousel, cards, folder tabs, hint bar.
+- `Views.swift` — SwiftUI: cards, folder tabs, hint bar.
+- `Carousel.swift` — the pickers' carousel, `pickerLayout` in config.jsonc: `coverflow` (default; big cards,
+  the side ones turned and stacked) or `strip` (minimal: tall, narrow, flat cards side by side, smaller toward
+  the edges, no names/outline/shadow). SwiftUI only, so it can be rendered on its own (ImageRenderer) to tune.
 - `Wallpapers.swift` — folder setup + one-time starter download (`WallpaperLibrary`), macOS's own picture
   wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
@@ -69,7 +74,10 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
   as backup), Neovim/LazyVim colorscheme, `prepareEditorThemes` (first-start installs).
 - `Obsidian.swift` — community themes per vault (same hybrid install), `appearance.json`.
 - `Browsers.swift` — Zen accent colour via `user.js` (off by default; next start; spaces never touched). No Firefox/Chrome on purpose.
-- `Store.swift` — `~/.config/pyralis/config.json` and `state.json`.
+- `Store.swift` — `~/.config/pyralis/config.jsonc` and `state.json`; moves an older version's `config.json` over once
+  (kept as `config.json.old`).
+- `ConfigFile.swift` — config.jsonc is JSON with comments: written once with a note per setting (grouped),
+  then only single values change in place (`set`), so people's own comments stay. Read with JSON5 on.
 - `Restore.swift` — flame › Restore Original Setup… (and `--restore`): backups back, created files
   (`created-files.json`) removed, macOS colours/light-dark/wallpaper back; `.pyralis-before-restore` safety copies.
 

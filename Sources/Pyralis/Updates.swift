@@ -2,7 +2,7 @@
 // day, because Macs mostly sleep instead of shutting down) and when you click "Check for Updates…".
 // Never on a timer: Sparkle's own automatic checks are off (SUEnableAutomaticChecks), and waking up is a
 // message macOS sends anyway, so Pyralis does nothing while it waits.
-// Those automatic checks never show a window: with `installUpdatesAutomatically` (config.json, on by
+// Those automatic checks never show a window: with `installUpdatesAutomatically` (config.jsonc, on by
 // default) the update downloads quietly and installs at a quiet moment (no Pyralis window or picker open):
 // Pyralis restarts itself in about a second. Turned off, the flame menu says "Update to …" instead.
 // Only "Check for Updates…" (you asked) shows Sparkle's windows. Every update must be signed with the project's private key (EdDSA); Info.plist holds the
@@ -61,7 +61,7 @@ final class Updates: NSObject, SPUUpdaterDelegate, SPUStandardUserDriverDelegate
         }
     }
 
-    /// config.json's `installUpdatesAutomatically` (read again whenever config.json is).
+    /// config.jsonc's `installUpdatesAutomatically` (read again whenever config.jsonc is).
     func setInstallAutomatically(_ on: Bool) {
         guard let updater = controller?.updater, updater.automaticallyDownloadsUpdates != on else { return }
         updater.automaticallyDownloadsUpdates = on

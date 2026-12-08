@@ -185,7 +185,7 @@ A few things worth knowing:
 
 | File | When | What |
 | --- | --- | --- |
-| `~/.config/pyralis/config.json` | You edit it | Your settings |
+| `~/.config/pyralis/config.jsonc` | You edit it (Pyralis only changes single values: the welcome window, Change Shortcuts…, new settings) | Your settings, as JSON with comments. An older version's `config.json` is moved into it once and kept as `config.json.old` |
 | `~/.config/pyralis/state.json` | Automatically | Your current theme and the last wallpaper per theme |
 | `~/.config/pyralis/themes/` | You add theme files | Your own themes ([theme files](themes.md)). Pyralis only reads them (and creates the folder for Open Themes Folder) |
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |

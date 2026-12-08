@@ -1,7 +1,7 @@
 // The welcome window, shown on the very first start (before any downloads or theme installs), and again
 // any time from the menu bar (flame › Welcome…). It shows the shortcuts and the menu bar icon, lists the
 // apps a theme will change (only the ones on this Mac, each with a tick), and offers Launch at Login.
-// "Start" (or closing the window) saves the ticks to config.json, then the window is destroyed.
+// "Start" (or closing the window) saves the ticks to config.jsonc, then the window is destroyed.
 
 import AppKit
 import ServiceManagement
@@ -204,7 +204,7 @@ struct WelcomeView: View {
 
     private var footer: some View {
         HStack {
-            note(Text("You can change all of this later in config.json."))
+            note(Text("You can change all of this later in config.jsonc."))
             Spacer()
             Button(action: start) {
                 Text("Start using Pyralis")
