@@ -160,8 +160,36 @@ How to find the names:
 | **Ghostty** | `ghostty +list-themes` in Terminal. Leave it out and Pyralis makes a Ghostty theme from your colours. |
 | **bat** | `bat --list-themes` in Terminal. |
 | **Neovim** | `colorscheme`: what you'd type after `:colorscheme`. `plugin`: the GitHub repo it comes from (`owner/name`), if it isn't built into Neovim or LazyVim. |
-| **Obsidian** | `"obsidian": { "name": "…", "repo": "owner/name" }`: a community theme's name and GitHub repo, from Settings › Appearance › Themes › Manage. |
-| **OmniShell** | `"omnishell": "…"`: one of the bar's own theme names, like `nord` or `tokyo-night`. |
+| **Obsidian** | `"obsidian": { "name": "…", "repo": "owner/name" }`: any community theme, also little-known ones. `name` exactly as Obsidian's theme browser shows it (Settings › Appearance › Themes › Manage), `repo` the GitHub repo it comes from. |
+| **OmniShell** | `"omnishell": "…"`: one of the bar's own themes (right now: catppuccin, dracula, everforest, gruvbox, kanagawa, monolith, nord, rose-pine, tokyo-night). Anything else: leave it out for the plain macOS look. |
+
+### How the names connect
+
+A name isn't a search: it has to match something real, or Pyralis can't use it.
+
+- **Ghostty, bat and OmniShell** come with their own list of themes. The name must be on that list.
+  (Ghostty also uses a theme you put in `~/.config/ghostty/themes/` yourself.)
+- **VS Code, Neovim and Obsidian** can get a theme from the internet, so you give two things: *where it
+  comes from* (`extension`, `plugin`, `repo`) and *its name* there. When you pick your theme, Pyralis
+  downloads it first (for Obsidian: the theme's `manifest.json` and `theme.css` from that GitHub repo,
+  into every vault), then switches to it.
+
+**A light theme in an app** is often the same theme in light mode. With `"light": true`, Pyralis
+switches Obsidian to light mode too. Here's Flexoki Light as an example. Obsidian has one "Flexoki"
+theme for light and dark, while Ghostty and Neovim have a separate light one:
+
+```json
+"light": true,
+"apps": {
+  "ghostty": ["Flexoki Light"],
+  "neovim": { "colorscheme": "flexoki-light", "plugin": "kepano/flexoki-neovim", "pluginName": "flexoki" },
+  "obsidian": { "name": "Flexoki", "repo": "kepano/flexoki-obsidian" }
+}
+```
+
+A typo doesn't break anything, but the app won't look the way you wanted: VS Code uses its default
+theme, Ghostty gets one made from your colours, and Neovim and Obsidian stay as they were. For the bar,
+stick to OmniShell's list above.
 
 All the details are in [Apps](themes.md#apps).
 

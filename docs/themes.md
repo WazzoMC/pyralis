@@ -125,7 +125,7 @@ dark to match `light`.
 
 | Key | What it is | Left out |
 | --- | --- | --- |
-| `omnishell` | An OmniShell bar theme name | `"native"` (the macOS look) |
+| `omnishell` | One of OmniShell's own bar themes (currently catppuccin, dracula, everforest, gruvbox, kanagawa, monolith, nord, rose-pine, tokyo-night) | `"native"` (the macOS look) |
 | `ghostty` | Ghostty theme names to try, the first one Ghostty has wins (`ghostty +list-themes` shows them) | Pyralis writes a Ghostty theme from your `terminal` colours (`~/.config/ghostty/themes/pyralis-<id>`) |
 | `bat` | A bat theme (`bat --list-themes`) | `"ansi"`: bat uses the terminal's colours |
 | `vscode.themes` | VS Code colour theme names to try, the first one installed wins | VS Code's Default Dark Modern / Default Light Modern |
@@ -133,7 +133,7 @@ dark to match `light`.
 | `neovim.colorscheme` | A Neovim colour scheme | Neovim's own `default`, in light or dark |
 | `neovim.plugin` | The GitHub repo with that colour scheme, added to LazyVim (loaded only when used) | None (for schemes built into Neovim or LazyVim, like `tokyonight` and `catppuccin`) |
 | `neovim.pluginName` | A name for that plugin, if its repo name is unclear (`rose-pine/neovim` → `rose-pine`) | The repo's name |
-| `obsidian.name` / `.repo` | An Obsidian community theme and the GitHub repo it comes from, downloaded when you pick the theme | Obsidian's own theme |
+| `obsidian.name` / `.repo` | Any Obsidian community theme: its name exactly as Obsidian's theme browser shows it (the `name` in its `manifest.json`), and the GitHub repo it comes from. Its `manifest.json` and `theme.css` are downloaded into each vault's `.obsidian/themes/<name>/` when you pick the theme, and with `"light": true` Obsidian switches to light mode | Obsidian's own theme |
 
 ## What you can leave out
 

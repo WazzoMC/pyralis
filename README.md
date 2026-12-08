@@ -9,6 +9,7 @@
   <a href="https://github.com/WazzoMC/pyralis/releases/latest">Download</a> ·
   <a href="#install">Install</a> ·
   <a href="#everyday-use">How to use it</a> ·
+  <a href="docs/make-a-theme.md">Make a theme</a> ·
   <a href="docs/settings.md">Settings</a> ·
   <a href="docs/troubleshooting.md">Help</a>
 </p>
