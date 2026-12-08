@@ -23,6 +23,9 @@ enum ConfigFile {
             ("pickerLayout", ["How the cards are laid out:",
                               "  \"coverflow\" → big cards, the ones beside the selected card turned sideways",
                               "  \"strip\"     → minimal: a wall of tall, narrow cards side by side, no names"]),
+            ("coverflowRoundness", ["How round the card corners are, in points: 0 = square, bigger = rounder.",
+                                    "One for each layout."]),
+            ("stripRoundness", []),
             ("pickerAnimation", ["How the picker opens: \"pop\", \"fade\" or \"none\"."]),
             ("minimalPicker", ["true: hide the key hints and folder tabs until you need them."]),
             ("overlayBlur", ["How much the picker blurs what's behind it: 0 = none, 12 = soft."]),
@@ -145,6 +148,35 @@ enum ConfigFile {
     }
 
     private static func add(_ key: String, value: Any, to text: String) -> String? {
+        afterNeighbour(key, value: value, in: text) ?? beforeClosingBrace(key, value: value, in: text)
+    }
+
+    /// Next to where it belongs: right after the setting before it in the template (`pickerLayout` for
+    /// the roundness settings), if that one is in the file.
+    private static func afterNeighbour(_ key: String, value: Any, in text: String) -> String? {
+        let order = groups.flatMap(\.settings).map(\.key)
+        guard let index = order.firstIndex(of: key) else { return nil }
+        for previous in order[..<index].reversed() {
+            guard let match = settingLine(previous).firstMatch(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+            else { continue }
+            var result = text as NSString
+            let hasComma = match.range(at: 4).location != NSNotFound
+            var lineEnd = NSMaxRange(result.lineRange(for: match.range))
+            if !hasComma { // it was the last setting: it gets a comma, the new one doesn't
+                result = result.replacingCharacters(in: NSRange(location: NSMaxRange(match.range(at: 3)), length: 0), with: ",") as NSString
+                lineEnd += 1
+            }
+            let indent = result.substring(with: match.range(at: 1))
+            let note = groups.flatMap(\.settings).first { $0.key == key }?.note ?? []
+            var lines = note.map { "\(indent)// \($0)\n" }.joined() + "\(indent)\"\(key)\" : \(json(value))\(hasComma ? "," : "")"
+            if lineEnd == result.length, !result.hasSuffix("\n") { lines = "\n" + lines } else { lines += "\n" }
+            return result.replacingCharacters(in: NSRange(location: lineEnd, length: 0), with: lines)
+        }
+        return nil
+    }
+
+    /// At the end, before the closing brace.
+    private static func beforeClosingBrace(_ key: String, value: Any, in text: String) -> String? {
         let closingBrace = try! NSRegularExpression(pattern: #"^[ \t]*\}"#, options: .anchorsMatchLines)
         guard let closing = closingBrace.matches(in: text, range: NSRange(location: 0, length: (text as NSString).length)).last
         else { return nil }

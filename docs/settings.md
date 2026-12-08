@@ -33,6 +33,10 @@ its default:
   //   "coverflow" → big cards, the ones beside the selected card turned sideways
   //   "strip"     → minimal: a wall of tall, narrow cards side by side, no names
   "pickerLayout" : "coverflow",
+  // How round the card corners are, in points: 0 = square, bigger = rounder.
+  // One for each layout.
+  "coverflowRoundness" : 16,
+  "stripRoundness" : 4,
   // How the picker opens: "pop", "fade" or "none".
   "pickerAnimation" : "pop",
   // true: hide the key hints and folder tabs until you need them.
@@ -125,6 +129,8 @@ which you can delete.
 | `minimalPicker` | `false` | `true` hides the key hints and the folder tabs until you need them: the hints show when you move the mouse to the bottom of the picker, the tabs for a moment after ↑ or ↓, or when the mouse comes near them. |
 | `pickerAnimation` | `"pop"` | How the picker opens and closes. `"pop"` grows it in with a little spring, `"fade"` just fades it, `"none"` shows it instantly. With Reduce motion on, `"pop"` becomes a fade. |
 | `pickerLayout` | `"coverflow"` | How the pickers show their cards. `"coverflow"`: big cards, the ones beside the selected card turned sideways and stacked. `"strip"`: minimal, a wall of tall, narrow cards side by side, getting smaller toward the edges, with no names or outline (the one in the middle is the selected one). |
+| `coverflowRoundness` | `16` | How round the card corners are in the cover flow, in points. `0` = square corners, higher = rounder. |
+| `stripRoundness` | `4` | The same for the strip (`pickerLayout` `"strip"`). |
 | `transition` | `"shuffle"` | Which wallpaper transition to use: `"shuffle"`, `"grow-left"`, `"grow-center"`, `"wave"`, `"circle"` or `"none"`. |
 | `transitionFrom` | `"left"` | Only for `"circle"`: where the circle starts. `"left"`, `"right"`, `"top"`, `"bottom"`, `"center"` or `"cursor"` (wherever your mouse is). |
 | `transitionDuration` | `0.8` | Only for `"circle"`: how many seconds it takes. Anything from `0.2` to `3`. |
@@ -258,6 +264,16 @@ Instead of the cover flow (the default), the pickers show a calm wall of tall, n
 side, flat, with nearly square corners, getting smaller toward the edges of the screen. No wallpaper
 names and no outline: the card in the middle is the selected one. Put `"coverflow"` back for the big
 cards.
+
+### Rounder or squarer cards
+
+```json
+"coverflowRoundness" : 24,
+"stripRoundness" : 12,
+```
+
+Each layout has its own setting, in points: `0` gives square corners, higher numbers rounder ones
+(the defaults are `16` for the cover flow and `4` for the strip).
 
 ### A cleaner, minimal picker
 

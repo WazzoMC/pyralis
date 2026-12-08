@@ -71,6 +71,9 @@ struct PyralisConfig: Codable {
     /// How the pickers lay out their cards: "coverflow" (big cards, the side ones turned and stacked) or
     /// "strip" (minimal: a wall of tall, narrow, flat cards side by side, no names or outline).
     var pickerLayout = "coverflow"
+    /// How round the picker cards' corners are, in points (0 = square), for each layout.
+    var coverflowRoundness = Double(CarouselStyle.coverflow.defaultCornerRadius)
+    var stripRoundness = Double(CarouselStyle.strip.defaultCornerRadius)
     /// Hide the key hints and folder tabs until you need them: the hints show when the mouse comes near
     /// the bottom, the tabs after ↑/↓ or when the mouse comes near them. Off by default, so new people
     /// see the keys.
@@ -122,6 +125,8 @@ struct PyralisConfig: Codable {
         overlayDim = try c.decodeIfPresent(Bool.self, forKey: .overlayDim) ?? overlayDim
         pickerAnimation = try c.decodeIfPresent(String.self, forKey: .pickerAnimation) ?? pickerAnimation
         pickerLayout = try c.decodeIfPresent(String.self, forKey: .pickerLayout) ?? pickerLayout
+        coverflowRoundness = try c.decodeIfPresent(Double.self, forKey: .coverflowRoundness) ?? coverflowRoundness
+        stripRoundness = try c.decodeIfPresent(Double.self, forKey: .stripRoundness) ?? stripRoundness
         minimalPicker = try c.decodeIfPresent(Bool.self, forKey: .minimalPicker) ?? minimalPicker
         transition = try c.decodeIfPresent(String.self, forKey: .transition) ?? transition
         transitionFrom = try c.decodeIfPresent(String.self, forKey: .transitionFrom) ?? transitionFrom

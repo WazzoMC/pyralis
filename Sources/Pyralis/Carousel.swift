@@ -20,7 +20,8 @@ enum CarouselStyle: String {
     var themeSize: CGSize { self == .strip ? CGSize(width: 196, height: 460) : CGSize(width: 300, height: 440) }
 
     // How the cards look in this style.
-    var cornerRadius: CGFloat { self == .strip ? 4 : 16 }
+    /// Corner roundness in points (0 = square). Changeable in config.jsonc: coverflowRoundness, stripRoundness.
+    var defaultCornerRadius: CGFloat { self == .strip ? 4 : 16 }
     /// An accent-coloured outline around the selected card.
     var outlinesSelection: Bool { self == .coverflow }
     /// The wallpaper's name on the selected card.

@@ -139,6 +139,7 @@ struct OverlayRoot: View {
                                      width: size.width, height: size.height)
                     }
                 }
+                .environment(\.cardCornerRadius, cornerRadius)
                 .id(model.scopeIndex) // new folder → fresh carousel
             }
         case .themes:
@@ -152,10 +153,18 @@ struct OverlayRoot: View {
                           isActive: theme.id == model.store.state.theme && !model.store.state.restored,
                           style: layout, width: size.width, height: size.height)
             }
+            .environment(\.cardCornerRadius, cornerRadius)
         }
     }
 
     private var layout: CarouselStyle { CarouselStyle(setting: model.store.config.pickerLayout) }
+
+    /// The cards' corner roundness from config.jsonc (coverflowRoundness or stripRoundness), 0 = square.
+    private var cornerRadius: CGFloat {
+        let config = model.store.config
+        let value = layout == .strip ? config.stripRoundness : config.coverflowRoundness
+        return CGFloat(min(max(value, 0), 100))
+    }
 }
 
 extension View {
@@ -173,20 +182,44 @@ extension View {
 
 // MARK: Cards
 
-extension View {
-    /// A card's corners, outline and shadow, the way the carousel style wants them: cover flow has
-    /// rounded corners, a soft shadow and an accent outline on the selected card; the strip is flat,
-    /// with near-square corners and nothing around the cards.
-    func cardChrome(_ style: CarouselStyle, isCenter: Bool, accent: Color,
-                    idle: Color = .white.opacity(0.08)) -> some View {
-        let shape = RoundedRectangle(cornerRadius: style.cornerRadius, style: .continuous)
+/// The cards' corner roundness, set once on the carousel (from config.jsonc) and read by every card.
+private struct CardCornerRadiusKey: EnvironmentKey {
+    static let defaultValue: CGFloat = CarouselStyle.coverflow.defaultCornerRadius
+}
+
+extension EnvironmentValues {
+    var cardCornerRadius: CGFloat {
+        get { self[CardCornerRadiusKey.self] }
+        set { self[CardCornerRadiusKey.self] = newValue }
+    }
+}
+
+/// A card's corners, outline and shadow, the way the carousel style wants them: cover flow has a soft
+/// shadow and an accent outline on the selected card; the strip is flat, with nothing around the cards.
+/// The corner roundness comes from config.jsonc.
+private struct CardChrome: ViewModifier {
+    let style: CarouselStyle
+    let isCenter: Bool
+    let accent: Color
+    let idle: Color
+    @Environment(\.cardCornerRadius) private var cornerRadius
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         let outlined = isCenter && style.outlinesSelection
-        return self
+        content
             .clipShape(shape)
             .overlay(shape.strokeBorder(outlined ? accent : (style.outlinesSelection ? idle : .clear),
                                         lineWidth: outlined ? 2 : 1))
             .shadow(color: .black.opacity(style.hasShadow ? (isCenter ? 0.55 : 0.25) : 0),
                     radius: style.hasShadow ? (isCenter ? 26 : 8) : 0, y: style.hasShadow ? 12 : 0)
+    }
+}
+
+extension View {
+    func cardChrome(_ style: CarouselStyle, isCenter: Bool, accent: Color,
+                    idle: Color = .white.opacity(0.08)) -> some View {
+        modifier(CardChrome(style: style, isCenter: isCenter, accent: accent, idle: idle))
     }
 }
 

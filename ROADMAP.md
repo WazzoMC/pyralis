@@ -349,7 +349,8 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
 - [x] Picker layouts (8 Dec 2026, not planned, asked for): `pickerLayout` in config.jsonc, `Carousel.swift`.
   `"coverflow"` (default, as before) or `"strip"`: a minimal wall of tall, narrow, flat cards (172×460,
   corner radius 4) side by side, 6 pt apart, a staircase toward the edges (selected 1, neighbours 0.86, then ×0.9 per step, min 0.36), no
-  names, outline or shadow; copied from a reference screenshot. Tuned with an ImageRenderer preview.
+  names, outline or shadow; copied from a reference screenshot. Corner roundness per layout: `coverflowRoundness`
+  (16) and `stripRoundness` (4); a new setting is added next to its neighbour in an existing config.jsonc. Tuned with an ImageRenderer preview.
 - [x] Esc stopped working after a screenshot (8 Dec 2026): macOS gave the keyboard to the app behind the
   picker. While open, `Overlay.swift` takes it back when another app activates and the mouse is on the
   picker's screen (other screens keep theirs; screencaptureui/Screenshot/CleanShot/Shottr left alone).
