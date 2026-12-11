@@ -44,7 +44,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let changes = ThemeChanges.find(for: theme, store: store)
             print(changes.isEmpty ? "No changes from \(theme.name)"
                   : "Changes from \(theme.name):\n" + changes.map { "  • " + $0.summary }.joined(separator: "\n"))
-            exit(0)
+            // What flame › Save Changes / Save as New would write (nothing is written here).
+            Task {
+                print("\nThe theme file it would save:\n" + (await ThemeSaver.fileText(changes, from: theme, name: nil)))
+                exit(0)
+            }
+            return
         }
         // Started from Downloads or the disk image? Offer to move to Applications first (Mover.swift).
         if AppMover.offerMove(store: store) { return } // this copy quits, the one in Applications starts
@@ -76,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             forName: NSNotification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                // Not after Restore Original Setup: that put your own colours back, until you pick a theme.
+                // Not after Restore Mac to Before Pyralis: that put your own colours back, until you pick a theme.
                 guard let store = self?.store, store.theme.auto, !store.state.restored else { return }
                 Applier.followAppearance(store.theme, config: store.config)
             }
@@ -96,7 +101,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             overlay.toggle(.wallpapers)
         } else if CommandLine.arguments.contains("--welcome") {
             showWelcome()
-        } else if CommandLine.arguments.contains("--restore") { // the same as flame › Restore Original Setup…
+        } else if CommandLine.arguments.contains("--restore") { // the same as flame › Restore Mac to Before Pyralis…
             DispatchQueue.main.async { [store] in Restore.confirmAndRun(store: store) }
         }
     }

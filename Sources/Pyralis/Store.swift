@@ -159,7 +159,7 @@ struct PyralisState: Codable {
     var editorThemes: [String] = []        // editors that already got every theme installed ("VSCodium", …)
     var welcomeShown = false               // true once the welcome window was closed
     var dontOfferMove = false              // "Don't ask again" on "Move Pyralis to Applications?"
-    var restored = false                   // true after Restore Original Setup, until a theme is applied again
+    var restored = false                   // true after Restore Mac to Before Pyralis, until a theme is applied again
 
     /// The built-in themes before 1.3 (the ones the old one-time starter download was for).
     static let themesBefore1_3 = ["catppuccin", "dracula", "everforest", "gruvbox", "kanagawa",

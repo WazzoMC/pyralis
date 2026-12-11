@@ -1,4 +1,4 @@
-// "Restore Original Setup…" (flame menu): puts back how everything was before Pyralis.
+// "Restore Mac to Before Pyralis…" (flame menu): puts back how everything was before Pyralis.
 //   • files Pyralis created from nothing → removed (or moved aside, see below); listed in created-files.json
 //   • every file Pyralis edited → its .pyralis-backup copy, which stays, so restoring works again later
 //   • macOS colours, icon style, light/dark → macos-colors.pyralis-backup.json (Applier.swift)
@@ -31,7 +31,7 @@ enum Restore {
     static func rememberWallpaperOnce() {
         guard !files.fileExists(atPath: originalWallpaper.path),
               let screen = NSScreen.main, let url = NSWorkspace.shared.desktopImageURL(for: screen) else { return }
-        let saved: [String: Any] = ["_note": "Your wallpaper before Pyralis changed it (flame › Restore Original Setup… puts it back).",
+        let saved: [String: Any] = ["_note": "Your wallpaper before Pyralis changed it (flame › Restore Mac to Before Pyralis… puts it back).",
                                     "wallpaper": url.path]
         try? files.createDirectory(at: Paths.configDir, withIntermediateDirectories: true)
         if let data = try? JSONSerialization.data(withJSONObject: saved, options: [.prettyPrinted, .withoutEscapingSlashes]) {
@@ -53,9 +53,11 @@ enum Restore {
     /// Asks first, restores, then says what happened.
     static func confirmAndRun(store: Store) {
         let alert = NSAlert()
-        alert.messageText = "Restore your original setup?"
-        alert.informativeText = "Your apps' settings, macOS's colours, light/dark mode and your wallpaper go back "
-            + "to how they were before Pyralis.\n\nThe backups stay, so you can try themes again and come back "
+        alert.messageText = "Put your Mac back to how it was before Pyralis?"
+        alert.informativeText = "This undoes everything Pyralis changed, not just one theme: your apps' settings, "
+            + "macOS's colours, light/dark mode and your wallpaper go back to how they were before you used Pyralis. "
+            + "(Just want the current theme back? Use Undo Changes in the flame menu instead.)\n\n"
+            + "Your pictures and theme files stay. The backups stay too, so you can try themes again and come back "
             + "here any time. A settings file you changed by hand since is kept next to it as \(asideSuffix)."
         alert.addButton(withTitle: "Restore")
         alert.addButton(withTitle: "Cancel")
@@ -63,7 +65,7 @@ enum Restore {
         guard alert.runModal() == .alertFirstButtonReturn else { return }
         let changed = run(store: store)
         let done = NSAlert()
-        done.messageText = changed ? "Your original setup is back" : "Nothing to restore"
+        done.messageText = changed ? "Your Mac is back to how it was before Pyralis" : "Nothing to restore"
         done.informativeText = changed
             ? "Pick a theme any time to use Pyralis again. A few apps (tmux, btop, an open Neovim) show it the next time they start."
             : "Pyralis hasn't changed anything on this Mac yet."

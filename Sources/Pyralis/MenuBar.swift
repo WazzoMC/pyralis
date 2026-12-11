@@ -18,6 +18,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
     private lazy var wallpaperItem = item("Wallpaper Picker", #selector(openWallpapers))
     private lazy var themeItem = item("Theme Picker", #selector(openThemes))
+    // Your changes as a theme (ThemeSaver.swift). Titles and whether they show are set when the menu opens.
+    private lazy var saveChangesItem = item("Save Changes…", #selector(saveChanges))
+    private lazy var undoItem = item("Undo Changes", #selector(undoChanges))
+    private lazy var saveNewItem = item("Save as New Theme…", #selector(saveAsNewTheme))
+    private lazy var resetItem = item("Undo to Original…", #selector(resetTheme))
     /// Warnings at the top of the menu (a typo in config.jsonc or a theme file, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
@@ -40,6 +45,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private func makeMenu() -> NSMenu {
         let menu = NSMenu()
         menu.delegate = self
+        menu.autoenablesItems = false // "Save Changes" is greyed out by hand when nothing changed
 
         menu.addItem(item("About Pyralis", #selector(openAbout)))
         menu.addItem(updatesItem)
@@ -50,15 +56,22 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(themeItem)
         menu.addItem(item("Change Shortcuts…", #selector(openShortcuts)))
         menu.addItem(.separator())
+        menu.addItem(saveChangesItem)
+        menu.addItem(undoItem)
+        menu.addItem(saveNewItem)
+        menu.addItem(resetItem)
+        menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
         menu.addItem(item("Open Themes Folder", #selector(openThemesFolder)))
         menu.addItem(item("Open Config File", #selector(openConfig)))
-        menu.addItem(item("Restore Original Setup…", #selector(restoreOriginal)))
         menu.addItem(.separator())
         menu.addItem(item("Welcome…", #selector(openWelcome)))
         loginItem.target = self
         menu.addItem(loginItem)
         menu.addItem(.separator())
+        // Undoes everything Pyralis did (Restore.swift): down here, away from the theme items, so it isn't
+        // mistaken for undoing one theme.
+        menu.addItem(item("Restore Mac to Before Pyralis…", #selector(restoreOriginal)))
         menu.addItem(item("Quit Pyralis", #selector(quit), key: "q", modifiers: .command))
         return menu
     }
@@ -80,6 +93,29 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         // Found by an automatic check while installing automatically is off: say so here, never in a popup.
         updatesItem.title = updates.waitingVersion.map { "Update to Pyralis \($0)…" } ?? "Check for Updates…"
         showProblems(in: menu)
+        showThemeItems()
+    }
+
+    /// "Save Changes to Ristretto…" and "Undo Changes to Ristretto" (greyed out when nothing differs from
+    /// Ristretto; their tooltips list what does), "Save as New Theme…", and "Undo to Original Ristretto…" (back
+    /// to the built-in one) only once you've saved your own version. After Restore Mac to Before Pyralis there's no current theme, so
+    /// only Save as New is there.
+    private func showThemeItems() {
+        let theme = store.theme
+        let active = !store.state.restored
+        let changes = active ? ThemeChanges.find(for: theme, store: store) : []
+        let tip = changes.isEmpty ? "Nothing differs from \(theme.name) right now" : changes.map(\.summary).joined(separator: "\n")
+        // The macOS theme isn't a file (yet): saving changes to it comes later.
+        saveChangesItem.isHidden = !active || theme.auto
+        saveChangesItem.title = "Save Changes to \(theme.name)…"
+        saveChangesItem.isEnabled = !changes.isEmpty
+        saveChangesItem.toolTip = tip
+        undoItem.isHidden = !active
+        undoItem.title = "Undo Changes to \(theme.name)"
+        undoItem.isEnabled = !changes.isEmpty
+        undoItem.toolTip = tip
+        resetItem.isHidden = !active || !ThemeSaver.canReset(theme)
+        resetItem.title = "Undo to Original \(theme.name)…"
     }
 
     /// Puts the current warnings under the title, each opening config.jsonc when clicked.
@@ -109,6 +145,12 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func openThemes() { DispatchQueue.main.async { self.overlay.toggle(.themes) } }
     /// Asks first (Restore.swift). After the menu has closed, so the dialog comes to the front.
     @objc private func restoreOriginal() { DispatchQueue.main.async { Restore.confirmAndRun(store: self.store) } }
+
+    // Your changes as a theme (ThemeSaver.swift). After the menu has closed, so the dialog comes to the front.
+    @objc private func saveChanges() { DispatchQueue.main.async { ThemeSaver.saveChanges(store: self.store) } }
+    @objc private func undoChanges() { DispatchQueue.main.async { ThemeSaver.undoChanges(store: self.store) } }
+    @objc private func saveAsNewTheme() { DispatchQueue.main.async { ThemeSaver.saveAsNew(store: self.store) } }
+    @objc private func resetTheme() { DispatchQueue.main.async { ThemeSaver.reset(store: self.store) } }
 
     /// The welcome window again: shortcuts, which apps a theme changes, Launch at Login.
     @objc private func openWelcome() { showWelcome() }

@@ -547,7 +547,7 @@ enum Appearance {
         let file = colorsBackup
         guard !FileManager.default.fileExists(atPath: file.path) else { return }
         try? FileManager.default.createDirectory(at: Paths.configDir, withIntermediateDirectories: true)
-        var saved: [String: Any] = ["_note": "Your macOS colours before Pyralis changed them. Flame › Restore Original Setup… puts them back."]
+        var saved: [String: Any] = ["_note": "Your macOS colours before Pyralis changed them. Flame › Restore Mac to Before Pyralis… puts them back."]
         for key in colorKeys {
             saved[key] = CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication,
                                                 kCFPreferencesCurrentUser, kCFPreferencesAnyHost) ?? NSNull()

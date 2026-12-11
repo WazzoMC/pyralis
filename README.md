@@ -38,7 +38,7 @@ macOS's accent and folder colours, your terminal, your code editor and more all 
 - **Light as a feather:** while it waits, it uses 0% CPU and about 12 MB of memory, less than one
   browser tab. [The numbers](#light-as-a-feather).
 - **Safe to try:** it never touches your own pictures, and keeps a copy of everything before it changes
-  it. One click on **Restore Original Setup…** puts your Mac back the way it was, any time.
+  it. One click on **Restore Mac to Before Pyralis…** puts your Mac back the way it was, any time.
 - **Free and open source** (MIT licence), and it updates itself, quietly.
 
 > In old stories, the *pyralis* was a tiny winged creature that lived inside fire. This app is the
@@ -134,9 +134,12 @@ wallpaper you last picked for that theme.
 **The flame menu** in the menu bar has both pickers, plus:
 
 - **Change Shortcuts…** to record new shortcuts by pressing them
+- **Save Changes to <theme>…**, **Undo Changes to <theme>**, **Save as New Theme…** and **Undo to Original
+  <theme>…**: changed the wallpaper, light/dark, the icon style or an app's theme by hand? Keep it in the
+  theme, undo it, or make a new theme of it ([more](docs/themes.md#save-your-changes-as-a-theme))
 - **About Pyralis** and **Check for Updates…**
 - **Open Wallpaper Folder**, **Open Themes Folder** (your own themes) and **Open Config File** (your settings)
-- **Restore Original Setup…** puts back how everything was before Pyralis (see below)
+- **Restore Mac to Before Pyralis…** (at the bottom) undoes everything Pyralis changed, not just one theme (see below)
 - **Welcome…** to change which apps a theme changes
 - **Launch at Login** and **Quit Pyralis**
 - A **warning** at the top if something's wrong, like a typo in your settings or a shortcut another
@@ -160,7 +163,7 @@ wallpaper you last picked for that theme.
 Only apps that are on your Mac are touched, and you choose which ones in the welcome window. Before
 Pyralis changes an app's settings file the first time, it keeps a copy next to it (`.pyralis-backup`).
 
-**Changed your mind?** Flame → **Restore Original Setup…** puts back your apps' settings, macOS's
+**Changed your mind?** Flame → **Restore Mac to Before Pyralis…** puts back your apps' settings, macOS's
 colours, light/dark mode and your wallpaper, the way they were before Pyralis. The copies stay, so you
 can try themes again and restore again as often as you like. (A settings file you edited by hand in
 the meantime is kept next to it as `.pyralis-before-restore`.)
@@ -207,8 +210,8 @@ under a second, then it's idle again. [Check it yourself](docs/troubleshooting.m
 ## Privacy
 
 No account, no tracking, no analytics. Pyralis only goes online to check for updates (on GitHub), to
-download the starter wallpapers (once, and again when an update brings a new theme), and to download the themes for your code editors and Obsidian
-once. No personal information is sent.
+download the starter wallpapers (once, and again when an update brings a new theme), to download the themes for your code editors and Obsidian
+once, and to look up where an Obsidian theme comes from when you save it into a theme. No personal information is sent.
 
 ---
 
@@ -235,7 +238,7 @@ and it shows up in the picker. A palette of 13 colours is enough: follow the ste
 
 ## Uninstall
 
-1. Flame → **Restore Original Setup…** first, if you want your apps and colours back the way they were.
+1. Flame → **Restore Mac to Before Pyralis…** first, if you want your apps and colours back the way they were.
    (Otherwise they stay on the last theme.)
 2. Flame → turn off **Launch at Login**, then **Quit Pyralis**.
 3. Delete Pyralis from your Applications folder (Homebrew: `brew uninstall --cask --zap pyralis`).

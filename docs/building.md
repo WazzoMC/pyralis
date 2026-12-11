@@ -42,7 +42,7 @@ that isn't installed):
 | --- | --- |
 | `--themes`, `--wallpapers` | Opens that picker straight away |
 | `--welcome` | Opens the welcome window |
-| `--restore` | The same as flame → Restore Original Setup… |
+| `--restore` | The same as flame → Restore Mac to Before Pyralis… |
 | `--changes [theme id]` | Prints what's different on this Mac from the current theme (or the one named, like `ristretto`), the list flame → Save Changes uses, then quits without starting anything. Use the second form (the app's own file) to see what it prints |
 
 ## How a release happens

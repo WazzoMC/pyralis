@@ -100,12 +100,16 @@ extension Applier {
     /// Downloads a theme's manifest.json and theme.css from GitHub (the same files Obsidian's own
     /// theme browser installs) and puts them into each vault that doesn't have it yet.
     private static func installObsidianTheme(_ theme: ObsidianTheme, into vaults: [URL]) async -> Bool {
+        guard let repo = theme.repo else { // only in the vaults that have it already
+            logOnce("the \(theme.name) Obsidian theme has no repo to download it from, so only vaults that have it use it")
+            return false
+        }
         guard obsidianDownloads.insert(theme.name).inserted else { return false }
         defer { obsidianDownloads.remove(theme.name) }
         NSLog("Pyralis: downloading the \(theme.name) Obsidian theme")
         var files: [String: Data] = [:]
         for file in ["manifest.json", "theme.css"] {
-            guard let url = URL(string: "https://raw.githubusercontent.com/\(theme.repo)/HEAD/\(file)"),
+            guard let url = URL(string: "https://raw.githubusercontent.com/\(repo)/HEAD/\(file)"),
                   let (data, response) = try? await URLSession.shared.data(from: url),
                   (response as? HTTPURLResponse)?.statusCode == 200, !data.isEmpty else {
                 NSLog("Pyralis: couldn't download the \(theme.name) Obsidian theme (offline?)")

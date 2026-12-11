@@ -203,7 +203,7 @@ A few things worth knowing:
 | --- | --- | --- |
 | `~/.config/pyralis/config.jsonc` | You edit it (Pyralis only changes single values: the welcome window, Change Shortcuts…, new settings) | Your settings, as JSON with comments. An older version's `config.json` is moved into it once and kept as `config.json.old` |
 | `~/.config/pyralis/state.json` | Automatically | Your current theme and the last wallpaper per theme |
-| `~/.config/pyralis/themes/` | You add theme files | Your own themes ([theme files](themes.md)). Pyralis only reads them (and creates the folder for Open Themes Folder) |
+| `~/.config/pyralis/themes/` | You add theme files, or flame → Save Changes / Save as New Theme | Your own themes ([theme files](themes.md)). Pyralis writes one only when you save changes into a theme (an existing one of yours is kept once as `<theme>.json.pyralis-backup`), and Undo to Original … moves your version of a built-in theme to the Bin |
 | `~/.config/omniwm/shell/<profile>/shell.toml` | Applying a theme | The `theme = "..."` line |
 | `~/.config/omniwm/settings.toml` | Applying a theme | The border colour values |
 | `~/.config/ghostty/config` | Applying a theme | The `theme = ...` line |
@@ -231,9 +231,9 @@ A few things worth knowing:
 | macOS's global settings (`defaults read -g`) | Applying a theme | `AppleAccentColor`, `AppleAquaColorVariant`, `AppleHighlightColor`, and through macOS's own icon settings `AppleIconAppearanceTheme` / `AppleIconAppearanceTintColor` / `AppleIconAppearanceCustomTintColor`. Your originals (and your light/dark setting) are saved once first to `~/.config/pyralis/macos-colors.pyralis-backup.json` |
 | `~/.config/pyralis/original-wallpaper.pyralis-backup.json` | Setting a wallpaper the first time | The wallpaper you had before, for Restore |
 | `~/.config/pyralis/created-files.json` | Creating a file that wasn't there | The list of files Pyralis created, so Restore can remove them again |
-| `<file>.pyralis-before-restore` | Restore Original Setup | The file as it was just before restoring, in case you had edited it by hand |
+| `<file>.pyralis-before-restore` | Restore Mac to Before Pyralis | The file as it was just before restoring, in case you had edited it by hand |
 | `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist` | Setting a wallpaper, if another Space still has an old one (`wallpaperAllSpaces`) | macOS's own wallpaper settings: every Space is pointed at the new picture, then macOS's wallpaper process is restarted to reload them. The original is backed up once to `~/.config/pyralis/wallpaper-store.pyralis-backup.plist`. |
-| `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added, plus the starter pictures for a new built-in theme whose folder is empty; your pictures are never touched. |
+| `~/Pictures/pyralis-wallpapers` | First start | Created, and the starter wallpapers are downloaded into it once. Later only missing theme folders are added, plus the starter pictures for a new built-in theme whose folder is empty, and a copy of your wallpaper when you save it into a theme (Save Changes / Save as New Theme; never replacing a file); your pictures are never touched. |
 | `~/Library/Caches/Pyralis/thumbnails` | Automatically | Small preview images, safe to delete |
 
 Pyralis only changes those specific lines and leaves the rest of each file alone. **Before it
@@ -242,7 +242,7 @@ to it** as `<file>.pyralis-backup`. To undo everything, copy the backup over the
 
 ## Undo everything
 
-**The easy way: flame → Restore Original Setup…** (or `open -a Pyralis --args --restore`). After you
+**The easy way: flame → Restore Mac to Before Pyralis…** (or `open -a Pyralis --args --restore`). After you
 confirm, Pyralis:
 
 - puts every `.pyralis-backup` copy back over its file (the copies stay, so you can restore again later),

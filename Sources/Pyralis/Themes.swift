@@ -251,10 +251,11 @@ extension ThemeDef {
 }
 
 /// An Obsidian community theme: its name (also its folder name in <vault>/.obsidian/themes/) and the
-/// GitHub repo its manifest.json and theme.css come from.
+/// GitHub repo its manifest.json and theme.css come from. Without a repo (a theme saved from a vault when
+/// its repo couldn't be found) it's only used in vaults that already have it.
 struct ObsidianTheme: Hashable, Codable {
     let name: String
-    let repo: String
+    let repo: String?
 }
 
 /// A Neovim plugin with colour schemes: its GitHub repo ("rebelot/kanagawa.nvim") and, if lazy.nvim's

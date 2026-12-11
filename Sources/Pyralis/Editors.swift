@@ -142,9 +142,13 @@ extension Applier {
     struct EditorChoice {
         let editor: String       // "VS Code"
         let value: String        // workbench.colorTheme
-        let extensionID: String? // the extension that colour theme comes from (nil: built in)
         let openVSX: Bool        // VSCodium, Cursor
         let expected: String     // what picking the theme sets
+        let extensions: URL      // the editor's extensions folder
+
+        /// The extension that colour theme comes from (nil: built into the editor). Reads every installed
+        /// extension's package.json, so only asked when saving, not each time the menu opens.
+        var extensionID: String? { colorThemeOwners(in: extensions)[value] }
     }
 
     /// Every editor you have with a colour theme set. Not for the macOS theme: there the editor follows
@@ -157,13 +161,13 @@ extension Applier {
                   let json = (try? JSONSerialization.jsonObject(with: data, options: .json5Allowed)) as? [String: Any],
                   let value = json["workbench.colorTheme"] as? String, !value.isEmpty else { return nil }
             let expected = installedTheme(theme, in: editor) ?? (theme.light ? "Default Light Modern" : "Default Dark Modern")
-            let owner = colorThemeOwners(in: Paths.home.appendingPathComponent(editor.extensions))[value]
-            return EditorChoice(editor: editor.name, value: value, extensionID: owner, openVSX: editor.openVSX, expected: expected)
+            return EditorChoice(editor: editor.name, value: value, openVSX: editor.openVSX, expected: expected,
+                                extensions: Paths.home.appendingPathComponent(editor.extensions))
         }
     }
 
     /// Colour theme (its settings value or label) → the id of the extension it comes from ("publisher.name").
-    private static func colorThemeOwners(in folder: URL) -> [String: String] {
+    nonisolated private static func colorThemeOwners(in folder: URL) -> [String: String] {
         var found: [String: String] = [:]
         let extensions = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         for extensionFolder in extensions {

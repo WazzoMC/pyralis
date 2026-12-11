@@ -283,7 +283,7 @@ private struct ThemeFile: Decodable {
                 throw ThemeFileProblem("Theme file \"\(check.file)\": \"apps.obsidian.name\" can't contain / or start with a dot")
             }
             return ObsidianTheme(name: folder,
-                                 repo: try check.word(theme.repo, "apps.obsidian.repo", pattern: Self.repo, like: "catppuccin/obsidian"))
+                                 repo: try theme.repo.map { try check.word($0, "apps.obsidian.repo", pattern: Self.repo, like: "catppuccin/obsidian") })
         }
 
         return ThemeDef(id: id, name: name, omnishell: omnishell, ghostty: ghostty,

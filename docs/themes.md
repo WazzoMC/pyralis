@@ -153,7 +153,7 @@ dark to match `light`.
 | `neovim.colorscheme` | A Neovim colour scheme | Neovim's own `default`, in light or dark |
 | `neovim.plugin` | The GitHub repo with that colour scheme, added to LazyVim (loaded only when used) | None (for schemes built into Neovim or LazyVim, like `tokyonight` and `catppuccin`) |
 | `neovim.pluginName` | A name for that plugin, if its repo name is unclear (`rose-pine/neovim` → `rose-pine`) | The repo's name |
-| `obsidian.name` / `.repo` | Any Obsidian community theme: its name exactly as Obsidian's theme browser shows it (the `name` in its `manifest.json`), and the GitHub repo it comes from. Its `manifest.json` and `theme.css` are downloaded into each vault's `.obsidian/themes/<name>/` when you pick the theme, and with `"light": true` Obsidian switches to light mode | Obsidian's own theme |
+| `obsidian.name` / `.repo` | Any Obsidian community theme: its name exactly as Obsidian's theme browser shows it (the `name` in its `manifest.json`), and the GitHub repo it comes from (without `repo`, only vaults that already have the theme use it). Its `manifest.json` and `theme.css` are downloaded into each vault's `.obsidian/themes/<name>/` when you pick the theme, and with `"light": true` Obsidian switches to light mode | Obsidian's own theme |
 
 ## What you can leave out
 
@@ -171,6 +171,42 @@ Everything but `palette` has a default, worked out from it:
 | `apps` | See [Apps](#apps) |
 
 You can also leave out parts of a group: `"colors": { "accent": "#FF0000" }` only changes the accent.
+
+## Save your changes as a theme
+
+You don't have to write theme files by hand. Pick a theme, then change things the usual way: another
+wallpaper, light or dark, the accent or highlight colour, the icon style in System Settings › Appearance,
+another theme in Ghostty, VS Code or Obsidian, another OmniShell bar theme. The flame menu then offers:
+
+- **Save Changes to <theme>…** (greyed out while nothing differs; hover it to see what does). It lists
+  your changes and saves them into the theme, so picking it again gives you them. For a built-in theme this
+  writes your own version, `<theme>.json` in your themes folder.
+- **Undo Changes to <theme>** (also greyed out while nothing differs) undoes what you changed since picking
+  the theme or since your last save, wallpaper included: the same as picking it again.
+- **Save as New Theme…** asks for a name and makes a new theme: the current one with your changes, and the
+  wallpaper on your main screen in its own new wallpaper folder. It's then your current theme and in the picker.
+- **Undo to Original <theme>…** (once you've saved changes to a built-in theme) moves your version to the
+  Bin, so the theme is back to how it came with Pyralis, with its first wallpaper.
+
+Not the same as **Restore Mac to Before Pyralis…** at the bottom of the menu: that undoes everything
+Pyralis ever changed on your Mac, for every theme ([what it does](what-pyralis-changes.md#undo-everything)).
+
+What it notices: the wallpaper on the main screen (the one with the menu bar), everything on System
+Settings › Appearance, and the OmniShell, Ghostty, VS Code / VSCodium / Cursor and Obsidian themes, for the
+apps a theme changes (the [`applyX` settings](settings.md)). The apps Pyralis colours from the palette
+(Kitty, WezTerm, Alacritty, Starship, fzf, btop, tmux…) keep the theme's colours, and so does Neovim.
+
+Good to know:
+
+- The wallpaper is **copied** into the theme's folder if it isn't there already. The original stays
+  where it is, and a different picture with the same name is never replaced. Live and video wallpapers
+  can't be saved.
+- A theme you saved over that was your own file is kept once as `<theme>.json.pyralis-backup`. Its
+  comments aren't kept in the new version.
+- Ghostty's "light and dark" pair (`light:…,dark:…`) is saved as the half that matches the theme.
+- An Obsidian theme is saved with the GitHub repo it comes from, looked up in Obsidian's list of community
+  themes. If that can't be found (offline), the theme is only used in vaults that already have it.
+- Saving changes to the macOS theme itself isn't possible yet; Save as New Theme works from it.
 
 ## Colours other apps can read
 

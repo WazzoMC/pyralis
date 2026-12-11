@@ -355,8 +355,23 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     macOS theme, where the editor follows the Mac), Obsidian (last-used vault). Only `applyX` apps. Not read:
     palette-coloured apps, Neovim, bat. Test: `Pyralis --changes [theme id]` (docs/building.md). On Alex's
     Mac on the macOS theme it found exactly his four changes (wallpaper, Dark, Dark icons, Obsidian Minimal).
-  - [ ] 3. The three menu items (theme file written, name window, wallpaper copied into the theme's folder,
-    never touching the original; Reset).
+  - [x] 3. The three menu items (11 Dec 2026, `ThemeSaver.swift`, MenuBar.swift). Save Changes is greyed
+    out while nothing differs (tooltip lists what does); Reset only shows over a saved version of a built-in
+    theme (to the Bin, remembered wallpaper forgotten, original applied). The file = the theme's own file
+    (yours → built-in → macOS from code via `ThemeJSON.dictionary`) + only the changed values, loaded with
+    `ThemeLibrary.load` from a temporary folder before it's written; yours kept once as `.pyralis-backup`.
+    Wallpaper: already in the folder → remembered, else copied in (" 2" for a different file with the same
+    name). Ghostty's light/dark pair → the matching half. VS Code: your theme first, the theme's own as
+    fallback, + the extension it comes from (read only when saving). Obsidian: repo from Pyralis's themes or
+    Obsidian's community-css-themes.json (one download when saving); `apps.obsidian.repo` is now optional.
+    Afterwards the theme is applied once (no wallpaper change) for the colour exports and hooks.
+    Dry run: `Pyralis --changes [id]` also prints the file it would save.
+    Alex's live test (11 Dec 2026): Save as New from the macOS theme worked, Save Changes greyed out right
+    after (no false alarms). He found Restore Original Setup confusing next to them (sounds like it resets the
+    theme). Decided with him: two buttons for two things: **Undo Changes to <theme>** (unsaved changes) (applies the theme again with its wallpaper, greyed
+    out when nothing differs; also for the macOS theme) and **Undo to Original <theme>…** (was Reset … to
+    Original…, back to the built-in one), and the whole-Mac one renamed **Restore Mac to Before
+    Pyralis…**, moved down next to Quit, its dialog saying it's everything, not one theme.
   - [ ] 4. The same for the macOS theme (it's in code, not a file).
   - [ ] 5. Test, docs (incl. CLAUDE.md's pictures rule: Pyralis may now add a copy), roadmap.
 - [x] add Janky borders, sketchy bar, etc... → done as **v1.2, colour exports** (below), 8 Dec 2026.

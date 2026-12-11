@@ -10,8 +10,9 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - **People's pictures are sacred.** Wallpapers come from `~/Pictures/pyralis-wallpapers/<theme id>/`
   (`wallpaperRoot`). The app may only *create* missing folders there and add the starter set from
   `WazzoMC/pyralis-wallpapers` to a built-in theme's folder that's empty, once per theme (state.json
-  `starterThemes`; on first start, and when an update brings a new theme), never replacing a file. Never change, move or
-  delete a picture, there or anywhere else.
+  `starterThemes`; on first start, and when an update brings a new theme), never replacing a file, and add a
+  copy of the wallpaper on screen to a theme's folder when you save it into that theme (flame › Save Changes /
+  Save as New Theme; also never replacing a file). Never change, move or delete a picture, there or anywhere else.
 - Before changing anyone's config file the first time, keep a `.pyralis-backup` copy next to it.
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
 - The maintainer runs git themselves: give them the commands, don't run git add/commit/push/tag. Never add
@@ -33,7 +34,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `HotKeys.swift` — Carbon `RegisterEventHotKey` / `UnregisterEventHotKey`.
 - `Shortcuts.swift` — reads shortcut settings like "hyper+shift+b" (key codes, menu symbols).
 - `Welcome.swift` — welcome window (first start, and flame › Welcome…; a normal movable window): shortcuts, apps a theme changes (ticks → applyX), Launch at Login.
-- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, Change Shortcuts…, wallpaper folder, themes folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
+- `MenuBar.swift` — flame icon + dropdown (About, warnings, pickers, Change Shortcuts…, Save Changes / Undo Changes / Save as New Theme / Undo to Original (ThemeSaver), wallpaper folder, themes folder, config file, Welcome…, Launch at Login via `SMAppService`, quit).
 - `ShortcutRecorder.swift` — Change Shortcuts… window: click a shortcut, press keys → config.json. Local NSEvent monitor only while recording; Pyralis's hotkeys are unregistered meanwhile.
 - `Updates.swift` — Sparkle 2.10.1 (pinned): check at start, after wake from sleep (at most once a day,
   NSWorkspace.didWakeNotification + one 60 s delay) and flame › Check for Updates…; never a repeating
@@ -80,6 +81,12 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
   contract (names may be added, never renamed/removed), written as `~/.config/pyralis/colors/colors.{sh,lua,json,css}`
   from `applyFixedColors`; SketchyBar `--reload` and JankyBorders' live active colour (only when running);
   what happens to them after Restore. Never edits sketchybarrc/bordersrc.
+- `ThemeChanges.swift` — what differs on the Mac from the current theme (main screen's wallpaper, Appearance via
+  `Appearance.current()`, OmniShell, Ghostty, VS Code & co. + their extension, Obsidian), only when the flame menu
+  opens; `Pyralis --changes [id]` prints it and the file a save would write.
+- `ThemeSaver.swift` — flame › Save Changes to <theme>… / Undo Changes to <theme> / Save as New Theme… / Undo to Original <theme>…: theme
+  file = the theme's own file + the changes (checked by loading it before writing), wallpaper copied into the
+  theme's folder; `ThemeJSON` writes theme files in the documented order.
 - `Hooks.swift` — `Commands` (background process with a time limit, result on the main thread, `ifRunning`)
   and `Hooks` (`onThemeChange` from config.jsonc only: after every theme change and after Restore, failures →
   flame-menu warnings).
@@ -88,7 +95,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
   (kept as `config.json.old`).
 - `ConfigFile.swift` — config.jsonc is JSON with comments: written once with a note per setting (grouped),
   then only single values change in place (`set`), so people's own comments stay. Read with JSON5 on.
-- `Restore.swift` — flame › Restore Original Setup… (and `--restore`): backups back, created files
+- `Restore.swift` — flame › Restore Mac to Before Pyralis… (was Restore Original Setup) (and `--restore`): backups back, created files
   (`created-files.json`) removed, macOS colours/light-dark/wallpaper back; `.pyralis-before-restore` safety copies.
 
 ## Gotchas of the apps Pyralis edits

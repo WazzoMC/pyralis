@@ -20,7 +20,7 @@ JankyBorders want them. `colors.json` and `colors.css` use `#RRGGBB`.
 
 **Your configs stay yours.** Pyralis never edits `sketchybarrc`, `bordersrc` or any other config for
 this. A config opts in by reading the file and keeps its own colours as a fallback. So if the file isn't
-there (Pyralis isn't installed, or you used Restore Original Setup), everything still works, just in
+there (Pyralis isn't installed, or you used Restore Mac to Before Pyralis), everything still works, just in
 your own colours.
 
 ## The names
@@ -230,12 +230,12 @@ Each command gets these environment variables:
 | `PYRALIS_NAME` | Its name, like `Nord` |
 | `PYRALIS_LIGHT` | `1` for a light theme (or the macOS theme in light mode), otherwise `0` |
 | `PYRALIS_COLORS` | The folder with the colour files: `~/.config/pyralis/colors` |
-| `PYRALIS_RESTORED` | `1` only after Restore Original Setup (see below) |
+| `PYRALIS_RESTORED` | `1` only after Restore Mac to Before Pyralis (see below) |
 
 ## Turning it off, and Restore
 
 - `"applyColorExports": false` stops writing the files (the last ones stay until you delete them).
-- **flame › Restore Original Setup…** removes the colour files (they're in Pyralis's list of files it
+- **flame › Restore Mac to Before Pyralis…** removes the colour files (they're in Pyralis's list of files it
   created). Then SketchyBar reloads, JankyBorders runs your own `bordersrc` again, and your
   `onThemeChange` commands run one last time with `PYRALIS_RESTORED=1` and no colour files, so a script
   can switch back to its own colours too. A config that reads the files with a fallback is back on your
