@@ -452,6 +452,13 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   Monolith had no VS Code theme (Dark Modern): first Matte Black, then (Alex prefers black and white)
   Monochromator Dark Plain (beem.monochromator, on both stores): grey code, colour only for errors, diffs, debugging.
 
+## v1.4 — make themes your own ✅ (done 11 Dec 2026, released as v1.4.0)
+Everything ticked in the v1.x list since v1.3.0: saving your changes as a theme (Save Changes / Undo
+Changes / Save as New Theme / Undo to Original / Delete, also for the macOS theme), theme files that set all
+of System Settings › Appearance, Restore Original Setup renamed Restore Mac to Before Pyralis, scrolling
+through the pickers, Vim keys + `pickerKeys`, starter wallpapers for new themes after an update, and the
+config.jsonc hand-edit fix. Release notes: `.github/release-notes/v1.4.0.md`.
+
 ## v1.2 — colour exports ✅ (done 8 Dec 2026, released as v1.2.0)
 A modular colour system, like pywal/matugen on Linux: Pyralis publishes the current theme's colours and
 any app or script imports them, without Pyralis editing that app's config. Next to the per-app targets,

@@ -155,4 +155,5 @@ Work through its items **in the order they're listed**; if one is skipped, say s
 - Released so far: v0.4.0 (28 Nov 2026), v0.5.0 (29 Nov 2026, the first release built and published by GitHub),
   v1.0.0 (30 Nov 2026, the public release: macOS theme, Restore Original Setup, Option+B),
   v1.1.0 (3 Dec 2026, Change Shortcuts…), v1.2.0 (8 Dec 2026, colour exports + onThemeChange, themes as files, strip layout),
-  v1.3.0 (8 Dec 2026, 7 new themes + new starter wallpapers, openVSXExtension).
+  v1.3.0 (8 Dec 2026, 7 new themes + new starter wallpapers, openVSXExtension),
+  v1.4.0 (11 Dec 2026, save your changes as a theme / undo / delete, scroll through the pickers, Vim keys).
