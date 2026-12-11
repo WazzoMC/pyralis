@@ -139,7 +139,11 @@ enum Applier {
         Appearance.backUpColorsOnce() // before light/dark or any colour changes, for Restore
         if config.applyBorders { setBorders(theme) }
         if config.applyAppearance {
-            if theme.auto { Appearance.setAutomatic() } else { Appearance.set(dark: !theme.light) }
+            switch theme.look.mode {
+            case .auto: Appearance.setAutomatic()
+            case .light: Appearance.set(dark: false)
+            case .dark: Appearance.set(dark: true)
+            }
         }
         if config.applyMacColors { Appearance.setColors(theme) }
         // These follow the macOS theme's light/dark Auto by themselves.
@@ -431,36 +435,38 @@ enum Appearance {
 
     // MARK: Colours (System Settings › Appearance)
 
-    /// Accent colour ("Color"), text highlight colour, and the icon, widget & folder colour.
-    /// Accent and highlight are ordinary settings; after changing them Pyralis sends the same
-    /// "colours changed" notice System Settings sends, so open apps recolour straight away.
+    /// Accent colour ("Color"), text highlight colour, and the icon & widget style and colour: the
+    /// theme's `look` (Themes.swift). Accent and highlight are ordinary settings; after changing them
+    /// Pyralis sends the same "colours changed" notice System Settings sends, so open apps recolour straight away.
     static func setColors(_ theme: ThemeDef) {
         let global = kCFPreferencesAnyApplication // the same place as `defaults write -g`
         backUpColorsOnce()
         func write(_ key: String, _ value: CFPropertyList?) { // nil removes it: back to macOS's default
             CFPreferencesSetValue(key as CFString, value, global, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         }
-        if theme.mac.system {
-            // Apple's defaults are "no value": Multicolor accent, blue controls, automatic highlight.
-            ["AppleAccentColor", "AppleAquaColorVariant", "AppleHighlightColor"].forEach { write($0, nil) }
+        let look = theme.look
+        if let accent = look.accent {
+            write("AppleAccentColor", accent.rawValue as CFNumber)
+            write("AppleAquaColorVariant", (accent == .graphite ? 6 : 1) as CFNumber) // grey or coloured controls
         } else {
-            write("AppleAccentColor", theme.mac.accent.rawValue as CFNumber)
-            write("AppleAquaColorVariant", (theme.mac.accent == .graphite ? 6 : 1) as CFNumber) // grey or coloured controls
-            // Highlight: the tint mixed into the background, so selected text stays readable in light and dark themes.
-            let tint = rgbComponents(theme.mac.tint), base = rgbComponents(theme.palette.base)
-            func mix(_ a: Double, _ b: Double) -> Double { a + (b - a) * 0.35 }
-            let highlight = String(format: "%.6f %.6f %.6f Other",
-                                   mix(base.red, tint.red), mix(base.green, tint.green), mix(base.blue, tint.blue))
-            write("AppleHighlightColor", highlight as CFString)
+            // Apple's default is "no value": Multicolor accent, blue controls.
+            ["AppleAccentColor", "AppleAquaColorVariant"].forEach { write($0, nil) }
+        }
+        switch look.highlight {
+        case .automatic:
+            write("AppleHighlightColor", nil)
+        case .color(let hex):
+            // Saved as "red green blue name", each 0–1; "Other" = a colour of your own.
+            let c = rgbComponents(hex)
+            write("AppleHighlightColor", String(format: "%.6f %.6f %.6f Other", c.red, c.green, c.blue) as CFString)
         }
         colorsChanged()
-        if let hex = theme.mac.system ? nil : theme.mac.tint {
-            // Tinted + Auto (6), colour "Other" (10) = the theme's own.
+        var color: CGColor?
+        if case .custom(let hex) = look.iconColor {
             let c = rgbComponents(hex)
-            setIcons(style: 6, tint: 10, color: CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1))
-        } else {
-            setIcons(style: 0, tint: 0, color: nil) // Default + Auto, colour Automatic
+            color = CGColor(srgbRed: c.red, green: c.green, blue: c.blue, alpha: 1)
         }
+        setIcons(style: look.iconStyle.rawValue, tint: look.iconColor.number, color: color)
     }
 
     /// Saves the change and sends the same "colours changed" notice System Settings sends.
@@ -504,16 +510,13 @@ enum Appearance {
             CFPreferencesSetValue(key as CFString, value, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
         }
         colorsChanged()
-        // The icon settings are saved as names; System Settings lists them in this order (checked on macOS 27).
-        let styles = ["RegularAutomatic", "RegularLight", "RegularDark", "ClearAutomatic", "ClearLight", "ClearDark",
-                      "TintedAutomatic", "TintedLight", "TintedDark"]
-        let tints = ["Automatic", "Hardware", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite", "Other"]
-        let style = (saved["AppleIconAppearanceTheme"] as? String).flatMap { styles.firstIndex(of: $0) } ?? 0
-        let tint = (saved["AppleIconAppearanceTintColor"] as? String).flatMap { tints.firstIndex(of: $0) } ?? 0
+        // The icon settings are saved as names (MacLook, Themes.swift).
+        let style = (saved["AppleIconAppearanceTheme"] as? String).flatMap { MacLook.IconStyle(savedName: $0) }?.rawValue ?? 0
+        let tint = (saved["AppleIconAppearanceTintColor"] as? String).flatMap { MacLook.IconColor.savedNames.firstIndex(of: $0) } ?? 0
         // "Choose Color…" is saved as "red green blue alpha", each 0–1.
         let parts = (saved["AppleIconAppearanceCustomTintColor"] as? String)?.split(separator: " ").compactMap { Double($0) } ?? []
         let color = parts.count == 4 ? CGColor(srgbRed: parts[0], green: parts[1], blue: parts[2], alpha: parts[3]) : nil
-        setIcons(style: UInt32(style), tint: UInt32(tint), color: color)
+        setIcons(style: style, tint: UInt32(tint), color: color)
         // Light/dark (backups from before the macOS theme don't have it: then it stays as it is).
         if saved.keys.contains("AppleInterfaceStyle") || saved.keys.contains("AppleInterfaceStyleSwitchesAutomatically") {
             if saved["AppleInterfaceStyleSwitchesAutomatically"] as? Bool == true {

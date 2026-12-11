@@ -340,6 +340,20 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   themes are only installed ahead of time for built-in themes. The macOS theme stays in Swift (behaviour,
   not colours). Theme picker order is now A–Z with macOS last, like the wallpaper tabs.
 - [ ] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
+  Plan (11 Dec 2026, with Alex): three flame-menu items. **Save Changes to <theme>…** writes your own
+  `<id>.json` over the built-in one (theme + what you changed), **Reset <theme> to Original…** moves that
+  file to the Bin, **Save as New Theme…** asks for a name and writes a new file + wallpaper folder. Spotting
+  changes only when the flame menu opens (no watching). Steps:
+  - [x] 1. Theme files can set all of System Settings › Appearance (11 Dec 2026): `macos.appearance`
+    (light/dark/auto), `accent: "multicolor"`, `highlight`, `iconStyle` (the nine macOS styles,
+    "tinted-auto"…), `iconColor`. `MacLook` + `ThemeDef.look` (Themes.swift) fill in the defaults; the
+    built-in themes come out exactly as before (checked). docs/themes.md, make-a-theme.md updated.
+  - [ ] 2. Read back what's on the Mac (main screen's wallpaper, Appearance, OmniShell, Ghostty, VS Code +
+    its extension, Obsidian) and list what differs from the current theme.
+  - [ ] 3. The three menu items (theme file written, name window, wallpaper copied into the theme's folder,
+    never touching the original; Reset).
+  - [ ] 4. The same for the macOS theme (it's in code, not a file).
+  - [ ] 5. Test, docs (incl. CLAUDE.md's pictures rule: Pyralis may now add a copy), roadmap.
 - [x] add Janky borders, sketchy bar, etc... → done as **v1.2, colour exports** (below), 8 Dec 2026.
 - [x] Docs: "how to make your own theme".
   Done 8 Dec 2026: `docs/make-a-theme.md`, a step-by-step guide for regular Mac users (text editor and

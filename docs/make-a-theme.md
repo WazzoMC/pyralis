@@ -133,6 +133,9 @@ purple and pink. Pyralis picks the closest one to your accent, but you can choos
 "macos": { "accent": "blue", "tint": "#82AAFF" },
 ```
 
+**More of the Mac's look:** light, dark or Auto, the icon style (Default, Dark, Clear or Tinted) and
+more can go in `macos` too: see [the full list](themes.md#more-of-system-settings--appearance).
+
 **Your own terminal colours** (`terminal`) and **the dots on the card** (`colors.swatches`) can be set
 too: see [the format](themes.md#the-format).
 

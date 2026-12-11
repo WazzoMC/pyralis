@@ -120,7 +120,7 @@ struct ThemeFileProblem: Error {
 private struct Check {
     let file: String
 
-    private func fail(_ key: String, _ what: String) -> ThemeFileProblem {
+    func fail(_ key: String, _ what: String) -> ThemeFileProblem {
         ThemeFileProblem("Theme file \"\(file)\": \"\(key)\" \(what)")
     }
 
@@ -178,8 +178,12 @@ private struct ThemeFile: Decodable {
     }
 
     struct MacOS: Decodable {
-        var accent: String?
+        var accent: String?     // one of macOS's eight, or "multicolor"
         var tint: String?
+        var appearance: String? // light, dark or auto
+        var highlight: String?  // "automatic" or a colour
+        var iconStyle: String?  // "tinted-auto" …
+        var iconColor: String?  // "automatic", a macOS colour name, or a colour
     }
 
     struct Apps: Decodable {
@@ -238,17 +242,19 @@ private struct ThemeFile: Decodable {
 
         // macOS colours: the accent is the closest of Apple's eight unless the file says which.
         let tint = try check.colour(macos?.tint ?? accent, "macos.tint")
-        let macAccent: MacColors.Accent
+        var mac = MacColors(accent: .closest(to: tint), tint: tint)
         if let wanted = macos?.accent {
-            guard let match = MacColors.Accent.allCases.first(where: { $0.name == wanted.lowercased() }) else {
-                throw ThemeFileProblem("Theme file \"\(check.file)\": \"macos.accent\" should be one of "
-                                       + MacColors.Accent.allCases.map(\.name).joined(separator: ", "))
+            if wanted.lowercased() == "multicolor" {
+                mac.multicolor = true
+            } else if let match = MacColors.Accent(name: wanted) {
+                mac = MacColors(accent: match, tint: tint)
+                mac.multicolor = false
+            } else {
+                throw check.fail("macos.accent", "should be multicolor or one of "
+                                 + MacColors.Accent.allCases.map(\.name).joined(separator: ", "))
             }
-            macAccent = match
-        } else {
-            macAccent = .closest(to: tint)
         }
-
+        try readLook(into: &mac, check: check)
         // Apps. Leave one out and it gets its own default look, light or dark to match.
         let a = apps
         let omnishell = try check.word(a?.omnishell ?? "native", "apps.omnishell", pattern: "^[A-Za-z0-9_-]+$", like: "catppuccin")
@@ -285,7 +291,36 @@ private struct ThemeFile: Decodable {
                         swatches: swatches, bat: bat, vscode: vscode, vscodeExtension: vscodeExtension,
                         vscodeOpenVSXExtension: vscodeOpenVSXExtension,
                         nvim: nvim, nvimPlugin: nvimPlugin, obsidian: obsidian,
-                        mac: MacColors(accent: macAccent, tint: tint), palette: p, terminal: terminalColors,
+                        mac: mac, palette: p, terminal: terminalColors,
                         light: light ?? false, builtIn: builtIn, subtext: subtext)
+    }
+
+    /// The rest of System Settings › Appearance (docs/themes.md). Each one is optional.
+    private func readLook(into mac: inout MacColors, check: Check) throws {
+        guard let m = macos else { return }
+        if let value = m.appearance {
+            guard let mode = MacLook.Mode(rawValue: value.lowercased()) else {
+                throw check.fail("macos.appearance", "should be light, dark or auto")
+            }
+            mac.appearance = mode
+        }
+        if let value = m.highlight {
+            mac.highlight = value.lowercased() == "automatic"
+                ? .automatic : .color(try check.colour(value, "macos.highlight").uppercased())
+        }
+        if let value = m.iconStyle {
+            guard let style = MacLook.IconStyle(name: value) else {
+                throw check.fail("macos.iconStyle", "should be one of "
+                                 + MacLook.IconStyle.allCases.map(\.name).joined(separator: ", "))
+            }
+            mac.iconStyle = style
+        }
+        if let value = m.iconColor {
+            if value.hasPrefix("#") { _ = try check.colour(value, "macos.iconColor") }
+            guard let color = MacLook.IconColor(setting: value) else {
+                throw check.fail("macos.iconColor", "should be automatic, hardware, a macOS colour like purple, or a colour like \"#1E1E2E\"")
+            }
+            mac.iconColor = color
+        }
     }
 }

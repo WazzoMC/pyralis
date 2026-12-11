@@ -111,7 +111,7 @@ extension Applier {
         let original = try? Data(contentsOf: file)
         var settings = original.flatMap { (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any] } ?? [:]
         settings["cssTheme"] = theme.obsidian?.name ?? "" // "" = Obsidian's own theme
-        if theme.auto && config.applyAppearance {
+        if theme.look.mode == .auto && config.applyAppearance {
             settings["theme"] = "system" // "Adapt to system", like the Mac on Auto
         } else if !(settings["theme"] as? String == "system" && config.applyAppearance) {
             settings["theme"] = theme.light ? "moonstone" : "obsidian" // Obsidian's names for light and dark

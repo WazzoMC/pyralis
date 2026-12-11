@@ -96,10 +96,14 @@ Here is every part, with the built-in Catppuccin theme as the example. Only `pal
     ]
   },
 
-  // System Settings › Appearance.
+  // System Settings › Appearance. Only accent and tint are usually needed; the rest is optional.
   "macos": {
-    "accent": "purple",        // graphite, red, orange, yellow, green, blue, purple or pink (macOS only has these)
-    "tint": "#CBA6F7"          // icon, widget & folder colour, and the text highlight (any colour)
+    "accent": "purple",        // graphite, red, orange, yellow, green, blue, purple or pink (macOS only has these), or multicolor
+    "tint": "#CBA6F7",         // the theme's own colour: icon, widget & folder colour and the text highlight (any colour)
+    "appearance": "dark",      // light, dark or auto (optional, see below)
+    "highlight": "#5C4F7A",    // text highlight: a colour, or automatic (follows the accent) (optional)
+    "iconStyle": "tinted-auto",// icon & widget style (optional, see below)
+    "iconColor": "#CBA6F7"     // icon, widget & folder colour: a colour, automatic, hardware, or red … graphite (optional)
   },
 
   "apps": { … }                // see below
@@ -107,6 +111,20 @@ Here is every part, with the built-in Catppuccin theme as the example. Only `pal
 ```
 
 Every colour is written as `#` and six hex digits, like `#1E1E2E`.
+
+### More of System Settings › Appearance
+
+These are optional. Leave them out and the theme does what every built-in theme does: light or dark
+to match `light`, a highlight mixed from the tint, and icons **Tinted** in the tint colour.
+
+| Key | Values | Left out |
+| --- | --- | --- |
+| `appearance` | `light`, `dark` or `auto` (light by day, dark at night). Only macOS itself: apps still follow `light` | `light` → light, otherwise dark |
+| `highlight` | A colour, or `automatic` (macOS picks one to match the accent) | The tint mixed 35% into the background |
+| `iconStyle` | `regular-auto`, `regular-light`, `regular-dark`, `clear-auto`, `clear-light`, `clear-dark`, `tinted-auto`, `tinted-light`, `tinted-dark`. Regular is System Settings' "Default" and "Dark", Clear is "Clear", Tinted is "Tinted"; the second word is light, dark or auto (following light/dark mode). Only Tinted shows the icon colour | `tinted-auto` |
+| `iconColor` | A colour, `automatic`, `hardware` (the colour of your Mac), or one of red, orange, yellow, green, blue, purple, pink, graphite | The tint |
+
+`"accent": "multicolor"` is macOS's Multicolor: every app uses its own accent colour.
 
 ## Apps
 
@@ -149,6 +167,7 @@ Everything but `palette` has a default, worked out from it:
 | `terminal` | background = base, foreground = text, cursor = text, cursor text = base, selection = surface with text; `ansi` from the palette (surface, red, green, yellow, blue, mauve, sapphire, text, then overlay and the same colours again) |
 | `macos.tint` | The `colors.accent` colour |
 | `macos.accent` | The closest of macOS's eight to the tint (greys become graphite) |
+| `macos.appearance`, `.highlight`, `.iconStyle`, `.iconColor` | See [More of System Settings › Appearance](#more-of-system-settings--appearance) |
 | `apps` | See [Apps](#apps) |
 
 You can also leave out parts of a group: `"colors": { "accent": "#FF0000" }` only changes the accent.

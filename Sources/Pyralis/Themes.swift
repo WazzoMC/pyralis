@@ -102,6 +102,12 @@ struct MacColors: Hashable {
         /// The name used in theme files ("purple").
         var name: String { String(describing: self) }
 
+        /// From a theme file ("Purple" works too).
+        init?(name: String) {
+            guard let match = Self.allCases.first(where: { $0.name == name.lowercased() }) else { return nil }
+            self = match
+        }
+
         /// The one closest to a colour, by its hue (greys → graphite).
         static func closest(to hex: String) -> Accent {
             let c = rgbComponents(hex)
@@ -134,6 +140,114 @@ struct MacColors: Hashable {
     /// Apple's defaults instead: Multicolor accent, automatic highlight, Default icon style and
     /// automatic folder colour (the macOS theme). `accent` and `tint` then only matter for the apps.
     var system = false
+
+    // Set in a theme file (`macos.appearance` …) or saved from your Mac; nil = the default, see `ThemeDef.look`.
+    var multicolor: Bool? = nil
+    var appearance: MacLook.Mode? = nil
+    var highlight: MacLook.Highlight? = nil
+    var iconStyle: MacLook.IconStyle? = nil
+    var iconColor: MacLook.IconColor? = nil
+}
+
+/// Everything a theme sets in System Settings › Appearance, with the defaults filled in.
+/// `ThemeDef.look` works it out; Applier.swift writes it, and it's what Pyralis compares your Mac against.
+struct MacLook: Hashable {
+    enum Mode: String, CaseIterable { case light, dark, auto }
+
+    /// "Highlight color": Automatic follows the accent colour.
+    enum Highlight: Hashable {
+        case automatic
+        case color(String) // "#RRGGBB"
+
+        /// In theme files: "automatic" or "#RRGGBB".
+        var setting: String {
+            switch self {
+            case .automatic: "automatic"
+            case .color(let hex): hex
+            }
+        }
+    }
+
+    /// "Icon & widget style". macOS saves one of nine names: Regular, Clear or Tinted, each Automatic,
+    /// Light or Dark (System Settings' "Default" and "Dark" buttons are both Regular). The numbers are
+    /// SkyLight's (checked on macOS 27); theme files write them as "tinted-auto" and so on.
+    enum IconStyle: UInt32, CaseIterable {
+        case regularAuto, regularLight, regularDark, clearAuto, clearLight, clearDark, tintedAuto, tintedLight, tintedDark
+
+        private static let families = ["regular", "clear", "tinted"], modes = ["auto", "light", "dark"]
+        /// In theme files: "tinted-auto".
+        var name: String { "\(Self.families[Int(rawValue) / 3])-\(Self.modes[Int(rawValue) % 3])" }
+        /// What macOS saves (AppleIconAppearanceTheme): "TintedAutomatic".
+        var savedName: String {
+            Self.families[Int(rawValue) / 3].capitalized + ["Automatic", "Light", "Dark"][Int(rawValue) % 3]
+        }
+        init?(name: String) {
+            guard let match = Self.allCases.first(where: { $0.name == name.lowercased() }) else { return nil }
+            self = match
+        }
+        init?(savedName: String) {
+            guard let match = Self.allCases.first(where: { $0.savedName == savedName }) else { return nil }
+            self = match
+        }
+    }
+
+    /// "Icon, widget & folder color" (one setting; System Settings shows it as the folder colour too).
+    enum IconColor: Hashable {
+        case automatic
+        case named(UInt32)  // SkyLight's numbers: 1 = Hardware (the Mac's own colour), 2–9 = Red … Graphite
+        case custom(String) // "Other": any "#RRGGBB"
+
+        /// SkyLight's list, in order (0 = Automatic, 10 = Other). Also what macOS saves (AppleIconAppearanceTintColor).
+        static let savedNames = ["Automatic", "Hardware", "Red", "Orange", "Yellow", "Green", "Blue", "Purple", "Pink", "Graphite", "Other"]
+
+        var number: UInt32 {
+            switch self {
+            case .automatic: 0
+            case .named(let n): n
+            case .custom: 10
+            }
+        }
+
+        /// From a theme file: "automatic", "hardware", "red" … "graphite", or "#RRGGBB" (checked by the caller).
+        init?(setting: String) {
+            if setting.hasPrefix("#") { self = .custom(setting.uppercased()); return }
+            guard let index = Self.savedNames.firstIndex(where: { $0.lowercased() == setting.lowercased() }),
+                  index < 10 else { return nil }
+            self = index == 0 ? .automatic : .named(UInt32(index))
+        }
+
+        /// The other way round, for writing theme files.
+        var setting: String {
+            switch self {
+            case .automatic: "automatic"
+            case .named(let n): Self.savedNames[Int(n)].lowercased()
+            case .custom(let hex): hex
+            }
+        }
+    }
+
+    var mode: Mode
+    var accent: MacColors.Accent? // nil = Multicolor
+    var highlight: Highlight
+    var iconStyle: IconStyle
+    var iconColor: IconColor
+}
+
+extension ThemeDef {
+    /// What this theme sets in System Settings › Appearance. Anything the theme file doesn't say:
+    /// light/dark from `light` (Auto for the macOS theme), the accent closest to the tint, the highlight
+    /// mixed from the tint and the background, and icons Tinted + Auto in the theme's own colour
+    /// (only Tinted shows a colour). The macOS theme: Apple's own defaults.
+    var look: MacLook {
+        let m = mac
+        let multicolor = m.multicolor ?? m.system
+        let highlight = m.highlight ?? (m.system ? .automatic : .color(mixHex(palette.base, m.tint, 0.35)))
+        return MacLook(mode: m.appearance ?? (auto ? .auto : light ? .light : .dark),
+                       accent: multicolor ? nil : m.accent,
+                       highlight: highlight,
+                       iconStyle: m.iconStyle ?? (m.system ? .regularAuto : .tintedAuto),
+                       iconColor: m.iconColor ?? (m.system ? .automatic : .custom(m.tint)))
+    }
 }
 
 /// An Obsidian community theme: its name (also its folder name in <vault>/.obsidian/themes/) and the
