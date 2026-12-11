@@ -103,7 +103,8 @@ The Mac's own look, and the easy way back to Apple's colours after trying the ot
 - **Light / dark: Auto**, so the Mac switches by itself during the day.
 - **Color: Multicolor**, **text highlight: Automatic**, **icon & widget style: Default** (Auto) and
   **icon, widget & folder color: Automatic**, the way a new Mac comes.
-- **Wallpaper:** one of macOS's own (the picker's **macOS** tab). Sonoma until you pick another.
+- **Wallpaper:** one from the picker's **macOS** tab: macOS's own, plus any you put in the `macos` folder of
+  your wallpaper folder. Sonoma until you pick another.
 - Window borders (OmniWM) in Apple's blue and purple, and OmniShell's own **native** bar theme.
 - **Terminals in Apple's system colours:** Ghostty gets `theme = light:Apple System Colors Light,dark:Apple System Colors`,
   so it switches by itself. Kitty, WezTerm, Alacritty, Starship, fzf, bat, btop, eza, lazygit and tmux
@@ -114,6 +115,10 @@ The Mac's own look, and the easy way back to Apple's colours after trying the ot
   **Default Light Modern** / **Default Dark Modern**. Picking another theme sets it back to `false`.
 - **Obsidian:** its own default theme, set to **Adapt to system**.
 - **Zen** (if on): Apple blue as the accent.
+
+Changed some of this and saved it (flame → **Save Changes to macOS…**)? Then those changes come on top,
+from `~/.config/pyralis/themes/macos.json` ([how](themes.md#save-your-changes-as-a-theme)).
+**Undo to Original macOS…** moves that file to the Bin.
 
 ## Light/dark mode and wallpapers per theme
 

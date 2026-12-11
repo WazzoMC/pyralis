@@ -60,7 +60,9 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
   wallpapers (`MacWallpapers`), scanning, ImageIO thumbnails with disk cache.
 - `Transition.swift` — circle-reveal wallpaper transition (temporary desktop-level windows + Core Animation mask).
 - `Themes.swift` — `ThemeDef` (what a theme is) + the macOS theme, the only one in code (`auto`: Apple's look,
-  light/dark Auto, wallpapers from the picker's macOS tab, no folder of its own).
+  light/dark Auto, wallpapers from the picker's macOS tab = macOS's own + `<wallpaperRoot>/macos/`). Saved
+  changes to it: `themes/macos.json` (only `macos` + apps omnishell/ghostty/vscode/obsidian, put on top by
+  `ThemeLibrary.macOSWithChanges`; a saved Ghostty/VS Code theme turns `ghosttyFollowsMac`/`vscodeFollowsMac` off).
 - `ThemeFiles.swift` — themes as files (`ThemeLibrary`): the 16 built-in ones in `Resources/themes/*.json`
   (copied into Contents/Resources/themes by make-app.sh; ids match OmniShell theme names), your own in
   `~/.config/pyralis/themes/` (same name replaces a built-in). Format: `docs/themes.md`; only `palette`

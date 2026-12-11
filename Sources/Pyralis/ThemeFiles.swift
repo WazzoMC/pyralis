@@ -35,15 +35,17 @@ enum ThemeLibrary {
             }
         }
         for result in read(userFolder, builtIn: false) { // after the built-in ones, so they can replace them
+            // (macos.json: your changes to the macOS theme, which goes last below)
             switch result {
             case .success(let theme): byID[theme.id] = theme
             case .failure(let problem): problems.append(problem.message)
             }
         }
+        let macOS = byID.removeValue(forKey: ThemeDef.macOS.id) ?? .macOS
         let sorted = byID.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let before = self.problems
         lock.withLock {
-            loaded = sorted + [.macOS]
+            loaded = sorted + [macOS]
             found = problems
         }
         for problem in problems where !before.contains(problem) { NSLog("Pyralis: \(problem)") } // once, not on every open
@@ -66,11 +68,12 @@ enum ThemeLibrary {
         guard id.range(of: "^[a-z0-9][a-z0-9-]*$", options: .regularExpression) != nil else {
             throw ThemeFileProblem("Theme file \"\(fileName)\": use only lowercase letters, numbers and dashes in its name, like my-theme.json")
         }
-        guard id != ThemeDef.macOS.id, id != ThemeDef.macOSLight.id else {
+        guard id != ThemeDef.macOSLight.id else {
             throw ThemeFileProblem("Theme file \"\(fileName)\": that name belongs to the macOS theme, pick another one")
         }
         let data: Data
         do { data = try Data(contentsOf: url) } catch { throw ThemeFileProblem("Theme file \"\(fileName)\" couldn't be read") }
+        if id == ThemeDef.macOS.id { return try macOSWithChanges(data, fileName: fileName) }
         let decoder = JSONDecoder()
         decoder.allowsJSON5 = true // comments and a comma after the last item are fine
         let file: ThemeFile
@@ -80,6 +83,43 @@ enum ThemeLibrary {
             throw ThemeFileProblem("Theme file \"\(fileName)\": \(describe(error))")
         }
         return try file.theme(id: id, builtIn: builtIn, check: Check(file: fileName))
+    }
+
+    /// macos.json: your changes to the macOS theme (flame › Save Changes to macOS…). Only Appearance (`macos`)
+    /// and four apps can be changed; the colours stay Apple's. A saved Ghostty or VS Code theme is then used
+    /// all the time instead of switching with the Mac. Checked like any theme file.
+    private static func macOSWithChanges(_ data: Data, fileName: String) throws -> ThemeDef {
+        let decoder = JSONDecoder()
+        decoder.allowsJSON5 = true
+        let changes: MacOSChanges
+        do {
+            changes = try decoder.decode(MacOSChanges.self, from: data) // the right kinds of values
+        } catch {
+            throw ThemeFileProblem("Theme file \"\(fileName)\": \(describe(error))")
+        }
+        let json = (try? JSONSerialization.jsonObject(with: data, options: .json5Allowed)) as? [String: Any] ?? [:]
+        let apps = json["apps"] as? [String: Any] ?? [:]
+        let allowedApps: Set = ["omnishell", "ghostty", "vscode", "obsidian"]
+        let extra = Set(json.keys).subtracting(["macos", "apps"]).sorted() + Set(apps.keys).subtracting(allowedApps).sorted().map { "apps.\($0)" }
+        guard extra.isEmpty else {
+            throw ThemeFileProblem("Theme file \"\(fileName)\" changes the macOS theme: only \"macos\" and the apps "
+                                   + "omnishell, ghostty, vscode and obsidian can go in it, not \(extra.map { "\"\($0)\"" }.joined(separator: ", "))")
+        }
+        // The macOS theme written out as a theme file, with your changes on top, then read like any theme file.
+        let m = ThemeDef.macOS
+        var merged = ThemeJSON.dictionary(from: m)
+        merged["macos"] = (merged["macos"] as? [String: Any] ?? [:]).merging(json["macos"] as? [String: Any] ?? [:]) { $1 }
+        merged["apps"] = (merged["apps"] as? [String: Any] ?? [:]).merging(apps) { $1 }
+        let file = try decoder.decode(ThemeFile.self, from: JSONSerialization.data(withJSONObject: merged))
+        let p = try file.theme(id: m.id, builtIn: true, check: Check(file: fileName))
+        var theme = ThemeDef(id: m.id, name: m.name, omnishell: p.omnishell, ghostty: changes.apps?.ghostty == nil ? m.ghostty : p.ghostty,
+                             background: m.background, surface: m.surface, text: m.text, accent: m.accent, accent2: m.accent2,
+                             swatches: m.swatches, bat: m.bat, vscode: p.vscode, vscodeExtension: p.vscodeExtension,
+                             vscodeOpenVSXExtension: p.vscodeOpenVSXExtension, nvim: m.nvim, nvimPlugin: m.nvimPlugin,
+                             obsidian: p.obsidian, mac: p.mac, palette: m.palette, terminal: m.terminal, auto: true)
+        theme.ghosttyFollowsMac = changes.apps?.ghostty == nil
+        theme.vscodeFollowsMac = changes.apps?.vscode == nil
+        return theme
     }
 
     /// A decoding mistake, the way you'd explain it to someone.
@@ -155,6 +195,12 @@ private struct Check {
         }
         return value
     }
+}
+
+/// macos.json as written: both parts optional.
+private struct MacOSChanges: Decodable {
+    var macos: ThemeFile.MacOS?
+    var apps: ThemeFile.Apps?
 }
 
 /// A theme file as written. Only `palette` is required.

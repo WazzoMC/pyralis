@@ -105,8 +105,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         let active = !store.state.restored
         let changes = active ? ThemeChanges.find(for: theme, store: store) : []
         let tip = changes.isEmpty ? "Nothing differs from \(theme.name) right now" : changes.map(\.summary).joined(separator: "\n")
-        // The macOS theme isn't a file (yet): saving changes to it comes later.
-        saveChangesItem.isHidden = !active || theme.auto
+        saveChangesItem.isHidden = !active
         saveChangesItem.title = "Save Changes to \(theme.name)…"
         saveChangesItem.isEnabled = !changes.isEmpty
         saveChangesItem.toolTip = tip

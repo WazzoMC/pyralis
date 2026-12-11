@@ -332,7 +332,7 @@ enum Applier {
 
     /// The Ghostty theme picking this theme would set (without writing anything).
     static func ghosttyExpected(for theme: ThemeDef) -> String? {
-        if theme.auto {
+        if theme.auto && theme.ghosttyFollowsMac {
             return ghosttyThemeName(for: theme.flavour(dark: false)).flatMap { light in
                 ghosttyThemeName(for: theme.flavour(dark: true)).map { "light:\(light),dark:\($0)" } }
         }
@@ -342,8 +342,9 @@ enum Applier {
     private static func setGhostty(_ theme: ThemeDef) {
         let existing = ghosttyConfigs.filter { FileManager.default.fileExists(atPath: $0.path) }
         guard appInstalled("Ghostty") || !existing.isEmpty else { return } // no Ghostty on this Mac
-        // The macOS theme: Ghostty switches between the light and dark one by itself, like the Mac.
-        let pair = theme.auto
+        // The macOS theme: Ghostty switches between the light and dark one by itself, like the Mac
+        // (unless you saved a Ghostty theme of your own into it).
+        let pair = theme.auto && theme.ghosttyFollowsMac
             ? ghosttyThemeName(for: theme.flavour(dark: false)).flatMap { light in
                 ghosttyThemeName(for: theme.flavour(dark: true)).map { "light:\(light),dark:\($0)" } }
             : nil

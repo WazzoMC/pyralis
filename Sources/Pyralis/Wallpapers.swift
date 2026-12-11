@@ -76,11 +76,11 @@ enum WallpaperLibrary {
         }
     }
 
-    /// Creates any missing theme folder (catppuccin/, nord/, …). Not for the macOS theme: its
-    /// wallpapers are macOS's own.
+    /// Creates any missing theme folder (catppuccin/, nord/, …), and macos/ for your own pictures in the
+    /// macOS theme (shown in the picker's macOS tab next to macOS's own).
     nonisolated static func makeFolders(in root: URL) {
         let files = FileManager.default
-        for theme in ThemeDef.all where !theme.auto {
+        for theme in ThemeDef.all {
             let folder = root.appendingPathComponent(theme.id, isDirectory: true)
             if !files.fileExists(atPath: folder.path) {
                 try? files.createDirectory(at: folder, withIntermediateDirectories: true)

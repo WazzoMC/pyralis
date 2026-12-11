@@ -108,7 +108,8 @@ final class PickerModel: ObservableObject {
         let others = themes.filter { $0.id != current.id && !$0.auto }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         let byTheme = Dictionary(grouping: library, by: \.themeID)
-        let mac = Scope(id: Self.macScopeID, title: "macOS", items: macLibrary)
+        // The macOS tab: your own pictures in the wallpaper folder's macos/ first, then macOS's own.
+        let mac = Scope(id: Self.macScopeID, title: "macOS", items: (byTheme[Self.macScopeID] ?? []) + macLibrary)
         let themeTabs = others.map { Scope(id: $0.id, title: $0.name, items: byTheme[$0.id] ?? []) }
         scopes = current.auto
             ? [mac] + themeTabs

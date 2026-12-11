@@ -372,7 +372,15 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     out when nothing differs; also for the macOS theme) and **Undo to Original <theme>…** (was Reset … to
     Original…, back to the built-in one), and the whole-Mac one renamed **Restore Mac to Before
     Pyralis…**, moved down next to Quit, its dialog saying it's everything, not one theme.
-  - [ ] 4. The same for the macOS theme (it's in code, not a file).
+  - [x] 4. The same for the macOS theme (11 Dec 2026). `themes/macos.json` holds only your changes:
+    `macos` + the apps omnishell, ghostty, vscode, obsidian (anything else → a warning naming it); ThemeLibrary
+    writes the macOS theme out as a theme file, puts them on top and reads it like any theme file. A saved
+    Ghostty theme replaces the light/dark pair (`ghosttyFollowsMac`), a VS Code theme turns its Auto off
+    (`vscodeFollowsMac`); the save window says what stops following the Mac. Saving the pair again removes
+    the Ghostty entry. Alex: the wallpaper folder gets a `macos/` folder (made with the others), shown in the
+    picker's macOS tab before macOS's own pictures; a non-Apple wallpaper saved into the macOS theme is
+    copied there. Tested in a pretend home (`CFFIXED_USER_HOME`): good file → matching changes gone; extra
+    keys and typos → warnings. `--changes` also prints theme-file warnings now.
   - [ ] 5. Test, docs (incl. CLAUDE.md's pictures rule: Pyralis may now add a copy), roadmap.
 - [x] add Janky borders, sketchy bar, etc... → done as **v1.2, colour exports** (below), 8 Dec 2026.
 - [x] Docs: "how to make your own theme".

@@ -126,7 +126,7 @@ Know the keys by heart? Turn on the [minimal picker](docs/settings.md#a-cleaner-
 key hints and folder tabs hide until you need them.
 
 **The wallpaper picker** has a tab per theme (your current theme first) and a **macOS** tab with
-Apple's own wallpapers. Its last card opens System Settings for the live and video wallpapers.
+Apple's own wallpapers (plus any you put in the `macos` folder). Its last card opens System Settings for the live and video wallpapers.
 
 **The theme picker** shows each theme's colours. Press Return and everything switches, including the
 wallpaper you last picked for that theme.

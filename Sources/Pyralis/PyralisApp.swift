@@ -41,6 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let flag = CommandLine.arguments.firstIndex(of: "--changes") {
             let id = CommandLine.arguments.dropFirst(flag + 1).first
             let theme = ThemeDef.all.first { $0.id == id } ?? store.theme
+            ThemeLibrary.problems.forEach { print("⚠️ " + $0) }
             let changes = ThemeChanges.find(for: theme, store: store)
             print(changes.isEmpty ? "No changes from \(theme.name)"
                   : "Changes from \(theme.name):\n" + changes.map { "  • " + $0.summary }.joined(separator: "\n"))

@@ -1,7 +1,8 @@
 // What a theme is. The colour themes themselves are files (ThemeFiles.swift reads them, docs/themes.md
 // describes the format): the built-in ones in the app (Resources/themes/), your own in
 // ~/.config/pyralis/themes/. Only the macOS theme is here in code, because it's behaviour more than
-// colours: light/dark on Auto, Apple's own look and macOS's own wallpapers.
+// colours: light/dark on Auto, Apple's own look and macOS's own wallpapers (plus your own in the
+// wallpaper folder's macos/). Changes you save into it go in ~/.config/pyralis/themes/macos.json.
 
 import SwiftUI
 
@@ -36,6 +37,11 @@ struct ThemeDef: Identifiable, Hashable {
     /// Dimmed text (`colors.subtext` in a theme file). nil: worked out from text and background, see
     /// `ExportColors` (ColorExports.swift).
     var subtext: String? = nil
+    /// The macOS theme only: Ghostty switches between a light and a dark theme with the Mac, and VS Code
+    /// between its own light and dark one. Off once you've saved a Ghostty or VS Code theme of your own into
+    /// it (`macos.json`, see ThemeLibrary): then that one is used all the time.
+    var ghosttyFollowsMac = true
+    var vscodeFollowsMac = true
 
     /// Every theme, A–Z with macOS last (ThemeFiles.swift; read again when a picker or the menu opens).
     static var all: [ThemeDef] { ThemeLibrary.themes }

@@ -30,7 +30,7 @@ enum ThemeSaver {
         let afterwards = hasOriginal(theme.id)
             ? "Picking \(theme.name) gives you these from now on. Undo to Original \(theme.name)… in this menu brings back how it came with Pyralis."
             : "Picking \(theme.name) gives you these from now on."
-        alert.informativeText = list(changes) + "\n\n" + afterwards
+        alert.informativeText = list(changes) + "\n\n" + (theme.auto ? macOSNotes(changes) : "") + afterwards
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Cancel")
         NSApp.activate()
@@ -109,8 +109,9 @@ enum ThemeSaver {
         apply(store.theme, store: store, wallpaper: ThemeChanges.wallpaper(for: store.theme, store: store))
     }
 
-    /// Does a built-in theme with this id exist (so there's an original to go back to)?
+    /// Does a built-in theme with this id exist (so there's an original to go back to)? The macOS theme too.
     static func hasOriginal(_ id: String) -> Bool {
+        if id == ThemeDef.macOS.id { return true }
         guard let folder = ThemeLibrary.builtInFolder else { return false }
         return files.fileExists(atPath: folder.appendingPathComponent("\(id).json").path)
     }
@@ -124,9 +125,11 @@ enum ThemeSaver {
 
     /// The theme file's text with the changes filled in (also `Pyralis --changes`, which prints it).
     static func fileText(_ changes: [ThemeChange], from theme: ThemeDef, name: String?) async -> String {
-        var json = baseJSON(for: theme)
+        // Into the macOS theme itself: macos.json only holds your changes (ThemeLibrary puts them on top).
+        let intoMacOS = theme.auto && name == nil
+        var json = intoMacOS ? macOSChangesJSON() : baseJSON(for: theme)
         if let name { json["name"] = name }
-        await fill(&json, with: changes, base: theme)
+        await fill(&json, with: changes, base: theme, intoMacOS: intoMacOS)
         return ThemeJSON.text(json)
     }
 
@@ -194,6 +197,29 @@ enum ThemeSaver {
         store.saveState()
     }
 
+    /// Your macos.json as it is (empty if you haven't saved changes to the macOS theme yet).
+    private static func macOSChangesJSON() -> [String: Any] {
+        guard let data = try? Data(contentsOf: userFile(ThemeDef.macOS.id)) else { return [:] }
+        return (try? JSONSerialization.jsonObject(with: data, options: .json5Allowed)) as? [String: Any] ?? [:]
+    }
+
+    /// What saving these into the macOS theme turns off, in words (or "").
+    private static func macOSNotes(_ changes: [ThemeChange]) -> String {
+        var notes: [String] = []
+        for change in changes {
+            switch change.value {
+            case .appearance(let mode) where mode != .auto: notes.append("light/dark stops following the time of day")
+            case .ghostty(let name) where name != Applier.ghosttyExpected(for: .macOS):
+                notes.append("Ghostty uses \(change.now) all the time instead of switching with the Mac")
+            case .vscode: notes.append("your code editor keeps its theme instead of switching with the Mac")
+            default: break
+            }
+        }
+        guard !notes.isEmpty else { return "" }
+        return "The macOS theme keeps following the Mac otherwise, but with these: "
+            + notes.joined(separator: "; ") + ".\n\n"
+    }
+
     /// The theme's own file as JSON: yours if you have one, else the built-in one; the macOS theme from code.
     private static func baseJSON(for theme: ThemeDef) -> [String: Any] {
         let candidates = [userFile(theme.id), ThemeLibrary.builtInFolder?.appendingPathComponent("\(theme.id).json")]
@@ -207,7 +233,8 @@ enum ThemeSaver {
     }
 
     /// Puts the changed values into the theme file's JSON.
-    private static func fill(_ json: inout [String: Any], with changes: [ThemeChange], base: ThemeDef) async {
+    private static func fill(_ json: inout [String: Any], with changes: [ThemeChange], base: ThemeDef,
+                             intoMacOS: Bool = false) async {
         var macos = json["macos"] as? [String: Any] ?? [:]
         var apps = json["apps"] as? [String: Any] ?? [:]
         var editors: [Applier.EditorChoice] = []
@@ -220,7 +247,13 @@ enum ThemeSaver {
             case .iconStyle(let style): macos["iconStyle"] = style.name
             case .iconColor(let color): macos["iconColor"] = color.setting
             case .omnishell(let name): apps["omnishell"] = name
-            case .ghostty(let name): apps["ghostty"] = [singleGhosttyTheme(name, light: (json["light"] as? Bool) ?? base.light)]
+            case .ghostty(let name):
+                if intoMacOS, name == Applier.ghosttyExpected(for: .macOS) {
+                    apps["ghostty"] = nil // back to the light/dark pair that switches with the Mac
+                } else {
+                    let light = intoMacOS ? !Appearance.isDark : (json["light"] as? Bool) ?? base.light
+                    apps["ghostty"] = [singleGhosttyTheme(name, light: light)]
+                }
             case .vscode(let choice): editors.append(choice)
             case .obsidian(let name):
                 if name.isEmpty {

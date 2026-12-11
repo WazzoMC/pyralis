@@ -47,7 +47,8 @@ folder under a new name and change it.
 - **Changes show up** the next time you open a picker or the flame menu, no restart needed. Pick the
   theme again to apply a changed file.
 - The theme picker lists every theme A–Z, with macOS last. The macOS theme isn't a file: it follows
-  Apple's own look and light/dark Auto.
+  Apple's own look and light/dark Auto. Changes you save into it go in `macos.json` (see
+  [below](#save-your-changes-as-a-theme)).
 - The files are JSON. Comments (`// like this`) and a comma after the last item are fine.
 
 ## The format
@@ -206,7 +207,13 @@ Good to know:
 - Ghostty's "light and dark" pair (`light:…,dark:…`) is saved as the half that matches the theme.
 - An Obsidian theme is saved with the GitHub repo it comes from, looked up in Obsidian's list of community
   themes. If that can't be found (offline), the theme is only used in vaults that already have it.
-- Saving changes to the macOS theme itself isn't possible yet; Save as New Theme works from it.
+- **The macOS theme** keeps your changes in `macos.json` in your themes folder: only what you changed, on
+  top of the macOS theme, which keeps following the Mac otherwise. It can hold `macos` (everything above
+  under [More of System Settings › Appearance](#more-of-system-settings--appearance)) and the apps
+  `omnishell`, `ghostty`, `vscode` and `obsidian`; its colours stay Apple's. A Ghostty or VS Code theme
+  saved into it is used all the time instead of switching with light/dark, and saving Light or Dark
+  turns Auto off (the save window says so). A wallpaper that isn't one of macOS's own is copied into the
+  `macos` folder of your wallpaper folder, which the picker's macOS tab shows next to Apple's pictures.
 
 ## Colours other apps can read
 

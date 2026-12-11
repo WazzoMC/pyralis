@@ -42,9 +42,11 @@ extension Applier {
             // Skip editors you don't have.
             guard cli(of: editor) != nil || FileManager.default.fileExists(atPath: settings.path) else { continue }
             // The macOS theme: the editor's own Auto, switching between its built-in light and dark theme
-            // with the Mac. Any other theme turns that off again, or the editor would ignore it.
-            setSetting("window.autoDetectColorScheme", theme.auto ? "true" : "false", in: settings, add: theme.auto)
-            if theme.auto {
+            // with the Mac (unless you saved a VS Code theme into it). Any other theme turns that off again,
+            // or the editor would ignore it.
+            let follows = theme.auto && theme.vscodeFollowsMac
+            setSetting("window.autoDetectColorScheme", follows ? "true" : "false", in: settings, add: follows)
+            if follows {
                 setSetting("workbench.preferredLightColorTheme", "\"Default Light Modern\"", in: settings)
                 setSetting("workbench.preferredDarkColorTheme", "\"Default Dark Modern\"", in: settings)
                 continue
@@ -151,10 +153,10 @@ extension Applier {
         var extensionID: String? { colorThemeOwners(in: extensions)[value] }
     }
 
-    /// Every editor you have with a colour theme set. Not for the macOS theme: there the editor follows
-    /// the Mac with its own light and dark theme, and workbench.colorTheme isn't used.
+    /// Every editor you have with a colour theme set. Not for the macOS theme while the editor follows the
+    /// Mac with its own light and dark theme: workbench.colorTheme isn't used then.
     static func editorChoices(for theme: ThemeDef) -> [EditorChoice] {
-        guard !theme.auto else { return [] }
+        guard !(theme.auto && theme.vscodeFollowsMac) else { return [] }
         return editors.compactMap { editor in
             let settings = Paths.home.appendingPathComponent(editor.settings)
             guard let data = try? Data(contentsOf: settings),
