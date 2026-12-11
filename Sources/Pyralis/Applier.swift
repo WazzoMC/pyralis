@@ -224,6 +224,18 @@ enum Applier {
         }
     }
 
+    /// The bar theme set right now (for ThemeChanges.swift); nil without OmniShell.
+    static func barThemeNow() -> String? {
+        guard let text = try? String(contentsOf: shellProfileDirectory().appendingPathComponent("shell.toml"), encoding: .utf8)
+        else { return nil }
+        for line in text.components(separatedBy: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("[") { break }
+            if isKey(trimmed, "theme") { return quotedValue(trimmed) }
+        }
+        return nil
+    }
+
     // MARK: Window borders (OmniWM)
 
     private static func setBorders(_ theme: ThemeDef) {
@@ -301,6 +313,30 @@ enum Applier {
             support.appendingPathComponent("config"),
             support.appendingPathComponent("config.ghostty"),
         ]
+    }
+
+    /// Ghostty's theme right now: the last `theme =` line it reads (a later file wins). nil without one.
+    static func ghosttyNow() -> String? {
+        var found: String?
+        for file in ghosttyConfigs {
+            guard let text = try? String(contentsOf: file, encoding: .utf8) else { continue }
+            for line in text.components(separatedBy: "\n") {
+                let trimmed = line.trimmingCharacters(in: .whitespaces)
+                guard isKey(trimmed, "theme"), let equals = trimmed.firstIndex(of: "=") else { continue }
+                let value = trimmed[trimmed.index(after: equals)...].trimmingCharacters(in: CharacterSet(charactersIn: " \t\""))
+                if !value.isEmpty { found = value }
+            }
+        }
+        return found
+    }
+
+    /// The Ghostty theme picking this theme would set (without writing anything).
+    static func ghosttyExpected(for theme: ThemeDef) -> String? {
+        if theme.auto {
+            return ghosttyThemeName(for: theme.flavour(dark: false)).flatMap { light in
+                ghosttyThemeName(for: theme.flavour(dark: true)).map { "light:\(light),dark:\($0)" } }
+        }
+        return ghosttyThemeName(for: theme) ?? "pyralis-\(theme.id)"
     }
 
     private static func setGhostty(_ theme: ThemeDef) {
@@ -433,6 +469,27 @@ enum Appearance {
         NSLog("Pyralis: light/dark set to Auto")
     }
 
+    /// What System Settings › Appearance is set to right now, read the same ways Pyralis sets it
+    /// (ThemeChanges.swift compares it with the theme). nil if this macOS doesn't let us read the icon settings.
+    static func current() -> MacLook? {
+        CFPreferencesSynchronize(kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        func read(_ key: String) -> Any? {
+            CFPreferencesCopyValue(key as CFString, kCFPreferencesAnyApplication, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+        }
+        guard let icons = currentIcons() else { return nil }
+        let mode: MacLook.Mode = autoFunctions?.get() == true ? .auto : isDark ? .dark : .light
+        // No accent saved = Multicolor. An unknown number (a newer macOS colour) also counts as that.
+        let accent = (read("AppleAccentColor") as? Int).flatMap(MacColors.Accent.init(rawValue:))
+        // Saved as "red green blue name" (each 0–1); none = Automatic.
+        var highlight = MacLook.Highlight.automatic
+        let parts = (read("AppleHighlightColor") as? String)?.split(separator: " ").prefix(3).compactMap { Double($0) } ?? []
+        if parts.count == 3 {
+            highlight = .color(String(format: "#%02X%02X%02X", Int((parts[0] * 255).rounded()),
+                                      Int((parts[1] * 255).rounded()), Int((parts[2] * 255).rounded())))
+        }
+        return MacLook(mode: mode, accent: accent, highlight: highlight, iconStyle: icons.style, iconColor: icons.color)
+    }
+
     // MARK: Colours (System Settings › Appearance)
 
     /// Accent colour ("Color"), text highlight colour, and the icon & widget style and colour: the
@@ -536,25 +593,13 @@ enum Appearance {
     /// fresh-account test, 29 Nov 2026). The macOS theme uses Default + Auto with colour Automatic.
     /// `color` (for "Other") is left as it is when nil.
     private static func setIcons(style: UInt32, tint: UInt32, color: CGColor?) {
-        dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
-        let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
-        let selectors = ["iconAppearanceTheme", "iconTintColorName", "otherIconTintColor", "setIconAppearanceTheme:",
-                         "setIconTintColorName:", "setOtherIconTintColor:", "save"].map(NSSelectorFromString)
-        guard let type = NSClassFromString("SLSIconAppearanceConfiguration") as AnyObject?,
-              type.responds(to: fetch),
-              let config = type.perform(fetch)?.takeUnretainedValue() as? NSObject,
-              selectors.allSatisfy({ config.responds(to: $0) }) else {
+        guard let config = iconConfiguration() else {
             NSLog("Pyralis: changing the icon colour isn't available on this macOS")
             return
         }
-        typealias GetNumber = @convention(c) (AnyObject, Selector) -> UInt32
         typealias SetNumber = @convention(c) (AnyObject, Selector, UInt32) -> Void
-        typealias GetColor = @convention(c) (AnyObject, Selector) -> Unmanaged<CGColor>?
         typealias SetColor = @convention(c) (AnyObject, Selector, CGColor) -> Void
-        func get(_ name: String) -> UInt32 {
-            let s = NSSelectorFromString(name)
-            return unsafeBitCast(config.method(for: s), to: GetNumber.self)(config, s)
-        }
+        func get(_ name: String) -> UInt32 { iconNumber(name, of: config) }
         func set(_ name: String, _ value: UInt32) {
             let s = NSSelectorFromString(name)
             unsafeBitCast(config.method(for: s), to: SetNumber.self)(config, s, value)
@@ -563,8 +608,7 @@ enum Appearance {
         // (saved as "RegularAutomatic" … "TintedDark"; System Settings' "Default" and "Dark" are both
         // Regular). Checked on macOS 27: Tinted + Auto = 6 ("TintedAutomatic"), Default + Auto = 0
         // ("RegularAutomatic"). Tint colours: 0 = Automatic, 1 = Hardware, 2–9 Red…Graphite, 10 = "Other".
-        let getColor = NSSelectorFromString("otherIconTintColor")
-        let currentColor = unsafeBitCast(config.method(for: getColor), to: GetColor.self)(config, getColor)?.takeUnretainedValue()
+        let currentColor = iconColor(of: config)
         if get("iconAppearanceTheme") == style, get("iconTintColorName") == tint, color == nil || currentColor == color { return }
         set("setIconAppearanceTheme:", style)
         set("setIconTintColorName:", tint)
@@ -573,5 +617,50 @@ enum Appearance {
             unsafeBitCast(config.method(for: setColor), to: SetColor.self)(config, setColor, color)
         }
         config.perform(NSSelectorFromString("save"))
+    }
+
+    /// macOS's icon settings object (see `setIcons`), or nil if this macOS doesn't have it.
+    private static func iconConfiguration() -> NSObject? {
+        dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY)
+        let fetch = NSSelectorFromString("fetchCurrentIconAppearanceConfiguration")
+        let selectors = ["iconAppearanceTheme", "iconTintColorName", "otherIconTintColor", "setIconAppearanceTheme:",
+                         "setIconTintColorName:", "setOtherIconTintColor:", "save"].map(NSSelectorFromString)
+        guard let type = NSClassFromString("SLSIconAppearanceConfiguration") as AnyObject?,
+              type.responds(to: fetch),
+              let config = type.perform(fetch)?.takeUnretainedValue() as? NSObject,
+              selectors.allSatisfy({ config.responds(to: $0) }) else { return nil }
+        return config
+    }
+
+    private static func iconNumber(_ name: String, of config: NSObject) -> UInt32 {
+        typealias GetNumber = @convention(c) (AnyObject, Selector) -> UInt32
+        let s = NSSelectorFromString(name)
+        return unsafeBitCast(config.method(for: s), to: GetNumber.self)(config, s)
+    }
+
+    private static func iconColor(of config: NSObject) -> CGColor? {
+        typealias GetColor = @convention(c) (AnyObject, Selector) -> Unmanaged<CGColor>?
+        let s = NSSelectorFromString("otherIconTintColor")
+        return unsafeBitCast(config.method(for: s), to: GetColor.self)(config, s)?.takeUnretainedValue()
+    }
+
+    /// The icon & widget style and colour right now (for `current()`).
+    private static func currentIcons() -> (style: MacLook.IconStyle, color: MacLook.IconColor)? {
+        guard let config = iconConfiguration(),
+              let style = MacLook.IconStyle(rawValue: iconNumber("iconAppearanceTheme", of: config)) else { return nil }
+        let tint = iconNumber("iconTintColorName", of: config)
+        let color: MacLook.IconColor
+        switch tint {
+        case 0: color = .automatic
+        case 1...9: color = .named(tint)
+        default:
+            // "Other": the colour itself, as "#RRGGBB" in sRGB (the space Pyralis writes it in).
+            guard let cg = iconColor(of: config),
+                  let srgb = cg.converted(to: CGColorSpace(name: CGColorSpace.sRGB)!, intent: .defaultIntent, options: nil),
+                  let c = srgb.components, c.count >= 3 else { color = .automatic; break }
+            func byte(_ v: CGFloat) -> Int { Int((min(max(v, 0), 1) * 255).rounded()) }
+            color = .custom(String(format: "#%02X%02X%02X", byte(c[0]), byte(c[1]), byte(c[2])))
+        }
+        return (style, color)
     }
 }

@@ -29,6 +29,25 @@ extension Applier {
             .filter { FileManager.default.fileExists(atPath: $0.path) }
     }
 
+    /// The theme of the vault you used last ("" = Obsidian's own), for ThemeChanges.swift. nil without Obsidian.
+    static func obsidianNow() -> String? {
+        guard appInstalled("Obsidian"),
+              let data = try? Data(contentsOf: obsidianVaultList),
+              let list = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let vaults = list["vaults"] as? [String: [String: Any]] else { return nil }
+        // The open one first, then the most recently opened ("ts").
+        func rank(_ vault: [String: Any]) -> (Int, Double) { (vault["open"] as? Bool == true ? 1 : 0, vault["ts"] as? Double ?? 0) }
+        let ordered = vaults.values.sorted { rank($0) > rank($1) }
+        for vault in ordered {
+            guard let path = vault["path"] as? String else { continue }
+            let file = URL(fileURLWithPath: path).appendingPathComponent(".obsidian/appearance.json")
+            guard let data = try? Data(contentsOf: file) else { continue }
+            let settings = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            return settings?["cssTheme"] as? String ?? ""
+        }
+        return nil
+    }
+
     private static func themeFolder(_ theme: ObsidianTheme, in vault: URL) -> URL {
         vault.appendingPathComponent("themes/\(theme.name)", isDirectory: true)
     }

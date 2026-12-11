@@ -36,6 +36,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.load()
+        // `Pyralis.app/Contents/MacOS/Pyralis --changes [theme id]` prints what's different from the current
+        // theme (or that one) (ThemeChanges.swift) and quits, without starting anything else. Handy for testing.
+        if let flag = CommandLine.arguments.firstIndex(of: "--changes") {
+            let id = CommandLine.arguments.dropFirst(flag + 1).first
+            let theme = ThemeDef.all.first { $0.id == id } ?? store.theme
+            let changes = ThemeChanges.find(for: theme, store: store)
+            print(changes.isEmpty ? "No changes from \(theme.name)"
+                  : "Changes from \(theme.name):\n" + changes.map { "  • " + $0.summary }.joined(separator: "\n"))
+            exit(0)
+        }
         // Started from Downloads or the disk image? Offer to move to Applications first (Mover.swift).
         if AppMover.offerMove(store: store) { return } // this copy quits, the one in Applications starts
         let overlay = OverlayController(store: store)

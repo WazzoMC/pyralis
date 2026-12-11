@@ -138,6 +138,46 @@ extension Applier {
         }
     }
 
+    /// What one editor uses right now, and what the theme would set (for ThemeChanges.swift).
+    struct EditorChoice {
+        let editor: String       // "VS Code"
+        let value: String        // workbench.colorTheme
+        let extensionID: String? // the extension that colour theme comes from (nil: built in)
+        let openVSX: Bool        // VSCodium, Cursor
+        let expected: String     // what picking the theme sets
+    }
+
+    /// Every editor you have with a colour theme set. Not for the macOS theme: there the editor follows
+    /// the Mac with its own light and dark theme, and workbench.colorTheme isn't used.
+    static func editorChoices(for theme: ThemeDef) -> [EditorChoice] {
+        guard !theme.auto else { return [] }
+        return editors.compactMap { editor in
+            let settings = Paths.home.appendingPathComponent(editor.settings)
+            guard let data = try? Data(contentsOf: settings),
+                  let json = (try? JSONSerialization.jsonObject(with: data, options: .json5Allowed)) as? [String: Any],
+                  let value = json["workbench.colorTheme"] as? String, !value.isEmpty else { return nil }
+            let expected = installedTheme(theme, in: editor) ?? (theme.light ? "Default Light Modern" : "Default Dark Modern")
+            let owner = colorThemeOwners(in: Paths.home.appendingPathComponent(editor.extensions))[value]
+            return EditorChoice(editor: editor.name, value: value, extensionID: owner, openVSX: editor.openVSX, expected: expected)
+        }
+    }
+
+    /// Colour theme (its settings value or label) → the id of the extension it comes from ("publisher.name").
+    private static func colorThemeOwners(in folder: URL) -> [String: String] {
+        var found: [String: String] = [:]
+        let extensions = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for extensionFolder in extensions {
+            guard let data = try? Data(contentsOf: extensionFolder.appendingPathComponent("package.json")),
+                  let package = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                  let publisher = package["publisher"] as? String, let name = package["name"] as? String,
+                  let themes = (package["contributes"] as? [String: Any])?["themes"] as? [[String: Any]] else { continue }
+            for theme in themes {
+                for key in ["label", "id"] { if let value = theme[key] as? String { found[value] = "\(publisher).\(name)" } }
+            }
+        }
+        return found
+    }
+
     /// The settings value for this theme if one of its VS Code themes is installed in that editor.
     private static func installedTheme(_ theme: ThemeDef, in editor: Editor) -> String? {
         let installed = installedColorThemes(in: Paths.home.appendingPathComponent(editor.extensions))

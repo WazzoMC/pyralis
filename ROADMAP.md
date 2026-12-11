@@ -348,8 +348,13 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     (light/dark/auto), `accent: "multicolor"`, `highlight`, `iconStyle` (the nine macOS styles,
     "tinted-auto"…), `iconColor`. `MacLook` + `ThemeDef.look` (Themes.swift) fill in the defaults; the
     built-in themes come out exactly as before (checked). docs/themes.md, make-a-theme.md updated.
-  - [ ] 2. Read back what's on the Mac (main screen's wallpaper, Appearance, OmniShell, Ghostty, VS Code +
-    its extension, Obsidian) and list what differs from the current theme.
+  - [x] 2. Read back what's on the Mac and list what differs from the current theme (11 Dec 2026,
+    `ThemeChanges.swift`): main screen's wallpaper (`desktopImageURL`, gives the real file), Appearance
+    (`Appearance.current()`, through the same SkyLight object Pyralis writes with), OmniShell, Ghostty (last
+    `theme =` line), VS Code/VSCodium/Cursor (`workbench.colorTheme` + the extension it comes from; not for the
+    macOS theme, where the editor follows the Mac), Obsidian (last-used vault). Only `applyX` apps. Not read:
+    palette-coloured apps, Neovim, bat. Test: `Pyralis --changes [theme id]` (docs/building.md). On Alex's
+    Mac on the macOS theme it found exactly his four changes (wallpaper, Dark, Dark icons, Obsidian Minimal).
   - [ ] 3. The three menu items (theme file written, name window, wallpaper copied into the theme's folder,
     never touching the original; Reset).
   - [ ] 4. The same for the macOS theme (it's in code, not a file).

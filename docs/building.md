@@ -33,6 +33,18 @@ and starts it. Run it again after every change. Pull the latest code with `git p
 
 A build made without `packaging/sparkle-public-key.txt` simply has no update checks.
 
+## Launch options for testing
+
+`open -a Pyralis --args <option>` (or `.build/Pyralis.app/Contents/MacOS/Pyralis <option>` for a build
+that isn't installed):
+
+| Option | What it does |
+| --- | --- |
+| `--themes`, `--wallpapers` | Opens that picker straight away |
+| `--welcome` | Opens the welcome window |
+| `--restore` | The same as flame → Restore Original Setup… |
+| `--changes [theme id]` | Prints what's different on this Mac from the current theme (or the one named, like `ristretto`), the list flame → Save Changes uses, then quits without starting anything. Use the second form (the app's own file) to see what it prints |
+
 ## How a release happens
 
 1. The version goes into the `VERSION` file (for example `0.5.1`), and that change is committed.
