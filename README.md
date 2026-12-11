@@ -110,6 +110,7 @@ while one of its windows is open.) You can open the welcome window again any tim
 | **Option+B** | Open the wallpaper picker |
 | **Option+Shift+B** | Open the theme picker |
 | ← → (or H L) | Move between cards |
+| Two fingers left/right on the trackpad (or the scroll wheel) | Move between cards too |
 | ↑ ↓ (or K J) | Switch folder (wallpaper picker) |
 | Return, Space or double-click | Use the selected wallpaper or theme |
 | R | Jump to a random one |
@@ -135,7 +136,7 @@ wallpaper you last picked for that theme.
 
 - **Change Shortcuts…** to record new shortcuts by pressing them
 - **Save Changes to <theme>…**, **Undo Changes to <theme>**, **Save as New Theme…** and **Undo to Original
-  <theme>…**: changed the wallpaper, light/dark, the icon style or an app's theme by hand? Keep it in the
+  <theme>…** (and **Delete <theme>…** for themes you made): changed the wallpaper, light/dark, the icon style or an app's theme by hand? Keep it in the
   theme, undo it, or make a new theme of it ([more](docs/themes.md#save-your-changes-as-a-theme))
 - **About Pyralis** and **Check for Updates…**
 - **Open Wallpaper Folder**, **Open Themes Folder** (your own themes) and **Open Config File** (your settings)

@@ -189,6 +189,10 @@ another theme in Ghostty, VS Code or Obsidian, another OmniShell bar theme. The 
 - **Undo to Original <theme>…** (once you've saved changes to a built-in theme) moves your version to the
   Bin, so the theme is back to how it came with Pyralis, with its first wallpaper.
 
+- **Delete <theme>…** (only for themes you made, not the built-in ones or macOS) asks first, then moves
+  the theme file to the Bin, and its wallpaper folder too unless you untick that (the window says how many
+  pictures are in it). You can take them back out of the Bin. Pyralis then switches to the macOS theme.
+
 Not the same as **Restore Mac to Before Pyralis…** at the bottom of the menu: that undoes everything
 Pyralis ever changed on your Mac, for every theme ([what it does](what-pyralis-changes.md#undo-everything)).
 

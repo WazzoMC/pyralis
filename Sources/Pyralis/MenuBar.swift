@@ -23,6 +23,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private lazy var undoItem = item("Undo Changes", #selector(undoChanges))
     private lazy var saveNewItem = item("Save as New Theme…", #selector(saveAsNewTheme))
     private lazy var resetItem = item("Undo to Original…", #selector(resetTheme))
+    private lazy var deleteItem = item("Delete Theme…", #selector(deleteTheme))
     /// Warnings at the top of the menu (a typo in config.jsonc or a theme file, a shortcut that didn't work).
     private var problemItems: [NSMenuItem] = []
 
@@ -60,6 +61,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(undoItem)
         menu.addItem(saveNewItem)
         menu.addItem(resetItem)
+        menu.addItem(deleteItem)
         menu.addItem(.separator())
         menu.addItem(item("Open Wallpaper Folder", #selector(openWallpaperFolder)))
         menu.addItem(item("Open Themes Folder", #selector(openThemesFolder)))
@@ -115,6 +117,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         undoItem.toolTip = tip
         resetItem.isHidden = !active || !ThemeSaver.canReset(theme)
         resetItem.title = "Undo to Original \(theme.name)…"
+        // Only your own themes (Midnight Bloom, …), never a built-in one or the macOS theme.
+        deleteItem.isHidden = !active || !ThemeSaver.canDelete(theme)
+        deleteItem.title = "Delete \(theme.name)…"
     }
 
     /// Puts the current warnings under the title, each opening config.jsonc when clicked.
@@ -149,6 +154,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func saveChanges() { DispatchQueue.main.async { ThemeSaver.saveChanges(store: self.store) } }
     @objc private func undoChanges() { DispatchQueue.main.async { ThemeSaver.undoChanges(store: self.store) } }
     @objc private func saveAsNewTheme() { DispatchQueue.main.async { ThemeSaver.saveAsNew(store: self.store) } }
+    @objc private func deleteTheme() { DispatchQueue.main.async { ThemeSaver.delete(store: self.store) } }
     @objc private func resetTheme() { DispatchQueue.main.async { ThemeSaver.reset(store: self.store) } }
 
     /// The welcome window again: shortcuts, which apps a theme changes, Launch at Login.

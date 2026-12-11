@@ -40,6 +40,9 @@ final class OverlayController {
     /// True while the picker is on screen.
     var isOpen: Bool { panel != nil }
     private var keyMonitor: Any?
+    private var scrollMonitor: Any?
+    /// How far the fingers have moved sideways since the last card step (see `scroll`).
+    private var scrolled: CGFloat = 0
     private var activationObserver: NSObjectProtocol?
     private var previousApp: NSRunningApplication?
 
@@ -107,6 +110,13 @@ final class OverlayController {
             let handled = MainActor.assumeIsolated { self.handle(event) }
             return handled ? nil : event
         }
+        // Two fingers sideways on a trackpad, or a mouse's scroll wheel: through the cards (see `scroll`).
+        scrolled = 0
+        scrollMonitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
+            guard let self else { return event }
+            MainActor.assumeIsolated { self.scroll(event) }
+            return nil
+        }
         // Only while the picker is open: notice when another app takes the keyboard (see otherAppActivated).
         activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
@@ -137,6 +147,10 @@ final class OverlayController {
             NSEvent.removeMonitor(keyMonitor)
             self.keyMonitor = nil
         }
+        if let scrollMonitor {
+            NSEvent.removeMonitor(scrollMonitor)
+            self.scrollMonitor = nil
+        }
         if let activationObserver {
             NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
             self.activationObserver = nil
@@ -156,6 +170,31 @@ final class OverlayController {
         Thumbnails.shared.trimMemory()
         _ = previousApp?.activate()
         previousApp = nil
+    }
+
+    /// Scrolling moves through the cards like ← and →. A trackpad (or Magic Mouse) scrolls sideways in small
+    /// steps: they add up, and every `cardStep` points is one card, following the fingers like a page does,
+    /// with the glide after a flick. Up/down on a trackpad is left alone (a slightly diagonal swipe shouldn't
+    /// count). A normal mouse wheel only goes up/down, in notches: one notch, one card.
+    private static let cardStep: CGFloat = 45
+
+    private func scroll(_ event: NSEvent) {
+        if event.phase == .began || event.phase == .mayBegin { scrolled = 0 }
+        let step: Int
+        if event.hasPreciseScrollingDeltas {
+            let dx = event.scrollingDeltaX
+            guard abs(dx) > abs(event.scrollingDeltaY) else { return }
+            if dx * scrolled < 0 { scrolled = 0 } // changed direction: start over
+            scrolled += dx
+            guard abs(scrolled) >= Self.cardStep else { return }
+            step = scrolled < 0 ? 1 : -1 // fingers to the left: the cards move left, the next one comes in
+            scrolled -= Self.cardStep * (scrolled < 0 ? -1 : 1)
+        } else {
+            let delta = event.scrollingDeltaX != 0 ? event.scrollingDeltaX : event.scrollingDeltaY
+            guard delta != 0 else { return }
+            step = delta < 0 ? 1 : -1
+        }
+        model.move(step)
     }
 
     /// Keyboard controls. Returns true when Pyralis used the key.

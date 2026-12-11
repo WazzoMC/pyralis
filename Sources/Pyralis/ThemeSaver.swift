@@ -109,6 +109,61 @@ enum ThemeSaver {
         apply(store.theme, store: store, wallpaper: ThemeChanges.wallpaper(for: store.theme, store: store))
     }
 
+    /// Can this theme be deleted? Only your own: not a built-in one (or your version of it) or the macOS theme.
+    static func canDelete(_ theme: ThemeDef) -> Bool {
+        !theme.auto && !hasOriginal(theme.id) && files.fileExists(atPath: userFile(theme.id).path)
+    }
+
+    /// "Delete <theme>…": asks first, then moves its theme file (and, ticked by default, its wallpaper folder)
+    /// to the Bin, so it can still be taken back out. Pyralis then switches to the macOS theme.
+    static func delete(store: Store) {
+        let theme = store.theme
+        guard canDelete(theme) else { return }
+        let folder = store.wallpaperRoot.appendingPathComponent(theme.id, isDirectory: true)
+        let pictures = WallpaperScanner.scan(root: folder).count
+        let hasFolder = files.fileExists(atPath: folder.path)
+        let alert = NSAlert()
+        alert.messageText = "Delete the theme \u{201C}\(theme.name)\u{201D}?"
+        alert.informativeText = "Its theme file (\(theme.id).json) goes to the Bin"
+            + (hasFolder ? ", and its wallpaper folder too if ticked below" : "")
+            + ". You can still get them back from the Bin.\n\nPyralis then switches to the macOS theme."
+        if hasFolder {
+            alert.showsSuppressionButton = true // the tick box under the text
+            alert.suppressionButton?.title = "Also move its wallpaper folder to the Bin ("
+                + (pictures == 1 ? "1 picture" : "\(pictures) pictures") + ")"
+            alert.suppressionButton?.state = .on
+        }
+        let deleteButton = alert.addButton(withTitle: "Delete")
+        deleteButton.hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let alsoFolder = hasFolder && alert.suppressionButton?.state == .on
+
+        do {
+            try files.trashItem(at: userFile(theme.id), resultingItemURL: nil)
+        } catch {
+            fail("Couldn't move \(theme.id).json to the Bin", error)
+            return
+        }
+        let backup = URL(fileURLWithPath: userFile(theme.id).path + ".pyralis-backup")
+        if files.fileExists(atPath: backup.path) { try? files.trashItem(at: backup, resultingItemURL: nil) }
+        // Only the theme's own folder inside the wallpaper folder, never the wallpaper folder itself.
+        if alsoFolder, !theme.id.isEmpty, folder.deletingLastPathComponent().standardizedFileURL.path == store.wallpaperRoot.standardizedFileURL.path {
+            do {
+                try files.trashItem(at: folder, resultingItemURL: nil)
+            } catch {
+                NSLog("Pyralis: couldn't move \(folder.path) to the Bin: \(error)")
+            }
+        }
+        NSLog("Pyralis: deleted the \(theme.name) theme" + (alsoFolder ? " and its wallpaper folder" : ""))
+        store.state.wallpapers[theme.id] = nil
+        store.reloadConfig() // the theme is gone from the list
+        let macOS = ThemeDef.named(ThemeDef.macOS.id)
+        store.state.theme = macOS.id // so ThemeChanges.wallpaper(for:) and the rest look at the macOS theme
+        apply(macOS, store: store, wallpaper: ThemeChanges.wallpaper(for: macOS, store: store))
+    }
+
     /// Does a built-in theme with this id exist (so there's an original to go back to)? The macOS theme too.
     static func hasOriginal(_ id: String) -> Bool {
         if id == ThemeDef.macOS.id { return true }

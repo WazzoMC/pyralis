@@ -42,7 +42,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let id = CommandLine.arguments.dropFirst(flag + 1).first
             let theme = ThemeDef.all.first { $0.id == id } ?? store.theme
             ThemeLibrary.problems.forEach { print("⚠️ " + $0) }
+            let started = Date()
+            // `--repeat N`: like opening the flame menu N times, then waits 8 s (to measure memory with `footprint`).
+            if let flag = CommandLine.arguments.firstIndex(of: "--repeat"),
+               let count = CommandLine.arguments.dropFirst(flag + 1).first.flatMap({ Int($0) }) {
+                for _ in 0..<count { autoreleasepool { _ = ThemeChanges.find(for: theme, store: store) } }
+                Thread.sleep(forTimeInterval: 8)
+            }
             let changes = ThemeChanges.find(for: theme, store: store)
+            print(String(format: "(compared in %.0f ms: the work done each time the flame menu opens)", Date().timeIntervalSince(started) * 1000))
             print(changes.isEmpty ? "No changes from \(theme.name)"
                   : "Changes from \(theme.name):\n" + changes.map { "  • " + $0.summary }.joined(separator: "\n"))
             // What flame › Save Changes / Save as New would write (nothing is written here).

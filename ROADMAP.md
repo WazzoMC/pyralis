@@ -339,7 +339,7 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
   Read at start and when a picker or the menu opens (nothing while idle). VS Code extensions and Obsidian
   themes are only installed ahead of time for built-in themes. The macOS theme stays in Swift (behaviour,
   not colours). Theme picker order is now A–Z with macOS last, like the wallpaper tabs.
-- [ ] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
+- [x] "Add to new theme" option (either in menu bar or theme selector" and basically you save the wallpaper that's on the main screen right now with all the settings in each app like: 1) all apps that Pyralis changes (Obsidian, code editors, etc... check what they currently are / how the user changed them and save it as a theme and also ig in that case a new folder gets added in the pyralis-wallpapers thingy) AND 2) all MacOS settings like appearance, folder color, highlight etc which pyralis changes!
   Plan (11 Dec 2026, with Alex): three flame-menu items. **Save Changes to <theme>…** writes your own
   `<id>.json` over the built-in one (theme + what you changed), **Reset <theme> to Original…** moves that
   file to the Bin, **Save as New Theme…** asks for a name and writes a new file + wallpaper folder. Spotting
@@ -381,7 +381,25 @@ is set up so adding Developer ID signing + notarization later ($99/year) is one 
     picker's macOS tab before macOS's own pictures; a non-Apple wallpaper saved into the macOS theme is
     copied there. Tested in a pretend home (`CFFIXED_USER_HOME`): good file → matching changes gone; extra
     keys and typos → warnings. `--changes` also prints theme-file warnings now.
-  - [ ] 5. Test, docs (incl. CLAUDE.md's pictures rule: Pyralis may now add a copy), roadmap.
+  - [x] 5. Test, docs, roadmap (11 Dec 2026). Docs went in with each step (README, themes.md "Save your
+    changes as a theme", what-pyralis-changes.md, building.md launch options, CLAUDE.md pictures rule + code
+    map). Measured: the comparison when the flame menu opens takes ~7 ms (50 ms the first time); nothing runs
+    while it's closed, no timers. On Alex's Mac right after saving Midnight Bloom: "No changes" (no false
+    alarms with Ghostty, VS Code, Obsidian, wallpaper and Appearance all compared).
+  - [x] Also asked for (11 Dec 2026): **Delete <theme>…** for your own themes (not built-in ones or macOS).
+    Asks first; the theme file (+ its .pyralis-backup) and, ticked by default, its wallpaper folder go to the
+    **Bin** (the window shows how many pictures); then the macOS theme is applied. A decided exception to the
+    "never move a picture" rule, written into CLAUDE.md.
+- [x] **Scroll through the pickers** (11 Dec 2026, asked for): two fingers left/right on a trackpad (or a
+  mouse's scroll wheel) moves through the cards like ← →. A scroll monitor only while the picker is open
+  (`Overlay.swift`, removed on close); trackpad steps add up, one card per 45 pt, following the fingers
+  incl. the glide after a flick; up/down on a trackpad is ignored for now (diagonal swipes).
+- [x] Resource check after the theme-saving work (11 Dec 2026, Alex asked): change detection only runs when
+  the flame menu opens or a theme button is clicked (no timer, no watching). Idle: 0.00% CPU, 0 new wakeups
+  (top's IDLEW is a running total), 0.01 s CPU in 30 s; fresh start 14 MB, 0.17 s CPU. 1, 20 or 200
+  comparisons in a row all end at 10 MB (nothing kept). After a few minutes of real use the app was at
+  77 MB (65 MB malloc), not from the comparison; still to find out which action keeps it (picker, theme +
+  wallpaper switch) by measuring step by step with Alex.
 - [x] add Janky borders, sketchy bar, etc... → done as **v1.2, colour exports** (below), 8 Dec 2026.
 - [x] Docs: "how to make your own theme".
   Done 8 Dec 2026: `docs/make-a-theme.md`, a step-by-step guide for regular Mac users (text editor and

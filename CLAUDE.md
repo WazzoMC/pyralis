@@ -12,7 +12,10 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
   `WazzoMC/pyralis-wallpapers` to a built-in theme's folder that's empty, once per theme (state.json
   `starterThemes`; on first start, and when an update brings a new theme), never replacing a file, and add a
   copy of the wallpaper on screen to a theme's folder when you save it into that theme (flame › Save Changes /
-  Save as New Theme; also never replacing a file). Never change, move or delete a picture, there or anywhere else.
+  Save as New Theme; also never replacing a file). Never change, move or delete a picture, there or anywhere else,
+  with one exception the maintainer decided on: flame › Delete <theme>… (only your own themes) moves that theme's
+  folder to the **Bin** (never deletes for good), after a confirmation that shows the number of pictures and has
+  a tick to keep the folder.
 - Before changing anyone's config file the first time, keep a `.pyralis-backup` copy next to it.
 - Keep the Catppuccin / Hyprland-style look: clean, minimal, smooth animations.
 - The maintainer runs git themselves: give them the commands, don't run git add/commit/push/tag. Never add
@@ -86,7 +89,7 @@ live in `CLAUDE.local.md`, which isn't in git; Claude Code loads it automaticall
 - `ThemeChanges.swift` — what differs on the Mac from the current theme (main screen's wallpaper, Appearance via
   `Appearance.current()`, OmniShell, Ghostty, VS Code & co. + their extension, Obsidian), only when the flame menu
   opens; `Pyralis --changes [id]` prints it and the file a save would write.
-- `ThemeSaver.swift` — flame › Save Changes to <theme>… / Undo Changes to <theme> / Save as New Theme… / Undo to Original <theme>…: theme
+- `ThemeSaver.swift` — flame › Save Changes to <theme>… / Undo Changes to <theme> / Save as New Theme… / Undo to Original <theme>… / Delete <theme>… (own themes only, file + wallpaper folder to the Bin): theme
   file = the theme's own file + the changes (checked by loading it before writing), wallpaper copied into the
   theme's folder; `ThemeJSON` writes theme files in the documented order.
 - `Hooks.swift` — `Commands` (background process with a time limit, result on the main thread, `ifRunning`)
